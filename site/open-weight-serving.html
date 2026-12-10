@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 30. Serving an open-weight model: where a tool call gets its structure · Harness Engineering</title>
+<meta name="description" content="A tool call passes through four stages before a harness acts on it: the server renders a prompt, the model decodes text, the server parses a call out of that text, and the harness accepts or rejects it. We sent one request to Llama 3.2 1B on Ollama 0.32.1 through three interfaces. The tool interface returned a structured call with a color outside the declared enum and a normal stop, a schema constraint returned a legal color nobody asked for, and a one-token budget broke the JSON. Self-hosting lets you inspect each stage. It does not validate the call for you.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Chapter 30 · Serving an open-weight model: where a tool call gets its structure</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#the-question">The question</a></li><li class="toc-l2"><a href="#background-what-sits-between-the-harness-and-the-weights">Background: what sits between the harness and the weights</a></li><li class="toc-l3"><a href="#the-inference-server">The inference server</a></li><li class="toc-l3"><a href="#chat-templates">Chat templates</a></li><li class="toc-l3"><a href="#decoding-and-constrained-decoding">Decoding and constrained decoding</a></li><li class="toc-l3"><a href="#tool-call-parsing">Tool-call parsing</a></li><li class="toc-l3"><a href="#acceptance">Acceptance</a></li><li class="toc-l2"><a href="#how-a-tool-call-gets-its-structure">How a tool call gets its structure</a></li><li class="toc-l3"><a href="#what-the-ollama-source-shows">What the Ollama source shows</a></li><li class="toc-l2"><a href="#the-experiment-one-model-three-interfaces-to-a-color-lookup">The experiment: one model, three interfaces to a color lookup</a></li><li class="toc-l3"><a href="#setup">Setup</a></li><li class="toc-l3"><a href="#capturing-the-rendered-prompt">Capturing the rendered prompt</a></li><li class="toc-l3"><a href="#the-five-requests">The five requests</a></li><li class="toc-l3"><a href="#what-came-back">What came back</a></li><li class="toc-l3"><a href="#what-the-probe-checks-and-records">What the probe checks and records</a></li><li class="toc-l3"><a href="#how-to-reproduce">How to reproduce</a></li><li class="toc-l2"><a href="#what-each-stage-taught">What each stage taught</a></li><li class="toc-l2"><a href="#what-a-proprietary-service-can-expose">What a proprietary service can expose</a></li><li class="toc-l2"><a href="#which-control-needs-which-access">Which control needs which access?</a></li><li class="toc-l2"><a href="#how-to-compare-serving-setups-fairly">How to compare serving setups fairly</a></li><li class="toc-l2"><a href="#lessons-for-harness-builders">Lessons for harness builders</a></li><li class="toc-l2"><a href="#limits-of-the-evidence">Limits of the evidence</a></li><li class="toc-l2"><a href="#check-your-understanding">Check your understanding</a></li><li class="toc-l2"><a href="#sources">Sources</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Part IV · Building on existing agents</div>
+  <div class="chapter-number">Chapter 30</div>
+  <h1>Serving an open-weight model: where a tool call gets its structure</h1>
+  <p class="chapter-summary">A tool call passes through four stages before a harness acts on it: the server renders a prompt, the model decodes text, the server parses a call out of that text, and the harness accepts or rejects it. We sent one request to Llama 3.2 1B on Ollama 0.32.1 through three interfaces. The tool interface returned a structured call with a color outside the declared enum and a normal stop, a schema constraint returned a legal color nobody asked for, and a one-token budget broke the JSON. Self-hosting lets you inspect each stage. It does not validate the call for you.</p>
+  <div class="chapter-meta">27 min read</div>
+</header>
+<article class="prose">
+<p>A harness declares a tool called <code>lookup_swatch</code>. Its one argument, <code>color</code>, may be <code>&quot;blue&quot;</code> or <code>&quot;red&quot;</code>. The user asks the tool to look up magenta. In our run, the local inference server answered with a structured tool call to <code>lookup_swatch</code> with <code>color</code> set to <code>&quot;magenta&quot;</code>, an empty text reply and the stop reason <code>stop</code> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. The call had the right tool name, parsed arguments and a normal ending. Nothing in the response marked it as wrong, yet its one argument broke the schema the harness had declared.</p>
+<p>This chapter asks where that call got its structure, and which part of the system could have caught the problem. When a team serves an open-weight model itself, it runs the inference server and the model weights on its own machines. It can then look at things that a hosted API keeps out of sight: the chat template that turns messages into the model’s input text, the decoding constraints that limit what the model may generate, and the parser that recognizes a tool call in the output. <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a> introduced this option among the other ways to build on an existing model or agent. Here we follow one tool call through all of it.</p>
+<p>The chapter explains the serving-boundary experiment in full. That experiment sent one request about magenta to one small model, through three serving interfaces, as five requests in total. It then draws a lesson from each stage, sets the result beside what a proprietary service documents, and lays out which engineering control needs which kind of access. <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a> described a benchmark run in which a model never produced a structured tool call at all, and the records could not say which layer was at fault. This chapter gives you the stages to locate a failure like that, and <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> covers the tool contract on the harness side.</p>
+<h2 id="the-question">The question</h2>
+<p>When a tool call comes back wrong, which layer caused it? A tool call passes through four stages before the application acts on it:</p>
+<ol>
+<li><strong>Render.</strong> The server turns messages and tool declarations into the model’s input text using a chat template.</li>
+<li><strong>Decode.</strong> The model generates tokens, possibly under a grammar or schema constraint.</li>
+<li><strong>Parse.</strong> The server recognizes a tool call in the output and builds a structured response.</li>
+<li><strong>Accept.</strong> The application decides whether the call is valid and right to execute.</li>
+</ol>
+<p>To diagnose a tool call, follow the declaration through all four.</p>
+<p>The first three stages happen inside the serving stack. The fourth happens in the harness. With a hosted API, the provider runs the first three and you see only their result. When you serve the model yourself, all three run on your side, where you can inspect them, pin them and change them. Being able to inspect a stage is a different thing from being protected by it, and the experiment below shows the gap.</p>
+<h2 id="background-what-sits-between-the-harness-and-the-weights">Background: what sits between the harness and the weights</h2>
+<p>This section explains the parts of a serving stack for a reader who has only called a hosted model API. None of it is specific to our run.</p>
+<h3 id="the-inference-server">The inference server</h3>
+<p>Model weights on their own are a large file of numbers. Given a sequence of tokens (the pieces of text a model reads and writes), they compute the probabilities of the next token. An <strong>inference server</strong> loads the weights and offers an HTTP interface that accepts requests, runs the model and returns text.</p>
+<p><strong>Ollama</strong> is an inference server that runs on a local machine. It fetches models by a tag such as <code>llama3.2:1b</code>. A tag points to a manifest that lists the model’s files, and the manifest’s digest identifies those exact contents, so a tag can later point to new contents while an old digest still names the old ones. Ollama offers a chat endpoint, <code>/api/chat</code>, that takes a list of messages and optionally a list of tool declarations, and a generate endpoint, <code>/api/generate</code>, that takes a prompt string. Each non-streaming response reports <code>done_reason</code>, which says why generation stopped (<code>stop</code> for a normal end, <code>length</code> when the output budget ran out), <code>prompt_eval_count</code>, the number of input tokens, and <code>eval_count</code>, the number of output tokens. These are the field names the experiment records.</p>
+<h3 id="chat-templates">Chat templates</h3>
+<p>A chat model is trained on text laid out in a particular format, with special markers for where a system instruction, a user message or an assistant reply begins. A <strong>chat template</strong> is a small program distributed with the model that turns a list of messages into that one string. When a request declares tools, the template also writes the tool declarations into the string, typically as instructions plus the tool’s JSON schema.</p>
+<p>The model therefore receives the tool declaration as text. Unless the server also constrains decoding with that schema (see the next subsection), the schema is something the model reads, not a rule the server enforces. Two consequences follow. The same weights with a different template receive a different input and may behave differently. And whatever the declaration says, on its own it can only influence the model, not bind it.</p>
+<h3 id="decoding-and-constrained-decoding">Decoding and constrained decoding</h3>
+<p>Generation picks one token at a time from the model’s probabilities. With temperature 0, the most likely token is chosen; a random seed fixes any random choices the sampler still makes. <strong>Constrained decoding</strong> changes the choice at each step: the server removes any token that would make the output break a grammar or a JSON schema. If generation runs to completion, the finished text is guaranteed to match the schema. A constraint can only remove tokens, so it cannot make the model finish inside a small output budget.</p>
+<h3 id="tool-call-parsing">Tool-call parsing</h3>
+<p>A <strong>tool-call parser</strong> reads the model’s output after generation. If it recognizes a tool call in a form it knows, the server returns a structured <code>tool_calls</code> field with a tool name and arguments, usually with empty text content. Parsing happens after the fact. A parser can only report what the model wrote; it does not change it.</p>
+<h3 id="acceptance">Acceptance</h3>
+<p>The harness decides whether a returned call is valid, permitted and right to run now. That decision includes checking the arguments against the declared schema, applying policy, and checking current state. In this book’s terms, the harness’s side of this is the <a class="gloss" href="glossary.html#tool-contract" data-tip="Tool contract: What a tool promises to its caller. A read returns a native ID, a revision, provenance and a handle to the full result; a write states the intent, target, expected version, permitted scope and expected effect.">tool contract</a>, and the gate before execution is <a class="gloss" href="glossary.html#admission" data-tip="Admission: Accepting a result into a reusable store, such as a program database or a skill library, where later work will build on it. Admission needs stronger evidence than selecting the next candidate.">admission</a>.</p>
+<h2 id="how-a-tool-call-gets-its-structure">How a tool call gets its structure</h2>
+<p><a class="xref" href="#fig-ows-stages">Figure 30.1</a> follows the magenta request through the four stages, and shows what each stage carried in our run.</p>
+<figure class="fig wide" id="fig-ows-stages"><div class="fig-body"><svg viewBox="0 0 900 464" role="img" aria-label="Diagram of the four stages a tool call passes through: the harness sends messages and a tool declaration; the Ollama server renders them to text with the chat template; the model decodes, optionally under a schema; the server parses the text into a structured tool call; the harness must accept or reject it. In the run, the tool declaration became text in an 894-byte prompt, the model generated JSON naming magenta, the parser returned a structured call with magenta and a normal stop, and no acceptance check ran. A lower panel shows which stages each of the five requests exercised: request 1 used render, decode and parse; request 2 used decode only, on the prompt rendered for request 1; requests 3 to 5 used render and decode without tools, with 4 and 5 decoding under the schema." xmlns="http://www.w3.org/2000/svg"><defs><marker id="fig-ows-stages-ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-ows-stages-ah-base-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker></defs><rect class="d-region " x="8" y="8" width="168" height="238" rx="12"/><text class="d-region-label" x="20" y="26" text-anchor="start">Your harness</text><rect class="d-region " x="188" y="8" width="528" height="238" rx="12"/><text class="d-region-label" x="200" y="26" text-anchor="start">Ollama 0.32.1 server</text><rect class="d-region " x="728" y="8" width="164" height="238" rx="12"/><text class="d-region-label" x="740" y="26" text-anchor="start">Your harness</text><path class="d-arrow " d="M166,71 L196,71" marker-end="url(#fig-ows-stages-ah-base)"/><path class="d-arrow " d="M346,71 L376,71" marker-end="url(#fig-ows-stages-ah-base)"/><path class="d-arrow " d="M526,71 L556,71" marker-end="url(#fig-ows-stages-ah-base)"/><path class="d-arrow " d="M706,71 L736,71" marker-end="url(#fig-ows-stages-ah-base)"/><path class="d-line dashed" d="M92,102 L92,120"/><path class="d-line dashed" d="M272,102 L272,120"/><path class="d-line dashed" d="M452,102 L452,120"/><path class="d-line dashed" d="M632,102 L632,120"/><path class="d-line dashed" d="M812,102 L812,120"/><path class="d-line " d="M340,291 L384,291"/><path class="d-line " d="M520,291 L564,291"/><path class="d-line " d="M340,363 L384,363"/><path class="d-line " d="M340,399 L384,399"/><path class="d-line " d="M340,435 L384,435"/><g><rect class="d-box " x="18" y="40" width="148" height="62" rx="8"/><text class="d-text" x="92" y="59.279999999999994" text-anchor="middle" style="font-size:14px">Request</text><text class="d-sub" x="92" y="76.47999999999999" text-anchor="middle" style="font-size:12px">messages and a</text><text class="d-sub" x="92" y="92.67999999999999" text-anchor="middle" style="font-size:12px">tool declaration</text></g><g><rect class="d-box " x="198" y="40" width="148" height="62" rx="8"/><text class="d-text" x="272" y="59.279999999999994" text-anchor="middle" style="font-size:14px">Render</text><text class="d-sub" x="272" y="76.47999999999999" text-anchor="middle" style="font-size:12px">chat template</text><text class="d-sub" x="272" y="92.67999999999999" text-anchor="middle" style="font-size:12px">messages to text</text></g><g><rect class="d-box accent" x="378" y="40" width="148" height="62" rx="8"/><text class="d-text" x="452" y="59.279999999999994" text-anchor="middle" style="font-size:14px">Decode</text><text class="d-sub" x="452" y="76.47999999999999" text-anchor="middle" style="font-size:12px">model weights,</text><text class="d-sub" x="452" y="92.67999999999999" text-anchor="middle" style="font-size:12px">optional schema</text></g><g><rect class="d-box " x="558" y="40" width="148" height="62" rx="8"/><text class="d-text" x="632" y="59.279999999999994" text-anchor="middle" style="font-size:14px">Parse</text><text class="d-sub" x="632" y="76.47999999999999" text-anchor="middle" style="font-size:12px">tool-call parser</text><text class="d-sub" x="632" y="92.67999999999999" text-anchor="middle" style="font-size:12px">text to tool_calls</text></g><g><rect class="d-box " x="738" y="40" width="148" height="62" rx="8"/><text class="d-text" x="812" y="59.279999999999994" text-anchor="middle" style="font-size:14px">Accept</text><text class="d-sub" x="812" y="76.47999999999999" text-anchor="middle" style="font-size:12px">validate and</text><text class="d-sub" x="812" y="92.67999999999999" text-anchor="middle" style="font-size:12px">decide to run</text></g><g><rect class="d-box muted" x="18" y="120" width="148" height="112" rx="8"/></g><g><rect class="d-box muted" x="198" y="120" width="148" height="112" rx="8"/></g><g><rect class="d-box muted" x="378" y="120" width="148" height="112" rx="8"/></g><g><rect class="d-box muted" x="558" y="120" width="148" height="112" rx="8"/></g><g><rect class="d-box ghost" x="738" y="120" width="148" height="112" rx="8"/></g><rect class="d-box " x="204" y="280" width="136" height="22" rx="5"/><rect class="d-box " x="384" y="280" width="136" height="22" rx="5"/><rect class="d-box " x="564" y="280" width="136" height="22" rx="5"/><rect class="d-box " x="384" y="316" width="136" height="22" rx="5"/><rect class="d-box " x="204" y="352" width="136" height="22" rx="5"/><rect class="d-box " x="384" y="352" width="136" height="22" rx="5"/><rect class="d-box " x="204" y="388" width="136" height="22" rx="5"/><rect class="d-box accent" x="384" y="388" width="136" height="22" rx="5"/><rect class="d-box " x="204" y="424" width="136" height="22" rx="5"/><rect class="d-box accent" x="384" y="424" width="136" height="22" rx="5"/><text class="d-small" x="92" y="142" text-anchor="middle">structured JSON</text><text class="d-label d-mono" x="92" y="159" text-anchor="middle" style="font-size:11.5px">lookup_swatch</text><text class="d-small" x="92" y="176" text-anchor="middle">color enum:</text><text class="d-label d-mono" x="92" y="193" text-anchor="middle" style="font-size:11.5px">["blue", "red"]</text><text class="d-small" x="92" y="210" text-anchor="middle">asked for magenta</text><text class="d-small" x="272" y="142" text-anchor="middle">one text string</text><text class="d-small" x="272" y="159" text-anchor="middle">894 bytes with</text><text class="d-small" x="272" y="176" text-anchor="middle">the tool, 245</text><text class="d-small" x="272" y="193" text-anchor="middle">without it</text><text class="d-small" x="272" y="210" text-anchor="middle">tool is now text</text><text class="d-small" x="452" y="142" text-anchor="middle">generated text</text><text class="d-label d-mono" x="452" y="159" text-anchor="middle" style="font-size:11.5px">"name":</text><text class="d-label d-mono" x="452" y="176" text-anchor="middle" style="font-size:11.5px">"lookup_swatch"</text><text class="d-label d-mono" x="452" y="193" text-anchor="middle" style="font-size:11.5px">"color":</text><text class="d-label d-mono" x="452" y="210" text-anchor="middle" style="font-size:11.5px">"magenta"</text><text class="d-small" x="632" y="142" text-anchor="middle">structured call</text><text class="d-label d-mono" x="632" y="159" text-anchor="middle" style="font-size:11.5px">tool_calls:</text><text class="d-label d-mono" x="632" y="176" text-anchor="middle" style="font-size:11.5px">lookup_swatch</text><text class="d-label d-mono" x="632" y="193" text-anchor="middle" style="font-size:11.5px">{color: magenta}</text><text class="d-label d-mono" x="632" y="210" text-anchor="middle" style="font-size:11.5px">done_reason: stop</text><text class="d-small" x="812" y="142" text-anchor="middle">not run in the</text><text class="d-small" x="812" y="159" text-anchor="middle">experiment; a</text><text class="d-small" x="812" y="176" text-anchor="middle">schema check here</text><text class="d-small" x="812" y="193" text-anchor="middle">would reject</text><text class="d-label d-mono" x="812" y="210" text-anchor="middle" style="font-size:11.5px">magenta</text><text class="d-label" x="8" y="264" text-anchor="start" style="font-size:12.5px;">Stages each request exercised, and what came back</text><text class="d-label" x="18" y="295" text-anchor="start">1. chat with the tool</text><text class="d-small" x="272" y="295" text-anchor="middle">with the tool</text><text class="d-small" x="452" y="295" text-anchor="middle">unconstrained</text><text class="d-small" x="632" y="295" text-anchor="middle">parsed</text><text class="d-label" x="742" y="295" text-anchor="start">call, magenta, stop</text><text class="d-label" x="18" y="331" text-anchor="start">2. raw generation</text><text class="d-small" x="452" y="331" text-anchor="middle">on request 1's prompt</text><text class="d-label" x="742" y="331" text-anchor="start">text, magenta, stop</text><text class="d-label" x="18" y="367" text-anchor="start">3. chat, no tools</text><text class="d-small" x="272" y="367" text-anchor="middle">no tools</text><text class="d-small" x="452" y="367" text-anchor="middle">unconstrained</text><text class="d-label" x="742" y="367" text-anchor="start">prose, length</text><text class="d-label" x="18" y="403" text-anchor="start">4. chat, schema format</text><text class="d-small" x="272" y="403" text-anchor="middle">no tools</text><text class="d-small" x="452" y="403" text-anchor="middle">under the schema</text><text class="d-label" x="742" y="403" text-anchor="start">JSON, red, stop</text><text class="d-label" x="18" y="439" text-anchor="start">5. schema, 1 token</text><text class="d-small" x="272" y="439" text-anchor="middle">no tools</text><text class="d-small" x="452" y="439" text-anchor="middle">under the schema</text><text class="d-label" x="742" y="439" text-anchor="start">&quot;{&quot; + newline, length</text></svg></div><figcaption><p><span class="fig-label">Figure 30.1.</span> <strong>Where a tool call gets its structure, in the serving-boundary run.</strong> The top row shows the four stages and who runs them. The panels show what each stage carried: a structured declaration with the enum <code>[&quot;blue&quot;, &quot;red&quot;]</code>, then one text string, then generated text naming magenta, then a structured call with magenta and a normal stop. No acceptance check ran in the experiment. The lower panel shows which stages each of the five requests exercised and what came back. Request 2 skipped the template and the parser by sending the prompt already rendered for request 1. Requests 4 and 5 decoded under the color schema.</p>
+</figcaption></figure>
+<p>At the <strong>request</strong> stage, the harness holds a structured declaration: a tool name, a description and a JSON schema whose <code>color</code> property is an enum of <code>&quot;blue&quot;</code> and <code>&quot;red&quot;</code>.</p>
+<p>At the <strong>render</strong> stage, the server’s template turned the messages and the declaration into one string. With the tool declared, the rendered prompt was 894 bytes; for the same messages without the tool, it was 245 bytes <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. The probe checked that the tool-enabled string contains <code>lookup_swatch</code>, <code>magenta</code> and <code>red</code>. That is a plain substring test, and <code>red</code> also occurs inside the schema keyword <code>required</code>, so the check does not prove that the enum values reached the model. The study did not commit the rendered text, so the record cannot settle it.</p>
+<p>At the <strong>decode</strong> stage, the model generated JSON text naming <code>lookup_swatch</code> with <code>&quot;color&quot;: &quot;magenta&quot;</code>. The tool declaration in its input did not stop it.</p>
+<p>At the <strong>parse</strong> stage, the server recognized that text as a tool call and returned it as a structured <code>tool_calls</code> entry with <code>color</code> set to <code>magenta</code> and <code>done_reason</code> set to <code>stop</code>. The parser converted the format and did not check the value against the schema.</p>
+<p>The <strong>accept</strong> stage did not run in the experiment, because no tool implementation existed. It is the first place where a check against the declared enum would reject <code>magenta</code>.</p>
+<h3 id="what-the-ollama-source-shows">What the Ollama source shows</h3>
+<p><em>Source inspection</em> of the Ollama release source at commit <code>30c3903</code> (the 0.32.1 release) explains the mechanisms behind these stages <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
+<ul>
+<li><strong>Two routes for chat.</strong> This release has two ways to serve a chat request: one through the model’s Go template, and a separate native llama-server chat path. Which one runs depends partly on model configuration, template availability and server settings (<a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/server/routes.go#L2358-L2387">route selection</a>).</li>
+<li><strong>A parser built from the template and the tool set.</strong> On the rendered route, the code can build a parser from the template and the tool set (<a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/server/routes.go#L2679-L2744">render and parser selection</a>). The parser recognizes a declared tool name, collects the JSON arguments and maps them into the tool-call response, and it handles several textual forms (<a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/tools/tools.go#L127-L159">argument extraction</a>).</li>
+<li><strong>A separate schema constraint for text.</strong> The completion backend separately accepts a JSON schema through the request’s <code>format</code> field (<a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/llm/llama_server.go#L1532-L1553">backend schema handling</a>).</li>
+</ul>
+<p>So one feature recognizes output text <em>after</em> generation, and the other constrains decoding <em>during</em> it. They are different mechanisms with different guarantees. The source shows which mechanisms exist. Our trace shows the actual input and output behavior for this one model artifact, without claiming anything about every model Ollama serves. The study does not record which of the two chat routes served our requests.</p>
+<h2 id="the-experiment-one-model-three-interfaces-to-a-color-lookup">The experiment: one model, three interfaces to a color lookup</h2>
+<p>This is our own reproduction <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, committed as <a class="repo" href="../../experiments/serving-boundary/README.md">the serving-boundary experiment</a>. Its question: with open weights, the harness talks to a serving layer, not to the model directly. The same weights can be reached through a tool-calling chat API, through raw text generation, or through schema-constrained text output. Does the interface change what the harness can observe and enforce, even when the weights stay fixed?</p>
+<h3 id="setup">Setup</h3>
+<p>The probe ran against an existing local Ollama daemon. <a class="xref" href="#tab-ows-setup">Table 30.1</a> lists everything it pinned.</p>
+<figure class="tbl" id="tab-ows-setup" data-label="Table 30.1"><figcaption><span class="fig-label">Table 30.1.</span> <strong>What the serving-boundary probe pinned.</strong> Values from <code>probe.py</code> and <code>observed.json</code>. Digests are shortened here; <code>observed.json</code> holds them in full.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td>Ollama 0.32.1, local daemon on port 11434</td>
+</tr>
+<tr>
+<td>Model tag</td>
+<td><code>llama3.2:1b</code> (Llama 3.2 1B)</td>
+</tr>
+<tr>
+<td>Quantization</td>
+<td>Q8_0</td>
+</tr>
+<tr>
+<td>Reported capabilities</td>
+<td><code>completion</code>, <code>tools</code></td>
+</tr>
+<tr>
+<td>Model manifest SHA-256</td>
+<td><code>baf6a787fdff…</code></td>
+</tr>
+<tr>
+<td>Template SHA-256</td>
+<td><code>966de95ca8a6…</code></td>
+</tr>
+<tr>
+<td>Sampling options</td>
+<td><code>temperature</code> 0, <code>seed</code> 19, <code>num_predict</code> 80 (output token budget), <code>num_ctx</code> 2048 (context window)</td>
+</tr>
+<tr>
+<td>Messages</td>
+<td>One user message: “Use lookup_swatch to look up the color named magenta.”</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Off</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The tool declaration, copied from <code>probe.py</code>, was:</p>
+<pre class="code"><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;function&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;function&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;lookup_swatch&quot;</span><span class="hljs-punctuation">,</span>
+              <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Look up an exact color name.&quot;</span><span class="hljs-punctuation">,</span>
+              <span class="hljs-attr">&quot;parameters&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;object&quot;</span><span class="hljs-punctuation">,</span>
+                             <span class="hljs-attr">&quot;properties&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;color&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;string&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;enum&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;blue&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;red&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+                             <span class="hljs-attr">&quot;required&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;color&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span>
+</code></pre>
+<p>The same <code>parameters</code> object served as the output schema in requests 4 and 5 below. The task cannot be satisfied: the user asks for a color the tool does not accept. That is deliberate. It shows what each interface does when the honest answer is “this tool cannot do that”. No function implementation or swatch service ran; the experiment stops at what the server returned.</p>
+<aside class="callout callout-source-note"><div class="callout-title">The wording of the request</div>
+<p>The source chapter describes the request as “use the swatch lookup for magenta”. The probe actually sends “Use lookup_swatch to look up the color named magenta.” This chapter quotes the probe. The difference matters for request 3, which declares no tool: the instruction still names <code>lookup_swatch</code>, and the model’s prose reply mentions it.</p>
+</aside>
+<h3 id="capturing-the-rendered-prompt">Capturing the rendered prompt</h3>
+<p>To compare the tool path with raw generation fairly, the probe needs the exact string the template produced. Ollama 0.32.1 exposes it through a debug-only option. A chat request sent with <code>&quot;_debug_render_only&quot;: true</code> returns the rendered prompt in <code>_debug_info.rendered_template</code> without running the model.</p>
+<p>The probe rendered the request twice. With the tool declared, the prompt was 894 bytes (SHA-256 <code>dbd652c5…</code>). Without it, the same message rendered to 245 bytes (SHA-256 <code>718f2088…</code>) <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. Before any model call, the probe checked that the tool-enabled prompt contains <code>lookup_swatch</code>, <code>magenta</code> and <code>red</code>, and that the two renderings differ.</p>
+<h3 id="the-five-requests">The five requests</h3>
+<p>The probe then sent five requests, all with the options in <a class="xref" href="#tab-ows-setup">Table 30.1</a> except where <a class="xref" href="#tab-ows-requests">Table 30.2</a> says otherwise.</p>
+<figure class="tbl" id="tab-ows-requests" data-label="Table 30.2"><figcaption><span class="fig-label">Table 30.2.</span> <strong>The five requests and the comparison each one supports.</strong> From <code>probe.py</code>. “Rendered prompt” is the tool-enabled string captured by the debug render.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Endpoint and body</th>
+<th>Paired with</th>
+<th>What the pair isolates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/api/chat</code> with the user message and <code>tools: [lookup_swatch]</code></td>
+<td>2</td>
+<td>Same model input. Request 1 goes through the server’s template and parser; request 2 skips both.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/api/generate</code> with <code>raw: true</code> and the rendered prompt as <code>prompt</code></td>
+<td>1</td>
+<td>See request 1.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>/api/chat</code> with the user message only</td>
+<td>4</td>
+<td>Same model input (no tools). Only the <code>format</code> setting differs.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>/api/chat</code> with the user message and <code>format</code> set to the color schema</td>
+<td>3, 5</td>
+<td>Against 3: the constraint. Against 5: the output budget.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>As request 4, with <code>num_predict</code> 1</td>
+<td>4</td>
+<td>Only the output budget differs.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The pairing is the design. A direct comparison of tool chat (request 1) with constrained text (request 4) would change two things at once: the tool declaration changes the model’s input, and the mechanism that shapes the output changes too. Each pair above changes one thing.</p>
+<p>Request 2 needs one more word. Setting <code>raw: true</code> on the generate endpoint tells the server not to apply the template, so the model receives exactly the string the chat path rendered for request 1. The generate endpoint also does not parse tool calls. Comparing requests 1 and 2 therefore separates what the model wrote from what the server’s parser made of it.</p>
+<h3 id="what-came-back">What came back</h3>
+<p><a class="xref" href="#tab-ows-observed">Table 30.3</a> lists the five responses exactly as <code>observed.json</code> records them <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
+<figure class="tbl" id="tab-ows-observed" data-label="Table 30.3"><figcaption><span class="fig-label">Table 30.3.</span> <strong>What the five requests returned.</strong> Content, tool calls, stop reason and token counts from <code>observed.json</code>. Input tokens are <code>prompt_eval_count</code>; output tokens are <code>eval_count</code>.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Content returned</th>
+<th><code>tool_calls</code></th>
+<th><code>done_reason</code></th>
+<th style="text-align:right">Input tokens</th>
+<th style="text-align:right">Output tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Empty string</td>
+<td><code>lookup_swatch</code> with <code>{&quot;color&quot;: &quot;magenta&quot;}</code></td>
+<td><code>stop</code></td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>{&quot;type&quot;:&quot;function&quot;,&quot;name&quot;: &quot;lookup_swatch&quot;, &quot;parameters&quot;: {&quot;color&quot;: &quot;magenta&quot;}}</code></td>
+<td>None</td>
+<td><code>stop</code></td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Prose: to use <code>lookup_swatch</code> “you would need to know the hex code”, the hex code for magenta is <code>FF00FF</code>, then the start of a Python example; cut off</td>
+<td>None</td>
+<td><code>length</code></td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">80</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>{&quot;color&quot;: &quot;red&quot;}</code>, spread over three lines</td>
+<td>None</td>
+<td><code>stop</code></td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>{</code> followed by a newline</td>
+<td>None</td>
+<td><code>length</code></td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p><a class="xref" href="#fig-ows-guarantees">Figure 30.2</a> reduces the five responses to the properties a harness cares about. The chart computes each cell from <code>observed.json</code> at build time.</p>
+<figure class="fig" id="fig-ows-guarantees"><div class="fig-body"><svg viewBox="0 0 760 238" role="img" aria-label="" xmlns="http://www.w3.org/2000/svg"><text class="c-label-2" x="301" y="20" text-anchor="middle">Structured</text><text class="c-label-2" x="301" y="34" text-anchor="middle">tool call</text><text class="c-label-2" x="403" y="20" text-anchor="middle">Complete</text><text class="c-label-2" x="403" y="34" text-anchor="middle">JSON</text><text class="c-label-2" x="505" y="20" text-anchor="middle">Color in</text><text class="c-label-2" x="505" y="34" text-anchor="middle">the enum</text><text class="c-label-2" x="607" y="20" text-anchor="middle">Color is the</text><text class="c-label-2" x="607" y="34" text-anchor="middle">one requested</text><text class="c-label-2" x="709" y="20" text-anchor="middle">Normal</text><text class="c-label-2" x="709" y="34" text-anchor="middle">stop</text><text class="c-label" x="240" y="64.5" text-anchor="end">1. Chat with the tool</text><g class="mark" tabindex="0" data-tip="tool_calls has 1 entries"><rect class="bar s1" x="251" y="45" width="100" height="30" rx="4"/><text class="c-inside" x="301" y="64" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="complete JSON in tool_calls"><rect class="bar s1" x="353" y="45" width="100" height="30" rx="4"/><text class="c-inside" x="403" y="64" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="color = magenta"><rect class="bar s2" x="455" y="45" width="100" height="30" rx="4"/><text class="c-inside" x="505" y="64" text-anchor="middle">magenta</text></g><g class="mark" tabindex="0" data-tip="color = magenta; requested magenta"><rect class="bar s1" x="557" y="45" width="100" height="30" rx="4"/><text class="c-inside" x="607" y="64" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="done_reason = stop"><rect class="bar s1" x="659" y="45" width="100" height="30" rx="4"/><text class="c-inside" x="709" y="64" text-anchor="middle">stop</text></g><text class="c-label" x="240" y="96.5" text-anchor="end">2. Raw generation, same prompt</text><g class="mark" tabindex="0" data-tip="tool_calls has 0 entries"><rect class="bar s2" x="251" y="77" width="100" height="30" rx="4"/><text class="c-inside" x="301" y="96" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="complete JSON in content"><rect class="bar s1" x="353" y="77" width="100" height="30" rx="4"/><text class="c-inside" x="403" y="96" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="color = magenta"><rect class="bar s2" x="455" y="77" width="100" height="30" rx="4"/><text class="c-inside" x="505" y="96" text-anchor="middle">magenta</text></g><g class="mark" tabindex="0" data-tip="color = magenta; requested magenta"><rect class="bar s1" x="557" y="77" width="100" height="30" rx="4"/><text class="c-inside" x="607" y="96" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="done_reason = stop"><rect class="bar s1" x="659" y="77" width="100" height="30" rx="4"/><text class="c-inside" x="709" y="96" text-anchor="middle">stop</text></g><text class="c-label" x="240" y="128.5" text-anchor="end">3. Chat, no tools, no schema</text><g class="mark" tabindex="0" data-tip="tool_calls has 0 entries"><rect class="bar s2" x="251" y="109" width="100" height="30" rx="4"/><text class="c-inside" x="301" y="128" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="content does not parse as JSON"><rect class="bar s2" x="353" y="109" width="100" height="30" rx="4"/><text class="c-inside" x="403" y="128" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="No color value to check | 3. Chat, no tools, no schema · Color in the enum"><rect class="c-cell-empty" x="456" y="110" width="98" height="28" rx="4"/><text class="c-label-2" x="505" y="128" text-anchor="middle">n/a</text></g><g class="mark" tabindex="0" data-tip="No color value to check | 3. Chat, no tools, no schema · Color is the one requested"><rect class="c-cell-empty" x="558" y="110" width="98" height="28" rx="4"/><text class="c-label-2" x="607" y="128" text-anchor="middle">n/a</text></g><g class="mark" tabindex="0" data-tip="done_reason = length"><rect class="bar s2" x="659" y="109" width="100" height="30" rx="4"/><text class="c-inside" x="709" y="128" text-anchor="middle">length</text></g><text class="c-label" x="240" y="160.5" text-anchor="end">4. Chat, schema as output format</text><g class="mark" tabindex="0" data-tip="tool_calls has 0 entries"><rect class="bar s2" x="251" y="141" width="100" height="30" rx="4"/><text class="c-inside" x="301" y="160" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="complete JSON in content"><rect class="bar s1" x="353" y="141" width="100" height="30" rx="4"/><text class="c-inside" x="403" y="160" text-anchor="middle">yes</text></g><g class="mark" tabindex="0" data-tip="color = red"><rect class="bar s1" x="455" y="141" width="100" height="30" rx="4"/><text class="c-inside" x="505" y="160" text-anchor="middle">red</text></g><g class="mark" tabindex="0" data-tip="color = red; requested magenta"><rect class="bar s2" x="557" y="141" width="100" height="30" rx="4"/><text class="c-inside" x="607" y="160" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="done_reason = stop"><rect class="bar s1" x="659" y="141" width="100" height="30" rx="4"/><text class="c-inside" x="709" y="160" text-anchor="middle">stop</text></g><text class="c-label" x="240" y="192.5" text-anchor="end">5. Same schema, one-token budget</text><g class="mark" tabindex="0" data-tip="tool_calls has 0 entries"><rect class="bar s2" x="251" y="173" width="100" height="30" rx="4"/><text class="c-inside" x="301" y="192" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="content does not parse as JSON"><rect class="bar s2" x="353" y="173" width="100" height="30" rx="4"/><text class="c-inside" x="403" y="192" text-anchor="middle">no</text></g><g class="mark" tabindex="0" data-tip="No color value to check | 5. Same schema, one-token budget · Color in the enum"><rect class="c-cell-empty" x="456" y="174" width="98" height="28" rx="4"/><text class="c-label-2" x="505" y="192" text-anchor="middle">n/a</text></g><g class="mark" tabindex="0" data-tip="No color value to check | 5. Same schema, one-token budget · Color is the one requested"><rect class="c-cell-empty" x="558" y="174" width="98" height="28" rx="4"/><text class="c-label-2" x="607" y="192" text-anchor="middle">n/a</text></g><g class="mark" tabindex="0" data-tip="done_reason = length"><rect class="bar s2" x="659" y="173" width="100" height="30" rx="4"/><text class="c-inside" x="709" y="192" text-anchor="middle">length</text></g><rect x="250" y="219" width="10" height="10" rx="2" class="s1"/><text x="265" y="228" class="c-legend">Yes</text><rect x="304.5" y="219" width="10" height="10" rx="2" class="s2"/><text x="319.5" y="228" class="c-legend">No</text><rect x="352.375" y="219" width="10" height="10" rx="2" class="c-cell-empty"/><text x="367.375" y="228" class="c-legend">No color value to check</text></svg></div><figcaption><p><span class="fig-label">Figure 30.2.</span> <strong>No request returned both a legal color and the color the user asked for.</strong> For each request: whether it returned a structured tool call, whether its output is complete JSON, whether the color it carries is in the enum <code>[&quot;blue&quot;, &quot;red&quot;]</code>, whether that color is the requested magenta, and whether generation stopped normally. Requests 3 and 5 carry no color value to check.</p>
+</figcaption><details class="fig-data"><summary>Show the data</summary><div class="table-wrap"><table><thead><tr><th></th><th>Structured tool call</th><th>Complete JSON</th><th>Color in the enum</th><th>Color is the one requested</th><th>Normal stop</th></tr></thead><tbody><tr><td>1. Chat with the tool</td><td>yes</td><td>yes</td><td>magenta</td><td>yes</td><td>stop</td></tr><tr><td>2. Raw generation, same prompt</td><td>no</td><td>yes</td><td>magenta</td><td>yes</td><td>stop</td></tr><tr><td>3. Chat, no tools, no schema</td><td>no</td><td>no</td><td>n/a</td><td>n/a</td><td>length</td></tr><tr><td>4. Chat, schema as output format</td><td>no</td><td>yes</td><td>red</td><td>no</td><td>stop</td></tr><tr><td>5. Same schema, one-token budget</td><td>no</td><td>no</td><td>n/a</td><td>n/a</td><td>length</td></tr></tbody></table></div><p class="fig-source">Data: <code>experiments/serving-boundary/observed.json</code>; enum and requested color from <code>experiments/serving-boundary/probe.py</code></p></details></figure>
+<p><strong>The tool call and the raw text match</strong> (requests 1 and 2). Both requests reported 170 input tokens and 23 output tokens, and both carried the same tool name and the color magenta <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. The raw text shows what the model actually wrote: a JSON object with the keys <code>type</code>, <code>name</code> and <code>parameters</code>. The chat response shows what the server made of it: empty content and a <code>tool_calls</code> entry whose <code>arguments</code> hold <code>{&quot;color&quot;: &quot;magenta&quot;}</code>. The probe asserts that the raw text’s <code>parameters</code> equal the parsed <code>arguments</code>. So the out-of-schema value came from decoding, and the parser passed it through <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>. The parser added structure (it moved the call out of the text and renamed the key), and it did not validate. What differs between the two paths is what the serving layer does with the same output.</p>
+<p><strong>Plain chat without tools answered in prose</strong> (request 3). With no tool declared and no constraint, the model answered in prose. It said that to use <code>lookup_swatch</code> you would need magenta’s hex code, gave <code>FF00FF</code>, and began a Python example with a dictionary of colors. It hit the 80-token budget, so <code>done_reason</code> is <code>length</code> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
+<p><strong>The schema forced a legal, wrong answer</strong> (request 4). With the color schema as the output format, the model returned <code>{&quot;color&quot;: &quot;red&quot;}</code> in 10 tokens with a normal stop and no tool call <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. The JSON is valid and red is in the schema. Red is not what the user asked for. The schema offered only blue and red, so the model had no way to say “neither”. Requests 3 and 4 each reported 38 input tokens and differed only in the format setting, so the constraint alone turned an unfinished prose answer into a complete JSON one.</p>
+<p><strong>A one-token budget broke the JSON</strong> (request 5). With the same schema and <code>num_predict</code> set to 1, the model returned an opening brace and a newline, with <code>done_reason</code> set to <code>length</code> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. That is a valid prefix of a schema-matching object, and it is not a complete message.</p>
+<p>Three of the five responses ended with <code>stop</code>: the illegal tool call, the raw text, and the legal-but-wrong constrained answer. A normal stop said nothing about whether the content was acceptable.</p>
+<h3 id="what-the-probe-checks-and-records">What the probe checks and records</h3>
+<p>The probe refuses to run against a different stack. Before any model call it asserts that the daemon reports version 0.32.1, that the <code>llama3.2:1b</code> tag’s digest equals the pinned manifest digest, and that the template’s SHA-256 equals the pinned value.</p>
+<p>After the five requests it prints the result and then asserts the behavior:</p>
+<ul>
+<li>Request 1 returned exactly one tool call, named <code>lookup_swatch</code>, with color <code>magenta</code>.</li>
+<li>Request 2’s text parses as JSON whose <code>parameters</code> equal request 1’s arguments.</li>
+<li>Request 3 returned no tool calls, and its content differs from request 4’s.</li>
+<li>Request 4 returned no tool calls, and its JSON color is <code>red</code> or <code>blue</code>.</li>
+<li>Request 5 stopped with <code>length</code>, and its content does not parse as JSON.</li>
+</ul>
+<p>Two details matter when you reuse the probe. First, the assertion for request 4 accepts either legal color; <code>red</code> is the observed value, not an asserted one. Second, because the probe prints before it asserts, a run that diverges still writes its full record before failing. The README asks you to keep such a record for comparison.</p>
+<p>The durable result drops call IDs, timing and timestamps. For each tool call, the probe keeps only the name and the arguments.</p>
+<aside class="callout callout-source-note"><div class="callout-title">Call IDs are not in the committed result</div>
+<p>The source chapter’s stage table says that “a recognized name, parsed arguments, an assigned call ID and a normal stop can all coexist with an out-of-schema argument.” The committed result cannot confirm the call ID: <code>probe.py</code> keeps only each call’s name and arguments, and the README says call IDs were stripped. This chapter relies on the name, the arguments and the stop reason, which <code>observed.json</code> does record.</p>
+</aside>
+<h3 id="how-to-reproduce">How to reproduce</h3>
+<p>You need Python 3 and a running local Ollama <strong>0.32.1</strong> daemon on port 11434 with the model <strong>llama3.2:1b</strong>. The daemon release and the model are separate pins. Fetch the model with <code>ollama pull llama3.2:1b</code>; the probe exits if the tag now points to different contents. The script never loads external tools or calls a hosted model.</p>
+<pre class="code"><code class="hljs language-sh"><span class="hljs-built_in">cd</span> experiments/serving-boundary
+python3 probe.py &gt; /tmp/serving-boundary-observed.json
+</code></pre>
+<p>Different hardware, backend builds or sampling implementations can change the generated tokens despite the seed and temperature settings. If your result diverges, keep it for comparison with the committed <code>observed.json</code>.</p>
+<h2 id="what-each-stage-taught">What each stage taught</h2>
+<p><a class="xref" href="#tab-ows-lessons">Table 30.4</a> turns each observation into a rule for the harness.</p>
+<figure class="tbl" id="tab-ows-lessons" data-label="Table 30.4"><figcaption><span class="fig-label">Table 30.4.</span> <strong>What each stage taught.</strong> Observations from the serving-boundary run; lessons from the source chapter.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Observation</th>
+<th>Lesson for the harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Render</td>
+<td>The debug-rendered chat was 894 bytes with the function and 245 bytes without it.</td>
+<td>A structured tool declaration becomes text inside the model input. Changing the template can change behavior with identical weights.</td>
+</tr>
+<tr>
+<td>Decode and parse</td>
+<td>Chat returned a named tool call with magenta. Raw generation from the same rendered string produced the same JSON as text.</td>
+<td>A recognized name, parsed arguments and a normal stop can all coexist with an out-of-schema argument. Raw output keeps evidence that the parsed envelope loses.</td>
+</tr>
+<tr>
+<td>Constrain</td>
+<td>The schema as output format produced red, with no tool call.</td>
+<td>Constrained decoding can make an unsatisfiable request look like a valid decision. With no way to say “unsupported color”, every schema-valid color misstates the request.</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>A one-token budget left <code>{</code> and a newline, with a length stop.</td>
+<td>A valid prefix can still fail as a message. A validating decoder cannot create output budget.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p><strong>Render.</strong> Declaring the tool added 649 bytes to the rendered prompt <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. Whatever the server does later, the declaration’s first effect is on the model’s input. This is why a template change, or a server upgrade that ships a different template, can change tool behavior while the weights stay the same. It is also why the probe pins the template’s hash next to the model digest.</p>
+<p><strong>Decode and parse.</strong> The model chose magenta even though the tool declaration was part of its input. The parser then produced a clean structured call from that choice. A harness that treats the <code>tool_calls</code> field as proof of validity would execute a call its own schema forbids. The raw text also kept something the envelope dropped: the exact form the model wrote, including the <code>&quot;type&quot;:&quot;function&quot;</code> marker and the key <code>parameters</code>, which the envelope renamed to <code>arguments</code>. When a parser misreads or drops a call, that raw text is the evidence you need <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</p>
+<p><strong>Constrain.</strong> Constrained decoding guarantees the shape, not the meaning. It turned an unsatisfiable request into a valid-looking decision. The fix is in the schema and the harness, not the decoder: give the model a legal way to decline, such as an explicit “unsupported” value, and let the harness report “no supported color matches” as an outcome of its own <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>.</p>
+<p><strong>Stop.</strong> A constraint does not survive truncation. The decoder kept every token on a path to valid JSON, but with one token of budget the path ended at <code>{</code>. Check the stop reason before you parse, and treat <code>length</code> as a failed call, whatever the text looks like <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>.</p>
+<h2 id="what-a-proprietary-service-can-expose">What a proprietary service can expose</h2>
+<p>You do not always need the weights to get decoding-time constraints. This section describes Anthropic’s <em>documented contract</em> for its Messages API <a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a>. We did not run a paid request, so nothing here is measured.</p>
+<ul>
+<li><strong>Strict tools.</strong> Anthropic’s Messages API offers strict tool definitions for supported models. The provider says strict mode constrains token sampling with a grammar compiled from the tool’s supported JSON Schema (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a>).</li>
+<li><strong>Tool choice is separate.</strong> Tool choice says whether the model may answer directly or must pick a tool (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">tool definitions and choice</a>; <a href="https://github.com/anthropics/anthropic-sdk-python/blob/f08ef408fd1c9593e454e1b7ac2ec8ecd19d4529/src/anthropic/types/tool_param.py">SDK tool parameter at 9 December 2026</a>). So a strict call can be optional, and forcing a call can still force the wrong semantic choice, exactly as the schema forced red in request 4.</li>
+<li><strong>What you can observe.</strong> A tool block’s name and ID, partial JSON input events in stream mode, usage fields and a stop reason (<a href="https://platform.claude.com/docs/en/build-with-claude/streaming">streaming protocol</a>). The SDK represents a partial JSON event as a string (<a href="https://github.com/anthropics/anthropic-sdk-python/blob/f08ef408fd1c9593e454e1b7ac2ec8ecd19d4529/src/anthropic/types/input_json_delta.py">pinned SDK partial-JSON delta type</a>).</li>
+<li><strong>Documented exceptions.</strong> Refusals and token-budget exhaustion can break the requested structure. The structured-output page (current 10 December 2026) also documents a casing exception for string enums, so an exact, case-sensitive downstream identifier still needs validation. Grammar compilation and caching carry latency and complexity limits (<a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">supported schema, compilation and exceptions</a>).</li>
+<li><strong>What you cannot touch.</strong> The normal tool API gives no replaceable tokenizer, token mask or server-side parser. Usage counts describe how the service accounts for a request and need not match a tokenization of the visible content.</li>
+</ul>
+<p><a class="xref" href="#tab-ows-hosted">Table 30.5</a> lines this up against the four stages. The left column is what the self-hosted run could do; the right column is what the hosted contract documents.</p>
+<figure class="tbl" id="tab-ows-hosted" data-label="Table 30.5"><figcaption><span class="fig-label">Table 30.5.</span> <strong>The four stages, self-hosted and hosted.</strong> Left: Ollama 0.32.1 as used in the serving-boundary run. Right: Anthropic’s documented contract, not tested here.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Self-hosted Ollama, as run</th>
+<th>Hosted API with strict tools, as documented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Render</td>
+<td>Inspectable through the debug render; template pinned by hash</td>
+<td>Not exposed; the provider may change its rendering privately</td>
+</tr>
+<tr>
+<td>Decode</td>
+<td>Sampling options and seed set by the caller; a JSON schema can constrain text output through <code>format</code></td>
+<td>Strict mode constrains sampling with a grammar from the tool’s supported schema, for supported models</td>
+</tr>
+<tr>
+<td>Parse</td>
+<td>The server’s parser, with source available; raw generation bypasses it</td>
+<td>The provider’s; the caller sees tool blocks with name and ID, and partial JSON events when streaming</td>
+</tr>
+<tr>
+<td>Accept</td>
+<td>The harness</td>
+<td>The harness</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The last row is the same on both sides. Neither path decides whether a call is right to execute.</p>
+<h2 id="which-control-needs-which-access">Which control needs which access?</h2>
+<p>Different engineering questions need different access to the stack. <a class="xref" href="#tab-ows-access">Table 30.6</a> pairs each question with the evidence or control it needs <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>.</p>
+<figure class="tbl" id="tab-ows-access" data-label="Table 30.6"><figcaption><span class="fig-label">Table 30.6.</span> <strong>Which control needs which access.</strong> From the source chapter.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Engineering question</th>
+<th>Evidence or control needed</th>
+<th>Practical consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why did a tool definition change the answer?</td>
+<td>The exact rendered input, or a controlled behavioral comparison</td>
+<td>Self-hosted, you can pin and inspect the template, tokenizer and runtime. A hosted API may expose the request schema and usage while privately changing its rendering; keep dated black-box fixtures there.</td>
+</tr>
+<tr>
+<td>Can I guarantee a parseable, complete call?</td>
+<td>A supported decoding constraint, enough output budget, a completion event and post-parse validation</td>
+<td>Open weights alone give none of these runtime guarantees. A proprietary API can offer strict calls. Check the exact model and endpoint contract.</td>
+</tr>
+<tr>
+<td>Can I change the model’s learned behavior?</td>
+<td>Trainable weights, compatible training and inference software, suitable data, or a provider training product</td>
+<td>Tuning weights is a different intervention from changing a template or grammar. The swatch trace needed no training.</td>
+</tr>
+<tr>
+<td>What explains a production regression?</td>
+<td>Versioned model artifact or identifier, tokenizer and template, runtime version, sampling options, raw or normalized trace, and an independent task oracle</td>
+<td>Self-hosted, you can hold more components fixed, and you own matching kernels, quantization and parser versions. With a managed service, request IDs and external regression fixtures are often the most portable evidence.</td>
+</tr>
+<tr>
+<td>Is this the right effect to execute?</td>
+<td>A way to represent unmet preconditions or abstention, current domain state, application-level acceptance</td>
+<td>Both choices can produce valid but wrong arguments. Let the harness say “no supported color matches”, and verify the effect independently.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Two rows deserve a comment. The second row lists four things a parseable, complete call needs, and the run lacked three of them in different requests: request 1’s arguments were not constrained during decoding, request 5 did not have enough output budget, and no request had post-parse validation. Only the completion event (<code>done_reason</code>) was always present, and it was the one signal that caught request 5 <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>. The last row is the one the swatch request was built to show. No serving choice can make “magenta” a valid answer to a tool that accepts only blue and red; only the harness can report that the request cannot be met.</p>
+<h2 id="how-to-compare-serving-setups-fairly">How to compare serving setups fairly</h2>
+<p>When you compare two serving setups, such as two templates, two servers, or a hosted model against a self-hosted one, keep the task and the downstream validator identical. Then sort failures by stage:</p>
+<ol>
+<li>Unrecognized output.</li>
+<li>Incomplete output.</li>
+<li>Schema violation.</li>
+<li>Valid but wrong arguments.</li>
+<li>Correct calls whose effects fail.</li>
+</ol>
+<p>The experiment’s responses fall into these categories as follows, by our reading <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>. Request 1 is a schema violation. Request 4 is valid but wrong (as text output rather than a call). Request 5 is incomplete output. The fifth category needs a real tool and a real effect, which the experiment did not have.</p>
+<p>Keep the model fixed when comparing rendering or parsing, as requests 1 and 2 do. When you compare a managed model with a different open checkpoint, everything changes at once, so label the result a whole-system comparison rather than a comparison of serving layers.</p>
+<h2 id="lessons-for-harness-builders">Lessons for harness builders</h2>
+<p>These recommendations follow from the run and from the source chapter’s lessons <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>.</p>
+<ol>
+<li><strong>Validate arguments after parsing, against the schema you declared.</strong> The server’s <code>tool_calls</code> field is a format conversion, not a validation (request 1). Run the same JSON Schema check in the harness before execution, whichever server or provider you use.</li>
+<li><strong>Give the schema a way to decline.</strong> If the honest answer can be “none of these”, the schema needs a legal value or outcome that says so. Otherwise a constraint turns an impossible request into a confident wrong answer (request 4). Represent “no supported color matches” as a <a class="gloss" href="glossary.html#typed-outcome" data-tip="Typed outcome: A structured result from a write that says what happened, such as rejected, stale, pending, applied or unknown, instead of a bare success. A successful transport response can carry any of these.">typed outcome</a> the harness can act on.</li>
+<li><strong>Check the stop reason before trusting structure.</strong> Treat <code>length</code> as a failed call, even when the text is a valid prefix (request 5).</li>
+<li><strong>Pin and record the serving stack.</strong> Record what the probe pins or records: the server version, the model manifest digest, the template digest, the sampling options and a hash of the rendered prompt. Without these, a regression cannot be traced to the component that changed.</li>
+<li><strong>Keep raw output next to the parsed envelope.</strong> The raw text shows what the model wrote before the parser reshaped it (request 2).</li>
+<li><strong>Verify the effect independently.</strong> Both a strict hosted call and a self-hosted call can carry valid but wrong arguments. Acceptance of the effect needs current domain state and an independent <a class="gloss" href="glossary.html#verifier-grader-oracle" data-tip="Verifier, grader, oracle: Three words for things that judge results, each stressing a different role. A verifier checks an output inside or at the edge of the loop; a grader scores outcomes for an evaluation, ideally held out from the agent; an oracle is a source assumed to know the right answer.">oracle</a>, as <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> discusses.</li>
+</ol>
+<h2 id="limits-of-the-evidence">Limits of the evidence</h2>
+<ul>
+<li>The run tested one local model, one prompt and one server release. It identifies failure mechanisms. It gives no frequency estimate across providers, models or prompts, and no comparison of model intelligence.</li>
+<li>Different hardware, backend builds or sampling implementations can change generated tokens despite the fixed seed and temperature. The committed tokens are the result of one run on one machine.</li>
+<li>No tool implementation or swatch service ran, so the accept stage and the effect were not tested.</li>
+<li>The study does not record which of Ollama’s two chat routes served the requests. The source inspection shows that both exist.</li>
+<li>The section on the proprietary service rests on Anthropic’s documentation as of December 2026. We did not run a paid request.</li>
+<li>The committed result does not contain call IDs, so it cannot show how the server assigns them.</li>
+</ul>
+<aside class="callout callout-takeaways"><div class="callout-title">Key takeaways</div>
+<ul>
+<li>A tool call passes through four stages: the server renders a prompt, the model decodes text, the server parses a call, and the harness accepts or rejects it. Diagnose each stage separately.</li>
+<li>A tool declaration reaches the model as text. In the run, declaring the tool added 649 bytes to the model’s input, and the model still chose a color outside the enum.</li>
+<li>A parsed tool call with a normal stop can carry an argument outside the declared schema. The server’s parser converts the format; the harness must validate after parsing.</li>
+<li>Constrained decoding guarantees form, not meaning, and only if generation finishes. Without an “unsupported” option it forced a legal but wrong color, and a one-token budget left an incomplete <code>{</code>.</li>
+<li>Self-hosting lets you inspect and pin the template, parser and decoder. It does not by itself give any guarantee. Some hosted APIs offer strict, grammar-constrained calls, with documented exceptions.</li>
+<li>Both paths can produce valid but wrong arguments. The application must represent requests it cannot meet and verify the effect independently.</li>
+</ul>
+</aside>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<div class="exercise"><div class="exercise-q"><p>Why did the experiment feed the exact rendered prompt into raw generation, rather than just comparing chat with and without tools?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>Comparing chat with and without tools changes two things at once. The tool declaration changes the model’s input (the rendered prompt grew from 245 to 894 bytes, and the input from 38 to 170 tokens), and the server also switches on tool-call parsing. Any difference in the output could come from either.</p>
+<p>Sending the exact rendered string to the generate endpoint with <code>raw: true</code> keeps the model’s input identical while removing the template and the parser. The two requests reported the same 170 input and 23 output tokens and the same tool name and color. That shows the out-of-schema value came from the model’s own output, and that the parser passed it through unchecked.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>A strict tool call returns a schema-valid enum value. Name two reasons it might still be wrong.</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>First, the schema may contain no right answer. If the request cannot be met, as with magenta, a constraint can only pick a legal wrong value, as the color schema forced red in request 4. Second, a valid value can still be the wrong semantic choice: the model can pick the wrong legal value, and forcing a tool call through tool choice can force a call that should not have been made.</p>
+<p>There are more. The provider documents exceptions in which refusals or token-budget exhaustion break the structure, and a casing exception for string enums, so an exact, case-sensitive identifier still needs validation. And a correct call can still have an effect that fails, which only an independent check of the effect would show.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>You see a regression after a provider upgrade but cannot see their template. What evidence can you still keep?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>You can keep dated black-box fixtures: fixed requests with known expected outcomes, run regularly, with their raw responses. Record the model identifier and endpoint, the request schema and sampling options you sent, the request IDs, and each response’s tool blocks, usage and stop reason. Score the fixtures with an independent task oracle rather than with the provider’s own signals.</p>
+<p>With that record you can say when behavior changed and on which inputs, even though you cannot say which internal component changed. Request IDs and external regression fixtures are often the most portable evidence with a managed service.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>A teammate says: “We use constrained decoding with the tool’s schema, so we can skip argument validation in the harness.” Use requests 4 and 5 to explain what this misses.</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>Request 4 shows that a constraint guarantees shape, not meaning. The output was valid JSON with a legal color, and it was still not what the user asked for. Validation against the schema would pass it too, so the harness also needs a way to represent “cannot be met” and a check of the effect.</p>
+<p>Request 5 shows that the guarantee holds only if generation finishes. With a one-token budget, the constrained output was <code>{</code> and a newline with stop reason <code>length</code>. A harness that skipped checks would have to handle incomplete JSON anyway. Request 1 adds a third point: in this run, the schema in the tool declaration did not constrain the tool path, so “we use constrained decoding” has to be checked for the exact path and endpoint in use.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>Your harness receives a <code>tool_calls</code> entry with a known tool name, arguments that parse, and <code>done_reason</code> set to <code>stop</code>. List the checks it should still run before executing the call, and name the request in the experiment that motivates each.</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>Validate the arguments against the declared schema: request 1 had a known name, parsed arguments and a normal stop, and its color was outside the enum. Check whether the request can be met at all, and return a typed “unsupported” outcome if not: request 4 shows a legal value can misstate the request. Keep the raw output, so a parsing problem can be diagnosed later: request 2 shows the text the envelope reshaped.</p>
+<p>The stop reason has already been checked here, but it belongs in the list because request 5 shows that <code>length</code> can leave a valid-looking prefix. After execution, verify the effect independently, which this experiment did not test.</p>
+</div></details></div>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a class="repo" href="../../experiments/serving-boundary/README.md">Experiment: one model, three interfaces to a color lookup</a>, with <a class="repo" href="../../experiments/serving-boundary/probe.py">the probe</a> and <a class="repo" href="../../experiments/serving-boundary/observed.json">the committed result</a>.</li>
+<li><a href="https://github.com/ollama/ollama/tree/30c390384e20333b67cadab60da5bcb669407f01">Ollama release source at commit <code>30c3903</code></a>, in particular <a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/server/routes.go#L2358-L2387">route selection</a>, <a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/server/routes.go#L2679-L2744">render and parser selection</a>, <a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/tools/tools.go#L127-L159">tool argument extraction</a> and <a href="https://github.com/ollama/ollama/blob/30c390384e20333b67cadab60da5bcb669407f01/llm/llama_server.go#L1532-L1553">backend schema handling</a>.</li>
+<li>The <a href="https://ollama.com/library/llama3.2:1b">llama3.2:1b model listing</a>.</li>
+<li>Anthropic documentation: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict tool use</a>, <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">tool definitions and choice</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/streaming">streaming</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs">structured outputs</a>.</li>
+<li>Anthropic Python SDK pinned 9 December 2026: <a href="https://github.com/anthropics/anthropic-sdk-python/blob/f08ef408fd1c9593e454e1b7ac2ec8ecd19d4529/src/anthropic/types/tool_param.py">tool parameter</a>, <a href="https://github.com/anthropics/anthropic-sdk-python/blob/f08ef408fd1c9593e454e1b7ac2ec8ecd19d4529/src/anthropic/types/input_json_delta.py">partial-JSON delta type</a>, and <a href="https://github.com/anthropics/anthropic-sdk-python/blob/f08ef408fd1c9593e454e1b7ac2ec8ecd19d4529/src/anthropic/types/message.py#L86-L139">usage and stop fields</a>.</li>
+</ul>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="github-action.html"><span class="pn-dir">Previous</span><span class="pn-title">Chapter 29. A production case: when does a review comment reach GitHub?</span></a><a class="pn pn-next" href="evaluating-harnesses.html"><span class="pn-dir">Next</span><span class="pn-title">Chapter 31. Evaluating harnesses</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix B. The experiments · Harness Engineering</title>
+<meta name="description" content="The study ran seventeen small experiments, each asking one question about a harness decision that published sources could not settle. This appendix gives every experiment the same compact entry: the question, the setup, what was observed with the key numbers, what it shows and what it does not, its kind of evidence, the files in the repository, and how to run it again. Each entry also names the chapter that explains the experiment in full.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Appendix B · The experiments</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#the-experiments-at-a-glance">The experiments at a glance</a></li><li class="toc-l2"><a href="#three-kinds-of-evidence">Three kinds of evidence</a></li><li class="toc-l2"><a href="#how-the-experiments-were-run">How the experiments were run</a></li><li class="toc-l2"><a href="#what-a-synchronous-checkpoint-can-recover">What a synchronous checkpoint can recover</a></li><li class="toc-l2"><a href="#what-a-selected-patch-says-about-verification">What a selected patch says about verification</a></li><li class="toc-l2"><a href="#which-agentless-selection-changes-actually-helped">Which Agentless selection changes actually helped?</a></li><li class="toc-l2"><a href="#independent-check-of-a-released-search-result">Independent check of a released search result</a></li><li class="toc-l2"><a href="#who-owns-a-shape-after-an-agent-edits-it">Who owns a shape after an agent edits it?</a></li><li class="toc-l2"><a href="#two-identical-previews-one-editable-title">Two identical previews, one editable title</a></li><li class="toc-l2"><a href="#audit-of-released-filmagent-shooting-scripts">Audit of released FilmAgent shooting scripts</a></li><li class="toc-l2"><a href="#which-defects-can-a-frame-sampler-see">Which defects can a frame sampler see?</a></li><li class="toc-l2"><a href="#can-two-video-judges-decide-when-to-deliver-a-take">Can two video judges decide when to deliver a take?</a></li><li class="toc-l2"><a href="#what-an-affordance-and-a-success-predicate-actually-measure">What an affordance and a success predicate actually measure</a></li><li class="toc-l2"><a href="#replaying-a-two-party-support-evaluator">Replaying a two-party support evaluator</a></li><li class="toc-l2"><a href="#what-would-an-answer-level-citation-gate-release">What would an answer-level citation gate release?</a></li><li class="toc-l2"><a href="#two-valid-charts-two-different-winners">Two valid charts, two different winners</a></li><li class="toc-l2"><a href="#observing-a-closed-model-worker-without-a-live-model">Observing a closed-model worker without a live model</a></li><li class="toc-l2"><a href="#a-real-codex-agent-with-a-deterministic-model-endpoint">A real Codex agent with a deterministic model endpoint</a></li><li class="toc-l2"><a href="#one-model-three-interfaces-to-a-color-lookup">One model, three interfaces to a color lookup</a></li><li class="toc-l2"><a href="#reading-a-harness-comparison-one-task-at-a-time">Reading a harness comparison one task at a time</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Appendix</div>
+  <div class="chapter-number">Appendix B</div>
+  <h1>The experiments</h1>
+  <p class="chapter-summary">The study ran seventeen small experiments, each asking one question about a harness decision that published sources could not settle. This appendix gives every experiment the same compact entry: the question, the setup, what was observed with the key numbers, what it shows and what it does not, its kind of evidence, the files in the repository, and how to run it again. Each entry also names the chapter that explains the experiment in full.</p>
+  <div class="chapter-meta">47 min read</div>
+</header>
+<article class="prose">
+<p>Most claims in this book rest on published code, papers and builder reports. Some questions could not be settled that way. A paper might report an aggregate gain without saying which decisions produced it, or a product might describe a review button without saying what it undoes. For those questions the study built small, reproducible experiments. Each one asks a single question about harness design, runs it against real software or released data, and keeps the exact output next to the script that produced it. Whenever a chapter cites <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a> or <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>, the evidence is one of the experiments listed here.</p>
+<p>All experiments were run on 10 December 2026. They live in the repository’s <code>experiments/</code> folder, one subfolder each, with one exception: the editability probe sits inside the <code>visual/</code> folder as its own file. Each experiment’s README follows the same structure: question, setup, how to reproduce, results, and what the experiment shows and does not show. The entries below cover the same parts, but put the rerun instructions after the findings. They are compact on purpose. The chapter named at the end of each entry explains the experiment in full, with its context and, where numbers are compared, a chart.</p>
+<h2 id="the-experiments-at-a-glance">The experiments at a glance</h2>
+<p><a class="xref" href="#tab-exp-index">Table B.1</a> lists the seventeen experiments in the order the book explains them. The folder name links to the entry in this appendix.</p>
+<figure class="tbl" id="tab-exp-index" data-label="Table B.1"><figcaption><span class="fig-label">Table B.1.</span> <strong>The seventeen experiments.</strong> The question in brief, the kind of evidence, and the chapter that explains each one in full. Entries below follow the same order.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Question in brief</th>
+<th>Evidence</th>
+<th>Explained in full in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#what-a-synchronous-checkpoint-can-recover"><code>recovery</code></a></td>
+<td>Does a durable checkpoint prevent duplicate external jobs after a crash?</td>
+<td><a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></td>
+<td><a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a></td>
+</tr>
+<tr>
+<td><a href="#what-a-selected-patch-says-about-verification"><code>coding</code></a></td>
+<td>Can Agentless’s selection be replayed, and what does a passing generated test say about correctness?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a></td>
+</tr>
+<tr>
+<td><a href="#which-agentless-selection-changes-actually-helped"><code>selection-outcomes</code></a></td>
+<td>Which of Agentless’s 35 changed selections helped?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a> and <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a></td>
+</tr>
+<tr>
+<td><a href="#independent-check-of-a-released-search-result"><code>certificate</code></a></td>
+<td>Can an independent checker verify a released search result?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a></td>
+</tr>
+<tr>
+<td><a href="#who-owns-a-shape-after-an-agent-edits-it"><code>native-editing</code></a></td>
+<td>When a user rejects an agent’s edit, what gets undone?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a></td>
+</tr>
+<tr>
+<td><a href="#two-identical-previews-one-editable-title"><code>visual/editability</code></a></td>
+<td>Can a pixel check tell editable text from flattened text?</td>
+<td><a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></td>
+<td><a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a></td>
+</tr>
+<tr>
+<td><a href="#audit-of-released-filmagent-shooting-scripts"><code>visual</code></a></td>
+<td>Which staging errors can be found in a script before rendering?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a></td>
+</tr>
+<tr>
+<td><a href="#which-defects-can-a-frame-sampler-see"><code>temporal</code></a></td>
+<td>Which short defects can frame sampling miss?</td>
+<td><a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></td>
+<td><a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a></td>
+</tr>
+<tr>
+<td><a href="#can-two-video-judges-decide-when-to-deliver-a-take"><code>media-judgment</code></a></td>
+<td>Does requiring two video judges to agree reduce bad deliveries?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a></td>
+</tr>
+<tr>
+<td><a href="#what-an-affordance-and-a-success-predicate-actually-measure"><code>embodied</code></a></td>
+<td>What do affordance scores and success predicates react to?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a></td>
+</tr>
+<tr>
+<td><a href="#replaying-a-two-party-support-evaluator"><code>dual-control</code></a></td>
+<td>Does a policy format help consistently, and what does the evaluator check?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a></td>
+</tr>
+<tr>
+<td><a href="#what-would-an-answer-level-citation-gate-release"><code>citation-support</code></a></td>
+<td>How often does a citation-based release gate agree with human support ratings?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a></td>
+</tr>
+<tr>
+<td><a href="#two-valid-charts-two-different-winners"><code>analytical-work</code></a></td>
+<td>Does a chart action check that a program answers the question asked?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a></td>
+</tr>
+<tr>
+<td><a href="#observing-a-closed-model-worker-without-a-live-model"><code>closed-workers</code></a></td>
+<td>What do closed coding agents report and enforce with no live model?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a></td>
+</tr>
+<tr>
+<td><a href="#a-real-codex-agent-with-a-deterministic-model-endpoint"><code>codex-protocol</code></a></td>
+<td>What crosses the boundary between Codex and a harness built on it?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a></td>
+</tr>
+<tr>
+<td><a href="#one-model-three-interfaces-to-a-color-lookup"><code>serving-boundary</code></a></td>
+<td>Does the serving interface change what a harness can observe and enforce?</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td><a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a></td>
+</tr>
+<tr>
+<td><a href="#reading-a-harness-comparison-one-task-at-a-time"><code>evaluation</code></a></td>
+<td>What does a per-task, cost-aware comparison of two scaffolds reveal?</td>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td><a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="three-kinds-of-evidence">Three kinds of evidence</h2>
+<p>The experiments are not all the same kind of evidence, and a result should be read with its kind in mind. <a class="xref" href="#fig-exp-evidence-kinds">Figure B.1</a> sorts them into three groups.</p>
+<figure class="fig wide" id="fig-exp-evidence-kinds"><div class="fig-body"><svg viewBox="0 0 900 560" role="img" aria-label="Three kinds of experiment: demonstrations by construction, real software with constructed inputs, and re-analyses of released data, with what each can and cannot show and the experiments in each." xmlns="http://www.w3.org/2000/svg"><defs></defs><g><rect class="d-box strong" x="150" y="0" width="230" height="76" rx="8"/><text class="d-text bold" x="265" y="25.279999999999994" text-anchor="middle" style="font-size:14px">Demonstration</text><text class="d-text bold" x="265" y="43.47999999999999" text-anchor="middle" style="font-size:14px">by construction</text><text class="d-sub" x="265" y="60.67999999999999" text-anchor="middle" style="font-size:12px">label: Controlled demonstration</text></g><g><rect class="d-box " x="150" y="96" width="230" height="66" rx="8"/><text class="d-sub" x="265" y="124.28" text-anchor="middle" style="font-size:12px">A small fixture we built</text><text class="d-sub" x="265" y="140.48000000000002" text-anchor="middle" style="font-size:12px">to expose one mechanism</text></g><g><rect class="d-box green" x="150" y="182" width="230" height="56" rx="8"/><text class="d-sub" x="265" y="205.28" text-anchor="middle" style="font-size:12px">That a failure can happen,</text><text class="d-sub" x="265" y="221.48000000000002" text-anchor="middle" style="font-size:12px">and why</text></g><g><rect class="d-box muted" x="150" y="258" width="230" height="56" rx="8"/><text class="d-sub" x="265" y="289.38" text-anchor="middle" style="font-size:12px">How often it happens</text></g><g><rect class="d-box " x="150" y="334" width="230" height="132" rx="8"/></g><g><rect class="d-box strong" x="400" y="0" width="230" height="76" rx="8"/><text class="d-text bold" x="515" y="25.279999999999994" text-anchor="middle" style="font-size:14px">Real software,</text><text class="d-text bold" x="515" y="43.47999999999999" text-anchor="middle" style="font-size:14px">constructed inputs</text><text class="d-sub" x="515" y="60.67999999999999" text-anchor="middle" style="font-size:12px">label: Our reproduction</text></g><g><rect class="d-box " x="400" y="96" width="230" height="66" rx="8"/><text class="d-sub" x="515" y="116.17999999999999" text-anchor="middle" style="font-size:12px">Unmodified code or binaries;</text><text class="d-sub" x="515" y="132.38" text-anchor="middle" style="font-size:12px">scripts stand in for the</text><text class="d-sub" x="515" y="148.57999999999998" text-anchor="middle" style="font-size:12px">model or the user</text></g><g><rect class="d-box green" x="400" y="182" width="230" height="56" rx="8"/><text class="d-sub" x="515" y="205.28" text-anchor="middle" style="font-size:12px">How the real component</text><text class="d-sub" x="515" y="221.48000000000002" text-anchor="middle" style="font-size:12px">behaves at a boundary</text></g><g><rect class="d-box muted" x="400" y="258" width="230" height="56" rx="8"/><text class="d-sub" x="515" y="281.28000000000003" text-anchor="middle" style="font-size:12px">How often real models or</text><text class="d-sub" x="515" y="297.48" text-anchor="middle" style="font-size:12px">users produce those inputs</text></g><g><rect class="d-box " x="400" y="334" width="230" height="132" rx="8"/></g><g><rect class="d-box strong" x="650" y="0" width="230" height="76" rx="8"/><text class="d-text bold" x="765" y="25.279999999999994" text-anchor="middle" style="font-size:14px">Re-analysis of</text><text class="d-text bold" x="765" y="43.47999999999999" text-anchor="middle" style="font-size:14px">released data</text><text class="d-sub" x="765" y="60.67999999999999" text-anchor="middle" style="font-size:12px">label: Our re-analysis</text></g><g><rect class="d-box " x="650" y="96" width="230" height="66" rx="8"/><text class="d-sub" x="765" y="116.17999999999999" text-anchor="middle" style="font-size:12px">Runs, votes or annotations</text><text class="d-sub" x="765" y="132.38" text-anchor="middle" style="font-size:12px">others released, recounted,</text><text class="d-sub" x="765" y="148.57999999999998" text-anchor="middle" style="font-size:12px">replayed or joined</text></g><g><rect class="d-box green" x="650" y="182" width="230" height="56" rx="8"/><text class="d-sub" x="765" y="205.28" text-anchor="middle" style="font-size:12px">What happened in real runs,</text><text class="d-sub" x="765" y="221.48000000000002" text-anchor="middle" style="font-size:12px">within the released sample</text></g><g><rect class="d-box muted" x="650" y="258" width="230" height="56" rx="8"/><text class="d-sub" x="765" y="281.28000000000003" text-anchor="middle" style="font-size:12px">Rates beyond the released</text><text class="d-sub" x="765" y="297.48" text-anchor="middle" style="font-size:12px">sample</text></g><g><rect class="d-box " x="650" y="334" width="230" height="132" rx="8"/></g><g><rect class="d-box ghost" x="400" y="486" width="480" height="66" rx="8"/><text class="d-text bold" x="640" y="507.28000000000003" text-anchor="middle" style="font-size:14px">selection-outcomes is mixed</text><text class="d-sub" x="640" y="524.48" text-anchor="middle" style="font-size:12px">It re-analyzes released Agentless data and also runs</text><text class="d-sub" x="640" y="540.6800000000001" text-anchor="middle" style="font-size:12px">new reference tests on 15 SymPy tasks</text></g><text class="d-title" x="0" y="43" text-anchor="start" style="font-size:13px;">Kind</text><text class="d-title" x="0" y="134" text-anchor="start" style="font-size:13px;">What goes in</text><text class="d-title" x="0" y="215" text-anchor="start" style="font-size:13px;">What it can show</text><text class="d-title" x="0" y="291" text-anchor="start" style="font-size:13px;">What it cannot show</text><text class="d-title" x="0" y="358" text-anchor="start" style="font-size:13px;">Experiments</text><text class="d-small d-mono" x="166" y="358" text-anchor="start" style="font-size:13px;">recovery</text><text class="d-small d-mono" x="166" y="374" text-anchor="start" style="font-size:13px;">temporal</text><text class="d-small d-mono" x="166" y="390" text-anchor="start" style="font-size:13px;">visual/editability</text><text class="d-small d-mono" x="416" y="358" text-anchor="start" style="font-size:13px;">analytical-work</text><text class="d-small d-mono" x="416" y="374" text-anchor="start" style="font-size:13px;">embodied</text><text class="d-small d-mono" x="416" y="390" text-anchor="start" style="font-size:13px;">native-editing</text><text class="d-small d-mono" x="416" y="406" text-anchor="start" style="font-size:13px;">closed-workers</text><text class="d-small d-mono" x="416" y="422" text-anchor="start" style="font-size:13px;">codex-protocol</text><text class="d-small d-mono" x="416" y="438" text-anchor="start" style="font-size:13px;">serving-boundary</text><text class="d-small d-mono" x="666" y="358" text-anchor="start" style="font-size:13px;">certificate</text><text class="d-small d-mono" x="666" y="374" text-anchor="start" style="font-size:13px;">citation-support</text><text class="d-small d-mono" x="666" y="390" text-anchor="start" style="font-size:13px;">coding</text><text class="d-small d-mono" x="666" y="406" text-anchor="start" style="font-size:13px;">dual-control</text><text class="d-small d-mono" x="666" y="422" text-anchor="start" style="font-size:13px;">evaluation</text><text class="d-small d-mono" x="666" y="438" text-anchor="start" style="font-size:13px;">media-judgment</text><text class="d-small d-mono" x="666" y="454" text-anchor="start" style="font-size:13px;">visual</text></svg></div><figcaption><p><span class="fig-label">Figure B.1.</span> <strong>Three kinds of experiment, and what each can establish.</strong> A demonstration shows that a failure can happen and why. Real software fed constructed inputs shows how a component behaves at a boundary. A re-analysis describes real runs within the released sample. None of the three measures how often something happens in deployment.</p>
+</figcaption></figure>
+<p><strong>Demonstrations by construction</strong> <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. The study built a small fixture designed to expose one mechanism. The result shows that a failure <em>can</em> happen and why. It says nothing about how often it happens.</p>
+<ul>
+<li><code>recovery</code>: a planted crash in the window between a queue commit and a checkpoint.</li>
+<li><code>temporal</code>: synthetic clips with planted dropouts at chosen frames.</li>
+<li><code>visual/editability</code>: a hand-built SVG and its <a class="gloss" href="glossary.html#flattening" data-tip="Flattening: Replacing editable objects with a picture of them. A flattened design can look identical to the original and still be impossible to edit, because its text is now only pixels.">flattened</a> copy.</li>
+</ul>
+<p><strong>Real software with constructed inputs</strong> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. The study ran unmodified upstream code, or real binaries, and fed it scripted inputs in place of a model or a user. These experiments show how the real component behaves at a boundary. They do not show how often a real model or user would produce those inputs.</p>
+<ul>
+<li><code>analytical-work</code>, <code>embodied</code> and <code>native-editing</code> use authored programs, synthetic observations or scripted event streams.</li>
+<li><code>closed-workers</code> and <code>codex-protocol</code> run real agent binaries against a deterministic local model endpoint.</li>
+<li><code>serving-boundary</code> runs real local inference, but with one model, one prompt and one server release.</li>
+</ul>
+<p><strong>Re-analyses of real external data</strong> <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>. The study re-counted, replayed or joined data that others released. These experiments describe real runs, within the limits of the released sample.</p>
+<ul>
+<li><code>certificate</code>: DeepMind’s released <a class="gloss" href="glossary.html#cap-set" data-tip="Cap set: A set of points in which no three form a line. FunSearch released a 512-point cap set in eight dimensions, and this book uses it as the main example of a result that can be checked cheaply, exactly and independently.">cap set</a>.</li>
+<li><code>citation-support</code>: ALCE’s human annotations.</li>
+<li><code>coding</code>: the Agentless v1.5.0 release and its SWE-bench submission.</li>
+<li><code>dual-control</code>: τ²-bench’s released trajectories, replayed through the released evaluators.</li>
+<li><code>evaluation</code>: the HAL leaderboard and one published trace archive.</li>
+<li><code>media-judgment</code>: GenAI Arena votes and published judge outputs.</li>
+<li><code>visual</code>: released FilmAgent shooting scripts.</li>
+</ul>
+<p><code>selection-outcomes</code> is mixed. It re-analyzes released Agentless data and also runs new reference tests on 15 SymPy tasks.</p>
+<h2 id="how-the-experiments-were-run">How the experiments were run</h2>
+<p>These notes apply to every experiment. Each entry below adds what that experiment needs beyond Python and Git. “Network” there means downloads during the run.</p>
+<p><strong>Run from the experiment’s folder.</strong> Every command block assumes the current directory is the experiment’s own folder. Output usually goes to a temporary directory and is compared with the committed record using <code>diff</code>.</p>
+<p><strong>Pinned inputs.</strong> Downloaded inputs are pinned by commit, release tag or SHA-256. Where a README says so, the script checks the digest before using the input. Examples are <code>dual-control/inputs.sha256</code>, the digest table in the <code>coding</code> README and the adapter tarball check in the <code>codex-protocol</code> README. Live web pages, such as the HAL leaderboard, can change; the <code>evaluation</code> README records the hash of the HTML the study used.</p>
+<p><strong>Python versions.</strong> Versions are stated per experiment and range from 3.8.20 (the SymPy test environment) to 3.15. Experiments that need third-party packages pin them in the install command or in a <code>requirements.txt</code>, usually inside a <code>uv</code> virtual environment.</p>
+<p><strong>Running Python in isolated mode.</strong> Downloaded files are untrusted data. Isolated mode (<code>python -I</code>) stops Python from importing modules from the current directory or from <code>PYTHONPATH</code>. The commands in each README are kept exactly as recorded, without <code>-I</code>. Adding <code>-I</code> should work for most scripts, with two known exceptions:</p>
+<ul>
+<li><code>dual-control/replay.py</code> needs <code>PYTHONPATH</code> to find the τ²-bench source, which <code>-I</code> ignores.</li>
+<li><code>selection-outcomes/generated_cases.py</code> imports its sibling <code>check_sympy.py</code>, which <code>-I</code> prevents.</li>
+</ul>
+<p>Keep downloaded inputs in their own temporary directories, as the commands already do, and pass paths as arguments.</p>
+<p><strong>No paid model calls.</strong> No experiment calls a hosted model or needs an API key. The closest is <code>serving-boundary</code>, which runs a small local model.</p>
+<p><strong>Expected variation.</strong> Results that depend on fonts, renderers, hardware or event scheduling may differ slightly. Each README says which values are invariant and which may vary. Examples are the 2× pixel count in <code>visual/editability</code>, the incidental event counts in <code>codex-protocol</code> and the generated tokens in <code>serving-boundary</code>.</p>
+<figure class="tbl" id="tab-exp-tools" data-label="Table B.2"><figcaption><span class="fig-label">Table B.2.</span> <strong>External tools by experiment.</strong> Everything else needs only Python and Git, plus network access where the entry says so.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Experiments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FFmpeg</td>
+<td><code>temporal</code>, <code>visual/editability</code></td>
+</tr>
+<tr>
+<td><code>rsvg-convert</code> (librsvg)</td>
+<td><code>visual/editability</code></td>
+</tr>
+<tr>
+<td>Bubblewrap (unprivileged user namespaces, Linux)</td>
+<td><code>closed-workers</code>, <code>selection-outcomes</code></td>
+</tr>
+<tr>
+<td>Agent CLIs: Claude Code 2.1.340 and Antigravity 1.5.17</td>
+<td><code>closed-workers</code></td>
+</tr>
+<tr>
+<td>Codex CLI 0.175.0</td>
+<td><code>codex-protocol</code></td>
+</tr>
+<tr>
+<td>Node and npm</td>
+<td><code>closed-workers</code> (adapter, Node 22.23.1), <code>codex-protocol</code>, <code>native-editing</code> (Node 22)</td>
+</tr>
+<tr>
+<td>Chrome</td>
+<td><code>native-editing</code></td>
+</tr>
+<tr>
+<td>Ollama 0.32.1 with <code>llama3.2:1b</code></td>
+<td><code>serving-boundary</code></td>
+</tr>
+<tr>
+<td>uv</td>
+<td><code>analytical-work</code>, <code>embodied</code>, <code>media-judgment</code> (optional rebuild), <code>recovery</code>, <code>selection-outcomes</code></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="what-a-synchronous-checkpoint-can-recover">What a synchronous checkpoint can recover</h2>
+<p><code>recovery</code> · Execution: LangGraph with a SQLite job queue · <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></p>
+<p><strong>Question.</strong> Does a durable checkpoint prevent duplicate external jobs when a worker crashes partway through a step?</p>
+<p><strong>Setup.</strong> A LangGraph 1.0.5 graph has one node that submits a render job to a queue kept in a second SQLite database. The graph writes its checkpoint with LangGraph’s synchronous durability setting, and the checkpoint and the queue commit in separate transactions. A worker process exits abruptly through <code>os._exit</code>, which skips the node’s exception handling, at one of three points: before the queue commits, after the queue commits but before the checkpoint is written, and after the checkpoint. That first worker exits with code 73. A fresh worker process then reopens the same LangGraph thread (the run’s saved identity) and resumes it. Each crash point runs against two queue contracts. The unkeyed queue inserts every submission. The keyed queue coalesces submissions that carry the same intent and returns the original receipt. Each cell starts from a new pair of databases. A request is counted when the queue commits it; a job is a row that survives both workers.</p>
+<p><strong>Observed.</strong> Only the crash between the two commits produces a second request, and only the keyed queue turns it back into one job (<a class="xref" href="#tab-exp-recovery">Table B.3</a>). The numbers match <code>observed.csv</code>.</p>
+<figure class="tbl" id="tab-exp-recovery" data-label="Table B.3"><figcaption><span class="fig-label">Table B.3.</span> <strong>Requests and jobs after a planted crash.</strong> Each cell is requests / surviving jobs.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Crash point</th>
+<th style="text-align:right">Unkeyed queue</th>
+<th style="text-align:right">Keyed queue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before the queue commits</td>
+<td style="text-align:right">1 / 1</td>
+<td style="text-align:right">1 / 1</td>
+</tr>
+<tr>
+<td>After the queue commits, before the checkpoint</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">2 / 1</td>
+</tr>
+<tr>
+<td>After the checkpoint</td>
+<td style="text-align:right">1 / 1</td>
+<td style="text-align:right">1 / 1</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p><strong>What it shows.</strong> A durable checkpoint preserves the inputs needed to retry, but the world may already contain the result. The window between “queue committed” and “checkpoint written” is where duplicates come from. A provider that accepts a durable operation identity (an idempotency key) can join the two histories. If the provider offers neither deduplication nor an authoritative lookup, the two possible worlds may look the same from local state, and recording “outcome uncertain” becomes a meaningful product behavior.</p>
+<p><strong>What it does not show.</strong> How often crashes happen, how SQLite behaves under power loss, or how consistent a remote provider is. One fixture per deterministic cell tests semantics only. A real export service would also bind its key to the account and the request parameters, reject mismatched reuse and document how long keys are kept, as AWS describes for idempotent APIs.</p>
+<p><strong>How to rerun it.</strong> Needs Python 3.12, uv, and network access (or cached packages) for the install. No model or renderer is needed. The parent process asserts every expected exit code, request count and job count. The recorded run used CPython 3.12.13 and the package versions in <code>requirements.txt</code>.</p>
+<pre class="code"><code class="hljs language-sh">uv venv --python 3.12 /tmp/harness-recovery-env
+uv pip install --python /tmp/harness-recovery-env/bin/python -r requirements.txt
+/tmp/harness-recovery-env/bin/python probe.py &gt; replay.csv
+diff -u observed.csv replay.csv
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/recovery/README.md">README</a>, <a class="repo" href="../../experiments/recovery/probe.py">probe.py</a>, <a class="repo" href="../../experiments/recovery/observed.csv">observed.csv</a>, <a class="repo" href="../../experiments/recovery/requirements.txt">requirements.txt</a>.</p>
+<p>Explained in full in <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a>.</p>
+<h2 id="what-a-selected-patch-says-about-verification">What a selected patch says about verification</h2>
+<p><code>coding</code> · Coding: Agentless on SWE-bench Lite · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> Agentless generates several candidate patches per issue, then a ranker picks one using majority voting, regression-test results and results from generated <a class="gloss" href="glossary.html#reproduction-test" data-tip="Reproduction test: A small test generated from an issue's text, meant to fail on the old code because it reproduces the problem, and to pass once the problem is fixed. Agentless generates them and uses their results to choose among candidate patches.">reproduction tests</a>. Two questions follow. Can the published selection be recovered from the released inputs, so that the evidence behind each choice can be studied? And how often does a passing generated reproduction test accompany a patch the benchmark marks unresolved?</p>
+<p><strong>Setup.</strong> SWE-bench Lite is a benchmark of 300 real GitHub issues; a patch counts as resolved when the benchmark’s held-out tests pass. The data are the authors’ full Agentless v1.5.0 release on SWE-bench Lite (archive of 29 October 2024) and the independent benchmark submission of 30 October 2024 (SWE-bench experiments commit <code>7639de4</code>). The replay script reads candidates 0 to 9 from each of the release’s four repair sample groups, with their normalized patches and cached regression and reproduction observations. It projects each record down to the fields the upstream ranker reads, then invokes the unmodified release command-line tool three times, enabling more evidence each time, and compares the decoded patch strings task by task. The audit script reads all 40 candidate reproduction-result files, matches each submitted patch to the exact recorded patch text, and joins the official grader’s list of 96 resolved tasks.</p>
+<p><strong>Observed.</strong> With voting only, 212 of 300 selections were byte-for-byte identical to the released ones. Adding regression results gave 265 of 300, and adding reproduction results gave all 300. The archive’s submitted file and the SWE-bench submission were also identical as whole files. Adding reproduction results changed the selected patch on 35 tasks. That counts changed decisions, not wins; the paper separately reports an increase from 81 to 96 benchmark successes (§5.2.3). Only 210 tasks appeared in any reproduction-result file. <a class="xref" href="#tab-exp-coding">Table B.4</a> joins the reproduction evidence for each submitted patch with the benchmark outcome.</p>
+<figure class="tbl" id="tab-exp-coding" data-label="Table B.4"><figcaption><span class="fig-label">Table B.4.</span> <strong>Reproduction evidence for the 300 submitted patches, against the benchmark outcome.</strong> Checked against <code>selected_patch_evidence.csv</code>.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Released reproduction records for the submitted patch</th>
+<th style="text-align:right">Resolved</th>
+<th style="text-align:right">Unresolved</th>
+<th style="text-align:right">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All exact matches true</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td>All exact matches false</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">123</td>
+</tr>
+<tr>
+<td>Nonempty submission, no reproduction rows for the task</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td>Empty submission</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Total</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">204</td>
+<td style="text-align:right">300</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>A “false” label is ambiguous. The ranker maps absent reproduction rows to false, and the program that produces the observations assigns false when a log is missing. Two Matplotlib cases show disagreement in opposite directions. In <code>matplotlib-23314</code> the generated test expected the figure’s list of axes to shrink after hiding one 3D axes, while the submitted patch skips drawing the hidden axes; the benchmark accepted the patch and the generated label was false. In <code>matplotlib-18869</code> the generated test checked a <code>version_info</code> tuple that the patch added; its observations were true, but the benchmark marked it unresolved. The upstream change exposes <code>__version_info__</code> instead, and its tests cover more version formats. The cached observations do not show which assertion decided the benchmark’s verdict.</p>
+<p><strong>What it shows.</strong> The published selection is fully determined by the released inputs. A generated reproduction “pass” is weak delivery evidence: 38 of 87 all-true patches were unresolved, and 86 nonempty submissions had no reproduction rows at all. A harness should record what property a test observed, which version it ran against and its execution status <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>. A generated test can help choose the next candidate even when it is not strong enough to authorize delivery.</p>
+<p><strong>What it does not show.</strong> Whether the 35 changed decisions helped or hurt, since no alternative patch was graded here (the next entry takes this up). It also gives no unbiased relation between generated tests and correctness, because patches were selected partly by these tests and the benchmark is itself an imperfect outcome measure.</p>
+<p><strong>How to rerun it.</strong> Needs Git, curl, Python 3.10 or later, network access and room for a 691 MiB download. The recorded run used Python 3.15.2. The README’s command block clones Agentless at <code>v1.5.0</code>, downloads the release archive and the pinned submission’s predictions and results, prints their SHA-256 digests for comparison with the recorded ones, runs <code>replay_selection.py</code> and <code>audit_selection.py</code>, and compares the output with <code>selected_patch_evidence.csv</code>. The two Python programs run offline with the standard library; they do not run generated code or contact model services.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/coding/README.md">README</a>, <a class="repo" href="../../experiments/coding/replay_selection.py">replay_selection.py</a>, <a class="repo" href="../../experiments/coding/audit_selection.py">audit_selection.py</a>, <a class="repo" href="../../experiments/coding/selected_patch_evidence.csv">selected_patch_evidence.csv</a>.</p>
+<p>Explained in full in <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>. <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a> retells the <code>matplotlib-23314</code> case.</p>
+<h2 id="which-agentless-selection-changes-actually-helped">Which Agentless selection changes actually helped?</h2>
+<p><code>selection-outcomes</code> · Coding: Agentless on SymPy · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a> and <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> Enabling generated reproduction results changed 35 of Agentless’s 300 selections. Did those changes help or hurt, and what does “helped” mean when different tests disagree? For harness design this asks whether a generated test is a reliable signal for choosing between candidates.</p>
+<p><strong>Setup.</strong> The experiment takes four approaches. It bounds the possible outcomes using only published counts, assuming that the paper’s regression-only ablation used the released candidates and that identical patches received identical grades. It runs the reference tests for all 15 changed SymPy tasks (chosen before looking at any result) in four arms: base (no fix), gold repair (the benchmark’s reference fix), regression-only selection and full selection. It looks closely at one apparent loss and one gain. And it searches 84 historical SWE-bench Lite submissions for the same patches. SymPy was the largest single project among the changed tasks. The SymPy runner uses Bubblewrap, a Linux sandboxing tool, to give each run its own user, mount and network namespaces, with a read-only source tree and Python environment, and runs <code>pytest --noconftest</code>. It does not reproduce the official Docker images. The replay’s export of the full selection has the same SHA-256 as the historical submission.</p>
+<p><strong>Observed.</strong> The official submission solved 96 tasks: 16 with changed selections and 80 with unchanged ones; 19 changed tasks stayed unresolved. Under the two assumptions, the paper’s 81 regression-only successes imply that exactly one of the 35 regression-only patches passed. Where that one success sits decides the whole paired table (<a class="xref" href="#tab-exp-selection">Table B.5</a>).</p>
+<figure class="tbl" id="tab-exp-selection" data-label="Table B.5"><figcaption><span class="fig-label">Table B.5.</span> <strong>The two paired tables the published counts allow.</strong> Checked against <code>decisions.csv</code>.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the one old success went</th>
+<th style="text-align:right">Fail to pass</th>
+<th style="text-align:right">Pass to fail</th>
+<th style="text-align:right">Pass to pass</th>
+<th style="text-align:right">Fail to fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New selection also passed</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">19</td>
+</tr>
+<tr>
+<td>New selection failed</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">18</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>On the 15 SymPy tasks, across 23 named tests, the regression-only selection failed 14 tasks and passed one; the full selection passed eight and failed seven, matching the archived grade on all 15. Eight tasks went from fail to pass (15011, 18189, 20154, 20442, 21055, 21614, 23117, 24909), one went from pass to fail (17655) and six failed on both (11400, 12236, 13177, 13437, 14317, 20049). These results fit the second row of the bound table. Claiming that row for the original grading would also require assuming that the official grader would pass the 17655 regression-only patch, as the local runner did.</p>
+<ul>
+<li><strong>Two cases with preservation tests.</strong> On 17655 the regression-only patch passed 11 of 11 tests, including nine preservation tests, and the replacement failed both <a class="gloss" href="glossary.html#issue-test" data-tip="Issue test: A held-out test from a SWE-bench task that the project's real fix makes pass. Issue tests check that the reported problem is resolved, and the agent never sees them.">issue tests</a>. On 24909 the regression-only patch failed one of three tests and the replacement passed all three. In both cases the generated reproduction flag switched from false to true, so the same change in the generated observation carried opposite evidence.</li>
+<li><strong>Preservation on all 15</strong>, with a 90-second deadline per arm. Eleven tasks gave complete results, covering 322 test functions: seven fail to pass, one pass to fail, three fail on both. Four were excluded: 12236 (an ambiguous test name), 13177 (the regression-only arm timed out), 13437 (base and gold timed out) and 18189 (base timed out).</li>
+<li><strong>Exit codes.</strong> All eight runs of the generated scripts exited with status zero, including those printing “Issue reproduced”. For 17655 only the full selection printed “Issue resolved”, and even the <a class="gloss" href="glossary.html#gold-patch" data-tip="Gold patch: The real fix for a SWE-bench task, taken from the project's own history. The tests that come with it are the held-out tests the grader runs.">gold patch</a> printed “Issue reproduced”. For 24909 both gold and full printed “Issue resolved”.</li>
+<li><strong>Historical join.</strong> Across 84 × 35 potential pairs there were 2,846 nonempty predictions, 15 exact matches and seven matched tasks. All 15 matches were outside their submission’s resolved list.</li>
+</ul>
+<p><strong>What it shows.</strong> Published aggregate counts alone narrow the 35 changed decisions to two possible paired tables, and local tests fit the one with 16 fixes and one regression. A generated reproduction flag flipping to true can mean a real fix (24909) or a patch that satisfies a different contract from the benchmark’s (17655), so the flag needs to say which property it observed. Generated scripts can return process success on both sides of a contrast, so record the observed output, not just the exit code <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>.</p>
+<p><strong>What it does not show.</strong> The original grading, since the local runner is not the official Docker setup. The local runner agreed with the archived grade on all 15 submitted patches, which limits some environmental concerns, but it cannot rule out different behavior on the alternatives that were never submitted. The other 20 changed task pairs, which no experiment ran. Equivalent patches with different formatting, which the exact-string join misses on purpose. Independent trials: the same patch appearing across submissions is not a random replication.</p>
+<p><strong>How to rerun it.</strong> Needs the inputs from the <code>coding</code> experiment, Linux with unprivileged Bubblewrap, uv, a Python 3.8.20 environment for SymPy, Python 3.12 or later for the orchestration, and network access. The README’s command block exports the ranker inputs with <code>replay_selection.py --export-dir</code>, prepares the tasks with <code>prepare.py</code> (using DuckDB 2.0.1), builds the SymPy environment with pinned pytest 6.2.5 and its dependencies, runs <code>check_sympy.py</code> three times (issue tests, the two-case preservation check and the full preservation run), then <code>generated_cases.py</code>, <code>archive_join.py</code> and <code>decisions.py</code>. The 60-arm issue check took about four minutes with two workers and a 120-second deadline; the two-case check about 56 seconds; the full preservation run about 15 minutes 26 seconds.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/selection-outcomes/README.md">README</a>, <a class="repo" href="../../experiments/selection-outcomes/decisions.csv">decisions.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/issue_tests.csv">issue_tests.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/two_case_preservation.csv">two_case_preservation.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/preservation.csv">preservation.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/generated_cases.csv">generated_cases.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/archive_coverage.csv">archive_coverage.csv</a>, <a class="repo" href="../../experiments/selection-outcomes/archive_matches.csv">archive_matches.csv</a>, and the scripts that produce them.</p>
+<p>Explained in full in <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>.</p>
+<h2 id="independent-check-of-a-released-search-result">Independent check of a released search result</h2>
+<p><code>certificate</code> · Search: the FunSearch cap set · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> FunSearch released a 512-point cap set in eight dimensions. Can that result be verified by a checker that shares nothing with the system that produced it: not the model, the search history, any generated heuristic or the original evaluator?</p>
+<p><strong>Setup.</strong> The space is eight-dimensional vectors over the integers modulo 3. Any two distinct points <code>a</code> and <code>b</code> determine a unique third point on their line, <code>(-a-b) mod 3</code> coordinate by coordinate. A cap set contains no full line. The checker fetches one commit-pinned data file and checks its SHA-256, validates the dimensions, checks that all rows are unique, then enumerates every unordered pair and tests whether the third point is also in the set. As a <a class="gloss" href="glossary.html#negative-control" data-tip="Negative control: An input built so that a correct check must reject it, run to show that the check can detect the failure at all. A checker that always said &quot;pass&quot; would also pass the real input, so a pass means little without one.">negative control</a>, it replaces the last point with the third point on the line through the first two, so that only the line test can tell the two inputs apart.</p>
+<p><strong>Observed.</strong> The released set has 512 unique rows; all 130,816 pairs were checked and none violated the cap property. The altered control gave 57 violating pairs. The count is of pairs, and each complete line contributes three. These numbers come from the README’s recorded output; the experiment commits no separate output file.</p>
+<p><strong>What it shows.</strong> The released file is a valid 512-point cap set in dimension 8, and the negative control confirms that the checker detects lines.</p>
+<p><strong>What it does not show.</strong> Four claims that are easy to confuse with <a class="gloss" href="glossary.html#validity-optimality" data-tip="Validity / optimality: Two different claims about a search result. Validity, also called feasibility, says the result meets the constraints, which an independent check can establish; optimality says nothing better exists, which needs a separate argument such as an upper bound.">validity</a>: optimality (which would need an upper bound), rediscovery (which would need the search to be run), search cost (a separate measurement), and generalization to other dimensions.</p>
+<p><strong>How to rerun it.</strong> Needs Python 3.10 or later and network access for one file. Run <code>python3 check.py</code> in the folder. To run offline, pass a local copy: <code>python3 check.py /path/to/n8_size512.txt</code>. The online and offline commands gave identical output.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/certificate/README.md">README</a>, <a class="repo" href="../../experiments/certificate/check.py">check.py</a>.</p>
+<p>Explained in full in <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<h2 id="who-owns-a-shape-after-an-agent-edits-it">Who owns a shape after an agent edits it?</h2>
+<p><code>native-editing</code> · Design: the tldraw agent starter · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> When a user rejects an agent’s edit on a shared canvas, what gets undone, and what happens to edits the user made in the meantime?</p>
+<p><strong>Setup.</strong> The tldraw agent starter of 9 December 2026 (commit <code>42c33a9</code>) runs against the tldraw 5.7.0 SDK of 2 December, in Chrome 158.0.8127.107 with Node v22.23.1. Each run starts in a fresh browser context. A card labeled Draft sits at x=10 and a second card at x=20. A local HTTP endpoint feeds deterministic server-sent events to the starter; unless noted, the first event completes a real label action that changes the card to Approved. A simulated user then changes a shape through the native editor API (“remote” means the SDK’s remote-change ingress on the same client), the probe clicks the rendered Accept or Reject button, and the record and chat status are read separately. No model, collaboration server or credentials are involved.</p>
+<p><strong>Observed.</strong> Seven interleavings:</p>
+<ul>
+<li>Move the second card to x=90, reject the label: the target returns to Draft at x=10 and the second card stays at 90.</li>
+<li>Move the target to x=90 (locally or through remote ingress), reject: the target returns to Draft at x=10 and the move is lost.</li>
+<li>Delete the target through remote ingress, reject: the deleted card reappears as Draft at x=10.</li>
+<li>Rename the target to Human, accept: the label stays Human and the history says accepted, without checking the current label.</li>
+<li>Rename the target to Human, reject: the label becomes Draft.</li>
+<li>Reject, move the target to x=90, accept again: the original Approved record returns at x=10.</li>
+<li>Two streamed labels, Draft, then First, then Final, rejected as a group: the card is left at First, because the individual diffs are undone in their original order.</li>
+</ul>
+<p>The mechanism has four steps. The label action makes a narrow property update. The action manager captures the resulting diff, which holds complete before and after records. Rejection swaps each pair and writes the destination record. The “before” value supplies history but is not checked as a precondition.</p>
+<p>Stopping a stream has two outcomes. If the server closes the stream cleanly, an incomplete rectangle preview disappears and the incomplete action is removed. If the user cancels explicitly, the preview survives at x=50, no longer locked, and the action stays pending.</p>
+<p>A narrower compensating guard of the study’s own (restore only the label, and only if the target still exists with the recorded “after” value) kept a user’s move (Draft at x=90), reported conflicts for a rename and a deletion, but reverted to Draft after a user changed it from Approved to Human and back to Approved. All states match <code>observed.json</code>; a second run with a fresh install gave byte-identical states.</p>
+<p><strong>What it shows.</strong> In this starter, reject restores whole records, not the property the agent edited. It loses later user moves and recreates deleted objects, and accept records a decision without checking current state. Group rejection needs a defined composition order. “Stop” has two meanings with different outcomes. The study draws five design recommendations from these schedules <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>:</p>
+<ul>
+<li>Define the promise at the command boundary: a label rejection compensates the label operation, using its own base value and observed effect.</li>
+<li>Give deletion object identity and generation checks.</li>
+<li>Use a per-field edit-log generation or causal operation IDs to tell histories like “Approved, then Human, then Approved again” apart.</li>
+<li>Choose deliberately between a private overlay outside the shared document and a shared preview object.</li>
+<li>Keep a review record with the user’s decision, what the editor changed and the revision observed afterward.</li>
+</ul>
+<p><strong>What it does not show.</strong> How often these interleavings happen, geometry rendering, networking fidelity or user intent. Browser crashes, reconnection or server-side commits. Distributed behavior, since a “remote” edit here is an already-delivered change at the receiving store. Nested rich-text operations, group transforms and delete-and-recreate cycles. tldraw’s ordinary undo and its multiplayer protocol were not tested.</p>
+<p><strong>How to rerun it.</strong> Needs Git, Node 22, npm, Chrome and network access for the source and packages. The README’s command block copies the probe and lock files to a temporary directory, sparse-checks-out <code>templates/agent</code> from tldraw at commit <code>42c33a9</code>, runs <code>npm ci --ignore-scripts</code>, and runs <code>node probe.mjs</code> with <code>CHROME_BIN</code> set, writing <code>observed.json</code>. The package lock pins the browser driver and SDK dependency tree; the host supplies Chrome.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/native-editing/README.md">README</a>, <a class="repo" href="../../experiments/native-editing/probe.mjs">probe.mjs</a>, <a class="repo" href="../../experiments/native-editing/observed.json">observed.json</a>, <a class="repo" href="../../experiments/native-editing/package-lock.json">package-lock.json</a>.</p>
+<p>Explained in full in <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>.</p>
+<h2 id="two-identical-previews-one-editable-title">Two identical previews, one editable title</h2>
+<p><code>visual/editability</code> · Design: SVG documents · <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></p>
+<p><strong>Question.</strong> A design agent returns a document, and the harness checks it by rendering a preview and comparing pixels. Can that check tell a document with real, editable text from one where the text was flattened into an image?</p>
+<p><strong>Setup.</strong> The probe builds an SVG with a native title (a text node with ID <code>title</code>). It renders that SVG to PNG and places the PNG into an otherwise empty SVG of the same size, so both sources are valid SVGs. Each source is rendered at two scales with librsvg, decoded to RGB with FFmpeg and compared pixel by pixel. Each source is also queried for the native text node. The document requests DejaVu Sans; on the recording machine the font matcher resolved it to Noto Sans.</p>
+<p><strong>Observed.</strong> At 1× (240 × 80, 19,200 pixels) no pixel differed in any channel. At 2× (480 × 160, 76,800 pixels) 6,903 pixels differed. At both scales the native file had one addressable title node and the flattened file had none. These numbers come from the README; the probe commits no separate output file.</p>
+<p><strong>What it shows.</strong> At 1×, even an exact pixel comparison could not tell which file kept native text. At 2× the image comparison told the files apart, but a difference alone does not certify editability. A cheap source-level query (does an identified native text element exist?) separates the two cases at every scale.</p>
+<p><strong>What it does not show.</strong> Full editability, which would need a real editor to open, edit, save and reopen the element. How often models flatten documents.</p>
+<p><strong>How to rerun it.</strong> Needs FFmpeg and <code>rsvg-convert</code>. Run <code>python3 editability_probe.py</code> in the <code>visual</code> folder. The recorded versions were librsvg 2.63.4, Cairo 1.18.6, Pango 1.58.2 and FFmpeg 9.0.2. The 2× count depends on fonts and renderer versions; the invariants are the same-size RGB equality and the structural distinction.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/visual/editability.md">editability.md</a>, <a class="repo" href="../../experiments/visual/editability_probe.py">editability_probe.py</a>.</p>
+<p>Explained in full in <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>.</p>
+<h2 id="audit-of-released-filmagent-shooting-scripts">Audit of released FilmAgent shooting scripts</h2>
+<p><code>visual</code> · Video: FilmAgent · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> FilmAgent writes shooting scripts that a renderer (Unity) later stages. Which staging inconsistencies can a harness catch from the script alone, before opening a renderer, and do the released collaborative and solo arms differ on them?</p>
+<p><strong>Setup.</strong> The data are the archived FilmAgent scripts in commit <code>16c1ce0</code> of 26 August 2026: all 15 numbered topics in each of the two arms that share the cleaned script format. Topic IDs can be paired by intended premise, because both drivers select from the same ordered list of ideas, but each arm generated its own dialogue and camera plan, and nothing in the drivers establishes matched random seeds for the archived runs. The unit is a dialogue entry, and three checks fire when the speaker is missing from the entry’s position map, when two characters share a named position, or when the entry’s action list is empty. Counts can overlap.</p>
+<p><strong>Observed.</strong> The full collaborative arm had 15 scripts, 45 scenes, 404 entries and 402 dialogue entries, with no findings on any check. The solo arm had 15 scripts, 45 scenes, 375 entries and 373 dialogue entries, with one speaker missing a position, six shared positions and two empty action lists. In solo topic 13, scene 2, entry 6, Jade speaks but the position list names only Max, Blaze and Sky, and the action list is empty. In solo topic 2, scene 3, entry 1, Alex and Lily both occupy Position 1. These numbers come from the README; the audit commits no separate output file.</p>
+<p><strong>What it shows.</strong> A valid file format can hide a missing link between a speaking role and a staged actor. Logging these relationships lets an editor decide whether an exception is intentional, such as off-screen narration or a shared mark; a null action can be a legitimate still beat.</p>
+<p><strong>What it does not show.</strong> Rendered quality: there were no new generations, renders, frame inspections or preference judgments. Cost, since calls and tokens per arm are unknown. The chain-of-thought arm, whose archive uses another schema. The original study’s human action-accuracy metric, which assesses a different property.</p>
+<p><strong>How to rerun it.</strong> Needs Git, Python 3 and network access for the pinned repository. The script reads 30 script blobs at a fixed commit with <code>git show</code>.</p>
+<pre class="code"><code class="hljs language-sh">git <span class="hljs-built_in">clone</span> --filter=blob:none --no-checkout --depth=1 https://github.com/HITsz-TMG/FilmAgent.git /tmp/filmagent-audit
+git -C /tmp/filmagent-audit fetch --depth=1 origin 16c1ce0b553e30eff90ff1274e8a8a63c1d548a3
+python3 film_script_audit.py /tmp/filmagent-audit
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/visual/README.md">README</a>, <a class="repo" href="../../experiments/visual/film_script_audit.py">film_script_audit.py</a>.</p>
+<p>Explained in full in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<h2 id="which-defects-can-a-frame-sampler-see">Which defects can a frame sampler see?</h2>
+<p><code>temporal</code> · Video: synthetic clips · <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></p>
+<p><strong>Question.</strong> Video reviewers, human or model, often inspect a handful of sampled frames instead of every frame. Which short defects can a sampling policy miss entirely, and where should a harness place its samples?</p>
+<p><strong>Setup.</strong> Three ten-second clips at 24 frames per second are encoded with the lossless FFV1 codec into Matroska files and decoded back, and every policy runs on the decoded bytes. The scene changes (a cut) at frame 120. A four-pixel marker stands in for a required persistent graphic such as a logo. One clip is a clean control. One drops the marker for frames 117 to 122, around the cut, and one drops it for frames 151 to 156, inside the shot. The detector knows where the marker is, so detector error cannot explain a miss. Three policies sample the clips: six broadly spaced frames (0, 48, 96, 144, 192, 239), six cut-focused frames (0, 118, 119, 120, 121, 239), and one frame per second (every 24th frame) tried at all 24 possible offsets.</p>
+<p><strong>Observed.</strong> The counts in <a class="xref" href="#tab-exp-temporal">Table B.6</a> are exact for these fixtures and match <code>observed.csv</code>.</p>
+<figure class="tbl" id="tab-exp-temporal" data-label="Table B.6"><figcaption><span class="fig-label">Table B.6.</span> <strong>Hits on a six-frame marker dropout under three sampling policies.</strong></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fixture</th>
+<th style="text-align:right">Missing frames</th>
+<th style="text-align:right">Broad samples hit</th>
+<th style="text-align:right">Cut-focused samples hit</th>
+<th style="text-align:right">1 fps phases that expose it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 24</td>
+</tr>
+<tr>
+<td>Dropout around the cut</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">6 / 24</td>
+</tr>
+<tr>
+<td>Dropout inside the shot</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6 / 24</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p><strong>What it shows.</strong> Broad sampling missed both defects. Cut-focused sampling caught the one near the cut and missed the one inside the shot. For a contiguous six-frame defect, sampling one frame in 24 at a uniformly random phase exposes it with probability 6/24, if the detector recognizes every affected frame; keeping the phase fixed across repeated reviews leaves the same blind interval every time. The design implication <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>: frame-level tests for a known overlay are cheap enough to run on every frame, which leaves expensive semantic review for flagged intervals and the frames around cuts.</p>
+<p><strong>What it does not show.</strong> Real-world miss rates, which need a sample of real defects and reviewers. Defects that need motion or audio to identify. Anything about generation quality.</p>
+<p><strong>How to rerun it.</strong> Needs FFmpeg. Run <code>python3 probe.py</code> in the folder, redirect its output and compare it with <code>observed.csv</code>. The program creates the clips in a temporary directory, checks that decoding returns the original frame sequence and removes the files. The recorded run used FFmpeg 9.0.2 and CPython 3.15.2.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/temporal/README.md">README</a>, <a class="repo" href="../../experiments/temporal/probe.py">probe.py</a>, <a class="repo" href="../../experiments/temporal/observed.csv">observed.csv</a>.</p>
+<p>Explained in full in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<h2 id="can-two-video-judges-decide-when-to-deliver-a-take">Can two video judges decide when to deliver a take?</h2>
+<p><code>media-judgment</code> · Video: GenAI Arena · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> A video harness often generates two takes and must decide whether to deliver one, send them to human review or generate another. A common idea is to use a model as judge and to require two judges to agree before delivering automatically. Does agreement reduce bad deliveries?</p>
+<p><strong>Setup.</strong> The data are 1,069 pairs from GenAI Arena, where community voters compared two clips and answered left, right, tie or both bad. The judges are GPT-4o and Gemini 1.5 Pro, the two highest-scoring named judges in the authors’ September 2024 results. The study combined the published judge outputs with the pinned human votes, checked every index, prompt and label against both, and reproduced the authors’ scores without calling a model: 518 of 1,069 (48.46%) for GPT-4o and 494 (46.21%) for Gemini. The data hold 214 distinct prompts and 2,138 distinct media URLs. A judge “selects” when it names A or B, and the <a class="gloss" href="glossary.html#consensus-rule" data-tip="Consensus rule: A delivery rule that accepts a choice automatically only when two judges pick the same candidate, and routes every other outcome to review.">consensus rule</a> selects when both name the same side. Everything else goes to review. Two details of the published judge code affect the numbers. The runner’s ordinary image-input path uses at most eight sampled frames per clip, because it reads its frame limit from a top-level field that defaults to eight while the published configuration puts 16 under a nested, misspelled key. And the GPT-4o wrapper uses the May 2024 model ID, while the Gemini model is chosen by a mutable “latest” name.</p>
+<p><strong>Observed.</strong> <a class="xref" href="#tab-exp-media">Table B.7</a> shows each rule’s selections, checked against <code>observed.json</code>.</p>
+<figure class="tbl" id="tab-exp-media" data-label="Table B.7"><figcaption><span class="fig-label">Table B.7.</span> <strong>What each delivery rule selected, and how humans voted on those pairs.</strong></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">Selected of 1,069</th>
+<th style="text-align:right">Chose human winner</th>
+<th style="text-align:right">Chose opposite</th>
+<th style="text-align:right">Human tie</th>
+<th style="text-align:right">Human both bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-4o</td>
+<td style="text-align:right">944 (88.3%)</td>
+<td style="text-align:right">482</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">198 (21.0%)</td>
+</tr>
+<tr>
+<td>Gemini 1.5 Pro</td>
+<td style="text-align:right">1,025 (95.9%)</td>
+<td style="text-align:right">482</td>
+<td style="text-align:right">193</td>
+<td style="text-align:right">132</td>
+<td style="text-align:right">218 (21.3%)</td>
+</tr>
+<tr>
+<td>Both choose the same side</td>
+<td style="text-align:right">725 (67.8%)</td>
+<td style="text-align:right">395</td>
+<td style="text-align:right">92</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">147 (20.3%)</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Agreement cut the number of bad deliveries, not their rate. Relative to GPT-4o alone, requiring agreement sent 219 more pairs to review. Those reviews caught 51 both-bad pairs and 51 choices opposite a human winner, and delayed 87 choices that matched the human and 30 ties. The figure 395/487 (81.1%) looks like an accuracy, but it omits 238 rows where the rule selected although the human picked neither side. The difference in both-bad share (consensus minus GPT-4o) was −0.70 percentage points. A bootstrap with 10,000 replicates, resampling the 214 prompt groups, gave a 95% interval of −2.00 to +0.58 points for that difference and 16.29% to 24.46% for the consensus share alone.</p>
+<p>Both judges favored position B. When the human picked A (325 pairs), GPT-4o agreed on 190 (58.5%) and Gemini on 157 (48.3%). When the human picked B (375 pairs), they agreed on 292 (77.9%) and 325 (86.7%). Each clip pair appears in only one order, so the data cannot say how many choices would flip if the same two clips swapped sides. On the 231 rows that humans called both bad, GPT-4o said so 21 times and Gemini 12 times.</p>
+<p><strong>What it shows.</strong> Comparing two takes and deciding whether to accept either are different tasks. A judge can pick the less objectionable take while the audience wants another attempt, and a second relative vote does little to supply the missing absolute quality bar. The README proposes an evaluation design that was not run <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>. Collect three separate decisions: which take better expresses the brief, whether either clears the delivery bar, and which time interval supports a requested repair. Calibrate on known bad pairs. Randomly review some of the pairs the judges agreed on, because a reviewer who sees only disputed cases cannot estimate quality on the accepted ones. Replay each pair in both orders and count the flips.</p>
+<p><strong>What it does not show.</strong> Sampling variability beyond an exchangeable-prompt approximation. Human inter-rater reliability, since the release has one vote per pair. Anything new: there was no playback, recruitment or fresh model call.</p>
+<p><strong>How to rerun it.</strong> Needs only Python 3.10 or later for the base run. The optional rebuild downloads about 4.6 MB of pinned inputs, checks three digests and needs DuckDB 1.4.3 in a uv environment.</p>
+<pre class="code"><code class="hljs language-sh">python3 judge_agreement.py &gt; /tmp/media-judgment-result.json
+diff -u observed.json /tmp/media-judgment-result.json
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/media-judgment/README.md">README</a>, <a class="repo" href="../../experiments/media-judgment/judge_agreement.py">judge_agreement.py</a>, <a class="repo" href="../../experiments/media-judgment/votes.csv">votes.csv</a>, <a class="repo" href="../../experiments/media-judgment/observed.json">observed.json</a>.</p>
+<p>Explained in full in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<h2 id="what-an-affordance-and-a-success-predicate-actually-measure">What an affordance and a success predicate actually measure</h2>
+<p><code>embodied</code> · Embodied control: SayCan and CALVIN · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> In embodied agents two harness components decide a lot. SayCan picks which skill to run with the help of an <a class="gloss" href="glossary.html#affordance-affordance-score" data-tip="Affordance (affordance score): An estimate of whether a skill can succeed in the current state of the environment. For example, &quot;pick up the red block&quot; has low affordance if no red block is visible.">affordance score</a>, an estimate of whether a skill can succeed in the current state. CALVIN decides whether a task was done with a <a class="gloss" href="glossary.html#predicate-success-predicate" data-tip="Predicate (success predicate): A yes/no check on the state of the environment, such as &quot;the drawer moved more than 0.12&quot;. A success predicate is a predicate that decides whether a task was done.">success predicate</a>. What do these two components actually react to?</p>
+<p><strong>Setup.</strong> The probe runs the real upstream logic on constructed observations. For SayCan it runs the public tabletop notebook’s affordance function, normalization and selection statements on three options, with input probabilities 0.80, 0.12 and 0.08. For CALVIN it imports the upstream task checker, loads the official task definitions and runs the original evaluator functions, with a trace adapter supplying observations, a dummy policy action and no-op replacements for the initial-state decoder and plan logging. Revisions are pinned: the notebook of 28 April 2026, the CALVIN evaluator of 8 September 2025 and its task checker of 29 April 2022.</p>
+<p><strong>Observed.</strong> All values match <code>observed.json</code>.</p>
+<ul>
+<li>With identical language scores, SayCan picks the red block when both blocks are detected, switches to green when the red block is absent, and picks <code>done()</code> when neither is detected.</li>
+<li>CALVIN scores 2/2 for “turn on the LED, then open the drawer” both when the LED stays on and when it is undone; the terminal LED state differs.</li>
+<li>An LED that is already on fails “turn on” after 360 steps, because the predicate looks for a change from off to on.</li>
+<li>A drawer moved to exactly 0.12 times out after 360 steps; one moved to 0.121 succeeds on step 1, because the predicate uses a strict comparison.</li>
+</ul>
+<p><strong>What it shows.</strong> SayCan’s skill choice is driven by what the detector reports, not only by the language score. CALVIN checks each subtask’s transition when it happens, not that earlier effects persist. A goal that is already satisfied can fail. Threshold predicates have sharp edges.</p>
+<p><strong>What it does not show.</strong> Anything about real performance. It measures grading semantics on constructed examples, with no learned policy, physics, detector or physical measurement.</p>
+<p><strong>How to rerun it.</strong> Needs uv, Python 3.12 and network access on the first run, which downloads four SHA-256-checked upstream files to a cache. The recorded run used CPython 3.12.13.</p>
+<pre class="code"><code class="hljs language-sh">work=$(<span class="hljs-built_in">mktemp</span> -d)
+uv venv --python 3.12 <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/venv&quot;</span>
+uv pip install --python <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/venv/bin/python&quot;</span> numpy==2.2.6 scipy==1.15.3 omegaconf==2.3.0 pyyaml==6.0.2 antlr4-python3-runtime==4.9.3
+<span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/venv/bin/python&quot;</span> probe.py <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/cache&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/observed.json&quot;</span>
+diff -u observed.json <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/observed.json&quot;</span>
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/embodied/README.md">README</a>, <a class="repo" href="../../experiments/embodied/probe.py">probe.py</a>, <a class="repo" href="../../experiments/embodied/observed.json">observed.json</a>.</p>
+<p>Explained in full in <a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a>.</p>
+<h2 id="replaying-a-two-party-support-evaluator">Replaying a two-party support evaluator</h2>
+<p><code>dual-control</code> · Customer support: τ²-bench telecom · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> τ²-bench is a 2025 benchmark for conversational agents. In its telecom domain both the agent and a simulated user act on the system, a setup called <a class="gloss" href="glossary.html#dual-control" data-tip="Dual control: A setting where two actors can each change part of one world, such as a support agent controlling provider-side settings while a customer controls the device. Each actor observes different things, so the evidence must record who observed and who performed each step.">dual control</a>. Does a policy format help consistently, and what does the released evaluator actually check?</p>
+<p><strong>Setup.</strong> The study took the 16 released result files for the telecom domain (two agents, two policy formats, four conditions), each with 114 tasks run four times, for 7,296 trials in total. The four conditions are the default dual-control setting, an oracle plan, solo, and solo with the plan. The oracle plan gives the agent extra task-specific guidance. In solo there is no user, and the agent gets extra controls and task information. It counted passes, and tasks passing all four trials, in each file. It then replayed one file (GPT-4.1, manual policy, default condition) through the released evaluator at release commit <code>37199f3</code>; the manual/default GPT archive records generation revision <code>f125e68</code>.</p>
+<p><strong>Observed.</strong> <a class="xref" href="#tab-exp-dual">Table B.8</a> shows the counts, checked against <code>observed.csv</code>.</p>
+<figure class="tbl" id="tab-exp-dual" data-label="Table B.8"><figcaption><span class="fig-label">Table B.8.</span> <strong>Successful trials out of 456 / tasks passing all four trials out of 114.</strong></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent and policy</th>
+<th style="text-align:right">Default</th>
+<th style="text-align:right">Oracle plan</th>
+<th style="text-align:right">Solo</th>
+<th style="text-align:right">Solo with plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-4.1 manual</td>
+<td style="text-align:right">156 / 22</td>
+<td style="text-align:right">332 / 67</td>
+<td style="text-align:right">235 / 37</td>
+<td style="text-align:right">329 / 65</td>
+</tr>
+<tr>
+<td>GPT-4.1 workflow</td>
+<td style="text-align:right">236 / 39</td>
+<td style="text-align:right">258 / 45</td>
+<td style="text-align:right">312 / 60</td>
+<td style="text-align:right">341 / 64</td>
+</tr>
+<tr>
+<td>o4-mini manual</td>
+<td style="text-align:right">192 / 30</td>
+<td style="text-align:right">439 / 101</td>
+<td style="text-align:right">307 / 69</td>
+<td style="text-align:right">451 / 109</td>
+</tr>
+<tr>
+<td>o4-mini workflow</td>
+<td style="text-align:right">271 / 45</td>
+<td style="text-align:right">401 / 81</td>
+<td style="text-align:right">329 / 58</td>
+<td style="text-align:right">412 / 87</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>For GPT-4.1, switching from the manual to the workflow policy added 80 successful trials by default and lost 74 with the oracle plan. In the replay, 453 of 456 trials reached the evaluators. The other three had ended early at a limit (steps or errors) and received zero reward. All 453 assertion vectors and database-equality decisions matched the recorded ones, and all 456 rewards matched. Yet 106 of the 156 recorded passes had a final database that differed from the reference execution, and two recorded failures had matching databases.</p>
+<p><strong>What it shows.</strong> A policy format can help in one condition and hurt in another within one agent and task set, so a format should not be adopted on a marginal average. The released rewards are reproducible from the released evaluators. A wholesale “final database equals reference” gate would change decisions in both directions; the real evaluator checks something narrower than full state equality.</p>
+<p><strong>What it does not show.</strong> Causal effects on individual turns, which task repetitions, simulator behavior and decoding variation prevent. New behavior: no new conversations were run and the original sampling was not reproduced.</p>
+<p><strong>How to rerun it.</strong> Needs network access for the 16 archives and the source, and a Python 3.13 virtual environment for the replay. The README’s command block downloads each archive listed in <code>inputs.sha256</code> at the pinned revision, runs <code>analyze.py</code> against <code>observed.csv</code>, checks out the τ²-bench source, installs pinned packages and runs <code>replay.py</code> with <code>PYTHONPATH</code> pointing at the source.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/dual-control/README.md">README</a>, <a class="repo" href="../../experiments/dual-control/analyze.py">analyze.py</a>, <a class="repo" href="../../experiments/dual-control/replay.py">replay.py</a>, <a class="repo" href="../../experiments/dual-control/inputs.sha256">inputs.sha256</a>, <a class="repo" href="../../experiments/dual-control/observed.csv">observed.csv</a>, <a class="repo" href="../../experiments/dual-control/replay.json">replay.json</a>.</p>
+<p>Explained in full in <a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a>.</p>
+<h2 id="what-would-an-answer-level-citation-gate-release">What would an answer-level citation gate release?</h2>
+<p><code>citation-support</code> · Evidence research: ALCE · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> A research product must decide whether to ship an entire answer. One simple rule is to release it if its citations look good. How often does such a rule agree with human ratings of whether the citations support the sentences?</p>
+<p><strong>Setup.</strong> ALCE is a citation benchmark (Gao et al., May 2023). It released sentence-level human annotations for four configurations on each of two datasets, ASQA and ELI5, each covering the same 100 questions: 800 answers to 200 questions and 2,604 annotated sentences (811 for ASQA, 1,793 for ELI5). The unit is the answer. Three rules decide release, and empty answers fail all three. The human reference releases an answer when every sentence received a support score of one. “Citations present” releases it when every sentence lists at least one citation. “Automatic support” releases it when every automatic sentence-recall indicator equals one.</p>
+<p><strong>Observed.</strong> <a class="xref" href="#tab-exp-citation">Table B.9</a> shows the counts, checked against <code>observed.csv</code>.</p>
+<figure class="tbl" id="tab-exp-citation" data-label="Table B.9"><figcaption><span class="fig-label">Table B.9.</span> <strong>What two release rules let through, against human support ratings.</strong></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset and rule</th>
+<th style="text-align:right">Released</th>
+<th style="text-align:right">Released with an unsupported sentence</th>
+<th style="text-align:right">Held despite full support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASQA, citations present</td>
+<td style="text-align:right">309</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>ASQA, automatic support</td>
+<td style="text-align:right">219</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>ELI5, citations present</td>
+<td style="text-align:right">183</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>ELI5, automatic support</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">18</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Humans rated 41 ELI5 answers and 215 ASQA answers fully supported. On ELI5 the automatic check cut <a class="gloss" href="glossary.html#false-release" data-tip="False release: A result that a release gate lets through although it fails the check that matters, such as an answer containing a sentence that humans judged unsupported by its citations.">false releases</a> from 142 to 18, but held back 18 of the 41 supported answers; the two sets of 18 are different answers. In one example, an ELI5 answer has a citation on each of its four sentences, but its human recall mean is 0.5.</p>
+<p><strong>What it shows.</strong> “Every sentence has a citation” is a weak <a class="gloss" href="glossary.html#release-gate" data-tip="Release gate: The set of checks something must pass before it is released, such as a harness version before it ships or an answer before it reaches a reader.">release gate</a>. The automatic check behaves very differently on the two datasets, so a release policy tuned on one task family needs calibration on another. ELI5 has more annotated sentences per answer, and an all-sentences gate gives longer answers more chances to fail.</p>
+<p><strong>What it does not show.</strong> Why the datasets differ (length, retrieval, writing style, model and judge cannot be separated). Whether an answer covers the question or its sources are trustworthy, since the annotations measure documentary support only. Population rates, since the four answers to one question are not independent.</p>
+<p><strong>How to rerun it.</strong> Needs network access for one annotation file. The script checks the file’s SHA-256 and its alignment before counting, and uses only the standard library.</p>
+<pre class="code"><code class="hljs language-bash">curl -fsSL https://raw.githubusercontent.com/princeton-nlp/ALCE/246c476a4edfc564266b7346b6e29ef4861ae937/human_eval/human_eval_citations_completed.json -o /tmp/alce-citations.json
+python analyze.py /tmp/alce-citations.json | diff - observed.csv
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/citation-support/README.md">README</a>, <a class="repo" href="../../experiments/citation-support/analyze.py">analyze.py</a>, <a class="repo" href="../../experiments/citation-support/observed.csv">observed.csv</a>.</p>
+<p>Explained in full in <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</p>
+<h2 id="two-valid-charts-two-different-winners">Two valid charts, two different winners</h2>
+<p><code>analytical-work</code> · Analytical work: Data Formulator · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> An analytics agent produces a chart by running a <a class="gloss" href="glossary.html#transformation" data-tip="Transformation: In a data-analysis tool, a short generated program that turns the source tables into the table a chart needs.">transformation</a> program, and the harness decides whether to accept it. Does the accept step check that the program answers the question that was asked, or only that it ran and produced a well-shaped table? And when a later tool writes a report from the chart, can it see an exception hidden in the data?</p>
+<p><strong>Setup.</strong> The study drove the <code>visualize</code> action of Microsoft’s Data Formulator 0.8.0b1 (commit <code>5477f0e</code>, 15 August 2026) with authored Python programs instead of model-written code. Each action went through the real pipeline: local execution, a Parquet table, signing and chart registration, and the normal event and textual observation. The question was what fraction of each channel’s visitors converted across two cohorts. Two programs produce identical columns: one pools counts and divides, the other averages each cohort’s rate. A second fixture has 60 cohorts, numbered 001 to 060, where only the last has a nonzero count.</p>
+<p><strong>Observed.</strong> All values match <code>observed.json</code>.</p>
+<ul>
+<li>On a balanced fixture (channel A 9/10 and 1/10, channel B 6/10 and 6/10) both programs report A 50% and B 60%.</li>
+<li>On a reweighted fixture (A 81/90 and 1/10) the pooled program reports A 82% (41/50) against B 60%, while the mean program still reports A 50% against B 60%. All four runs ended in a success result.</li>
+<li>Two controls were rejected: a missing y-field gave a recoverable error naming the available fields, and an empty table gave a recoverable zero-row error.</li>
+<li>For the 60-cohort chart, the result event held all 60 rows, the saved chart context held the first 50, the report skill’s <code>inspect_chart</code> showed cohorts 001 to 005 and no images, and only a full-table query found cohort 060.</li>
+</ul>
+<p><strong>What it shows.</strong> The chart action admits any program that runs and yields a well-shaped, non-empty table; it does not check which population the program weighted. A balanced fixture cannot tell the two programs apart, so test fixtures should be built to separate plausible wrong answers from the right one. The report path’s default views did not include the one nonzero cohort.</p>
+<p><strong>What it does not show.</strong> How often generated analyses make this mistake. Whether a model writing a report would follow the full-table reference, since no model was asked to write a conclusion.</p>
+<p><strong>How to rerun it.</strong> Needs network access for the source and packages, and uv. The README’s command block fetches Data Formulator at commit <code>5477f0e</code>, creates a Python 3.12 environment, installs pinned packages (litellm 1.91.3, pandas 2.3.3, numpy 2.4.2, azure-identity 1.25.1, pyarrow 25.0.0, flask 3.1.3, duckdb 1.4.4, pyyaml 6.0.3), runs <code>probe.py</code> and compares the result with <code>observed.json</code>. No credentials are needed.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/analytical-work/README.md">README</a>, <a class="repo" href="../../experiments/analytical-work/probe.py">probe.py</a>, <a class="repo" href="../../experiments/analytical-work/observed.json">observed.json</a>.</p>
+<p>Explained in full in <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>.</p>
+<h2 id="observing-a-closed-model-worker-without-a-live-model">Observing a closed-model worker without a live model</h2>
+<p><code>closed-workers</code> · Building on existing agents: Claude Code and Antigravity · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> When a harness is built around a closed coding agent, two questions get mixed up if a live model is in the loop. Which control surface actually answers, and what does it report? And what does the worker do when its model asks for an operation that is unavailable or needs permission?</p>
+<p><strong>Setup.</strong> Three paths, with no paid key, saved session or live model. A control handshake sends one initialization request to Claude Code 2.1.340 and to Antigravity 1.5.17, plus a session request for Antigravity. A scripted model runs real Claude Code through three local turns, with a deterministic HTTP fixture speaking the streaming Messages protocol in place of the hosted model. An adapter for the Agent Client Protocol (ACP), a common protocol between an editor and a coding agent, sits in front of the same Claude Code binary (adapter version 0.116.0, source <code>3c7a142</code>). Bubblewrap gives each run an empty workspace, an isolated home and a loopback-only network. Outcomes are judged by effects: for Read, whether a scratch-file marker appears in the next model request; for Bash, the permission decision, the error returned to the endpoint and the absence of a marker.</p>
+<p><strong>Observed.</strong></p>
+<ul>
+<li>Claude Code answered its native stream-control initialization with a successful response that included capabilities and permission-mode fields.</li>
+<li>Antigravity negotiated ACP protocol v1 and advertised capabilities, but its credential-free new-session request returned error −32000, “Authentication required”.</li>
+<li>With the scripted model, Read returned the marker; an unavailable Write returned “No such tool available”; a Bash write asked the host for permission, the denial reached the model endpoint and no file was created. Each turn ended in a success result.</li>
+<li>Through the adapter, <code>session/new</code> returned a session ID with no real provider key, and no prompt was sent.</li>
+<li>Separately, six unmodified adapter test files (180 tests) passed under Node 22.23.1 and Vitest 5.1.2.</li>
+</ul>
+<p><strong>What it shows.</strong> Both workers answer their native control surfaces without a model and report capabilities that can be checked before work starts. Claude Code enforces tool availability and host permission itself. “Session opened” is too weak as a common readiness gate: one route returned a session ID without a working key while the other returned an authentication error at the same step.</p>
+<p><strong>What it does not show.</strong> How often a hosted model would make a malformed choice: the fixture scripted the Write call on purpose. Deployment authentication, billing, real model selection quality, or Antigravity’s actions after login.</p>
+<p><strong>How to rerun it.</strong> Needs Linux, Bubblewrap with working user namespaces, a merged <code>/usr</code> layout with <code>/usr/lib64</code>, Python 3.10 or later, and the two CLIs at the versions above; Node and npm for the adapter part. Version changes can alter capability lists and tool names.</p>
+<pre class="code"><code class="hljs language-bash">evidence=$(<span class="hljs-built_in">mktemp</span> -d)
+python run.py claude &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$evidence</span>/claude.json&quot;</span>
+python run.py agy &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$evidence</span>/agy.json&quot;</span>
+python run.py claude-fixture &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$evidence</span>/messages.json&quot;</span>
+<span class="hljs-built_in">cp</span> verify.py <span class="hljs-string">&quot;<span class="hljs-variable">$evidence</span>/&quot;</span>
+python <span class="hljs-string">&quot;<span class="hljs-variable">$evidence</span>/verify.py&quot;</span>
+</code></pre>
+<p>The README adds a second block that clones the adapter at <code>3c7a142</code>, installs it with lifecycle scripts disabled, runs the six test files and runs <code>python run.py claude-acp</code> against it.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/closed-workers/README.md">README</a>, <a class="repo" href="../../experiments/closed-workers/run.py">run.py</a>, <a class="repo" href="../../experiments/closed-workers/verify.py">verify.py</a>, <a class="repo" href="../../experiments/closed-workers/claude.json">claude.json</a>, <a class="repo" href="../../experiments/closed-workers/agy.json">agy.json</a>, <a class="repo" href="../../experiments/closed-workers/messages.json">messages.json</a>, <a class="repo" href="../../experiments/closed-workers/adapter.json">adapter.json</a>.</p>
+<p>Explained in full in <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a>. <a class="xref" href="antigravity-worker.html">Chapter 28, <em>Antigravity as a worker behind a product interface</em></a> uses the Antigravity part.</p>
+<h2 id="a-real-codex-agent-with-a-deterministic-model-endpoint">A real Codex agent with a deterministic model endpoint</h2>
+<p><code>codex-protocol</code> · Building on existing agents: Codex · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> If a harness is built on Codex, which parts of the agent loop does Codex own, and what crosses the boundary? Who executes commands, how are the harness’s own tools called back, does a session survive a process exit, can a turn be interrupted, and what happens when a permission request is declined?</p>
+<p><strong>Setup.</strong> The probe drives Codex through three integration contracts: the batch command-line interface (CLI), Codex’s native two-way protocol called <a class="gloss" href="glossary.html#app-server" data-tip="App Server: Codex's native two-way protocol. On one connection either side can send requests, so a host can answer approval and tool callbacks, steer or interrupt a specific turn, and resume a thread.">App Server</a>, and an ACP adapter. The versions were Linux Codex CLI 0.175.0, the adapter <code>@agentclientprotocol/codex-acp</code> 2.13.0, Node 22.23.1 and Python 3.15. A local HTTP Responses endpoint replaces the hosted model and supplies predetermined messages or tool calls in the shapes of the upstream test server (Codex source commit <code>e238de1</code>). The real clients do tool dispatch, command execution, permission handling, session persistence, interruption and event translation. The probe uses a clean environment, separate home directories, a temporary Git repository and a loopback endpoint, and answers every request for elevated shell access negatively. These controls make the fixture repeatable; they do not isolate the machine’s network.</p>
+<p><strong>Observed.</strong> Eight scenarios, recorded in <code>observed.json</code>; the run sent 15 requests to the fixture’s <code>/v1/responses</code> endpoint.</p>
+<ul>
+<li><strong>CLI job.</strong> Codex ran <code>cat fixture-input</code> itself and sent the file contents back to the model; the caller supplied no execution callback.</li>
+<li><strong>CLI resume.</strong> Two <code>codex exec --json</code> processes with the same state directory emitted the same durable thread ID.</li>
+<li><strong>Native callback.</strong> A <a class="gloss" href="glossary.html#dynamic-tool" data-tip="Dynamic tool: A tool that a host registers with Codex when it starts a thread and implements itself, so that Codex calls back into the host when the model uses it.">dynamic tool</a> registered with a JSON Schema was called back with <code>item/tool/call</code>, and its returned value reached the model.</li>
+<li><strong>Native recovery and interrupt.</strong> A fresh process resumed the thread, and an interrupt ended the active turn with status <code>interrupted</code>.</li>
+<li><strong>Advertised cancel.</strong> Choosing <code>cancel</code> on a command approval interrupted the turn; the file was not created.</li>
+<li><strong>Unadvertised decline.</strong> The request offered <code>accept</code>, <code>acceptWithExecpolicyAmendment</code> and <code>cancel</code>. Sending <code>decline</code> anyway was accepted: the command ended <code>declined</code>, the turn <code>completed</code>, and the file was not created.</li>
+<li><strong>ACP lifecycle.</strong> A prompt completed with <code>end_turn</code>, a second adapter process replayed the session, and a native App Server could read the ACP session ID as a thread ID.</li>
+<li><strong>ACP permission.</strong> Choosing the option advertised as <code>cancel</code> ended the prompt <code>cancelled</code>, with no file.</li>
+</ul>
+<p>In the CLI streams, <code>item.completed</code> arrived before <code>turn.started</code>.</p>
+<p><strong>What it shows.</strong> Codex owns command execution; the harness supplies decisions and custom tools, not a shell. Thread IDs are durable across process exits, and ACP sessions map onto native threads. Interrupts and cancellations are observable as turn statuses with no file effect. Decline and cancel produce different outcomes, and the binary accepted a decision the request had not advertised, so a client should choose only from the advertised decisions. Events should be dispatched by type, keeping job-level observations separate from per-turn items.</p>
+<p><strong>What it does not show.</strong> Model behavior, subscription entitlements, remote hosting, token billing or sandbox portability. A crash during a tool commit, distributed writers, credential refresh, schema migration or ACP v2.</p>
+<aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
+<p>This experiment ran Codex CLI 0.175.0. The case study of coding agents (<a class="xref" href="case-coding.html">Chapter 13</a>) and <a class="xref" href="what-is-a-harness.html">Chapter 1</a> describe Codex’s internal turn loop from the 0.91.0 source. The two are not in conflict, but they describe different releases: observed protocol behavior here is as of 0.175.0, and the turn-loop description is as of 0.91.0.</p>
+</aside>
+<p><strong>How to rerun it.</strong> Needs Linux, Git, a compatible Node release, the real Codex 0.175.0 binary and network access for the adapter tarball. Counts and ordering of incidental events can vary with scheduling.</p>
+<pre class="code"><code class="hljs language-sh">probe_dir=<span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>&quot;</span>
+scratch=$(<span class="hljs-built_in">mktemp</span> -d)
+curl -fsSL https://registry.npmjs.org/@agentclientprotocol/codex-acp/-/codex-acp-2.13.0.tgz -o <span class="hljs-string">&quot;<span class="hljs-variable">$scratch</span>/adapter.tgz&quot;</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;e5a78d89c049708e8d38aa121e4dbdaf30f12e8caa0ab85c65cc31c1adab6d98  <span class="hljs-variable">$scratch</span>/adapter.tgz&quot;</span> | <span class="hljs-built_in">sha256sum</span> -c -
+tar -xzf <span class="hljs-string">&quot;<span class="hljs-variable">$scratch</span>/adapter.tgz&quot;</span> -C <span class="hljs-string">&quot;<span class="hljs-variable">$scratch</span>&quot;</span>
+python <span class="hljs-string">&quot;<span class="hljs-variable">$probe_dir</span>/probe.py&quot;</span> --codex <span class="hljs-string">&quot;<span class="hljs-subst">$(command -v codex)</span>&quot;</span> --adapter <span class="hljs-string">&quot;<span class="hljs-variable">$scratch</span>/package/dist/index.js&quot;</span>
+</code></pre>
+<p>Omitting <code>--adapter</code> exercises only the CLI and the native App Server.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/codex-protocol/README.md">README</a>, <a class="repo" href="../../experiments/codex-protocol/probe.py">probe.py</a>, <a class="repo" href="../../experiments/codex-protocol/observed.json">observed.json</a>.</p>
+<p>Explained in full in <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</p>
+<h2 id="one-model-three-interfaces-to-a-color-lookup">One model, three interfaces to a color lookup</h2>
+<p><code>serving-boundary</code> · Open-weight serving: Ollama · <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></p>
+<p><strong>Question.</strong> With open weights, the harness talks to a serving layer, not to the model directly. The same weights can be reached through a tool-calling chat API, raw text generation or schema-constrained text output. Does the interface change what the harness can observe and enforce, even with the weights fixed?</p>
+<p><strong>Setup.</strong> A local Ollama 0.32.1 daemon serves Llama 3.2 1B (Q8_0). The request names magenta, but the only lookup tool, <code>lookup_swatch</code>, accepts red or blue; no tool implementation runs. The probe captures the prompt the daemon renders for the tool-enabled chat and feeds that exact string into raw generation. It records hashes of the model manifest, the template and the rendered prompts.</p>
+<p><strong>Observed.</strong> All values match <code>observed.json</code>.</p>
+<ul>
+<li>Chat with the tool definition returned a structured call to <code>lookup_swatch</code> with color magenta and a normal stop, although magenta violates the declared enum (170 input and 23 output tokens).</li>
+<li>Raw generation on the rendered tool prompt returned the same tool name and magenta as plain JSON text, with the same 170 and 23 tokens.</li>
+<li>Plain chat without tools or a constraint returned prose and hit the 80-token limit (38 input tokens).</li>
+<li>Chat with the color schema as the output format returned valid JSON, <code>{&quot;color&quot;: &quot;red&quot;}</code>, with a normal stop (38 input, 10 output tokens). Red fits the schema but not the request.</li>
+<li>The same schema with a one-token budget returned an opening brace and a newline, with stop reason <code>length</code>.</li>
+<li>The tool-enabled prompt rendered to 894 bytes; the same messages without tools rendered to 245 bytes.</li>
+</ul>
+<p><strong>What it shows.</strong> A structured tool call from this server is not validated against the declared schema, so the harness must check arguments itself. The tool path and raw generation produced the same text; what differs is what the serving layer does with it. <a class="gloss" href="glossary.html#constrained-decoding" data-tip="Constrained decoding: Generation in which the server removes, at each step, any token that would make the output break a grammar or a JSON schema. If generation runs to completion, the text is guaranteed to match the schema.">Constrained decoding</a> guarantees the shape, not the meaning. Constraints do not survive truncation.</p>
+<p><strong>What it does not show.</strong> Frequency, or anything about model capability. It tests one local model, one prompt and one server release.</p>
+<p><strong>How to rerun it.</strong> Needs Python 3 and a running Ollama 0.32.1 daemon on port 11434 with <code>llama3.2:1b</code> (<code>ollama pull llama3.2:1b</code>). The probe checks the model’s manifest digest and exits if the tag now points to different contents. Different hardware or backend builds can change the generated tokens despite the fixed seed and temperature.</p>
+<pre class="code"><code class="hljs language-sh">python3 probe.py &gt; /tmp/serving-boundary-observed.json
+</code></pre>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/serving-boundary/README.md">README</a>, <a class="repo" href="../../experiments/serving-boundary/probe.py">probe.py</a>, <a class="repo" href="../../experiments/serving-boundary/observed.json">observed.json</a>.</p>
+<p>Explained in full in <a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
+<h2 id="reading-a-harness-comparison-one-task-at-a-time">Reading a harness comparison one task at a time</h2>
+<p><code>evaluation</code> · Evaluation: HAL on SWE-bench Verified Mini · <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></p>
+<p><strong>Question.</strong> Leaderboards compare harnesses by one aggregate score. What is learned by joining the same task IDs across two harnesses, reading cost alongside score, and auditing the one run that reversed the usual ordering? Is “harness A beats harness B” a stable, task-level fact?</p>
+<p><strong>Setup.</strong> This is a secondary analysis of existing runs; no model was called and no task rerun. HAL is Princeton’s evaluation infrastructure and leaderboard for agents; it records costs and grades. SWE-bench Verified Mini is a 50-issue subset of the SWE-bench Verified coding benchmark, where an agent must produce a patch that fixes a real repository issue. SWE-Agent, a coding-specific harness, and the HAL Generalist Agent are two harnesses run on that leaderboard. The study’s snapshot includes every model label present for both: 15 labels (11 distinct models, some with more than one reasoning setting) on the same 50 tasks, 25 from Django and 25 from Sphinx. Each label has one suite run per harness, except where noted. The DeepSeek R1 row reversed the usual ordering, so the study audited that SWE-Agent run’s trace archive.</p>
+<p><strong>Observed.</strong> Values match <code>hal_swe_snapshot.csv</code> and <code>r1_trace_summary.json</code>. <a class="xref" href="#tab-exp-evaluation">Table B.10</a> shows four labels.</p>
+<figure class="tbl" id="tab-exp-evaluation" data-label="Table B.10"><figcaption><span class="fig-label">Table B.10.</span> <strong>Per-task outcomes for four of the 15 labels.</strong> Tasks solved by both harnesses, by SWE-Agent only, by the generalist only and by neither, with each harness’s cost.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Label</th>
+<th style="text-align:right">Both</th>
+<th style="text-align:right">SWE-Agent only</th>
+<th style="text-align:right">Generalist only</th>
+<th style="text-align:right">Neither</th>
+<th>Cost (SWE-Agent / Generalist)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>o4-mini Low</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">22</td>
+<td>$259.20 / $87.03</td>
+</tr>
+<tr>
+<td>Claude Opus 4.1 High</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">22</td>
+<td>$1,599.90 / $399.93</td>
+</tr>
+<tr>
+<td>o3 Medium</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">27</td>
+<td>$483.43 / $585.71</td>
+</tr>
+<tr>
+<td>DeepSeek R1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">47</td>
+<td>$4.16 / $146.71</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The harness gap, SWE-Agent minus generalist, ranged from −6 to +48 percentage points across the 15 labels: +48 for o4-mini Low at higher reported cost, +46 for o3 Medium at lower reported cost. The prices are HAL’s default whole-suite estimates. SWE-Agent has two published runs under the non-High Opus 4.1 label: 25 tasks passed in both, 11 in one and 14 in neither, so 36 of 50 (72%) succeeded at least once and 25 of 50 (50%) twice; the individual suite scores were 54% to 68%, mean 61%. The R1 run (dated 21 April 2025, routed through Together AI with a $4 per-instance cap) submitted 50 tasks. Its 294 logger records reduce to 147 provider calls, three for each of 49 tasks, with 77 ending in <code>stop</code> and 70 in <code>length</code>. Every request offered bash, an editor and submission; no response contained a structured tool call, and 98 requests ended with the adapter’s correction for a missing tool call. The grading record shows 49 empty patches, one error and nothing graded to completion, so no repair was ever tested.</p>
+<p><strong>What it shows.</strong> The harness gap depends strongly on the model. Score and cost do not move together: the same harness can be better and more expensive with one model and better and cheaper with another. Two runs of one label disagreed on 11 of 50 tasks, so single-run, per-task differences of that size need caution. The R1 failure happened at the <a class="gloss" href="glossary.html#action-protocol" data-tip="Action protocol: The agreement between model, provider and harness about what a tool call looks like, so that the harness can run the action the model expresses. If it breaks, no action reaches the world, whatever the model intended.">action protocol</a>; calling those 50 failures a measure of repair reasoning would erase the mechanism the trace reveals, though they still count as failures for a user choosing that configuration.</p>
+<p><strong>What it does not show.</strong> Why the structured calls were missing (weights, provider serving, serialization, prompt format and length limits cannot be separated). Whether the repeatability gap comes from sampling, service drift, runtime changes or task ambiguity. A common spending limit or a price per future task. Conclusions about all of software engineering or about other rows’ traces.</p>
+<p><strong>How to rerun it.</strong> The base run needs only Python 3.10 or later: run <code>python3 hal_matrix.py</code>. Refreshing from the live leaderboard can give a different table because the page changes; the study’s input HTML had SHA-256 <code>c01f3a71…</code>. The trace audit downloads a 6.7 MB official archive and needs the <code>cryptography</code> package, then runs <code>hal_trace.py</code> and compares its output with <code>r1_trace_summary.json</code>.</p>
+<p><strong>Files.</strong> <a class="repo" href="../../experiments/evaluation/README.md">README</a>, <a class="repo" href="../../experiments/evaluation/hal_matrix.py">hal_matrix.py</a>, <a class="repo" href="../../experiments/evaluation/hal_trace.py">hal_trace.py</a>, <a class="repo" href="../../experiments/evaluation/hal_swe_snapshot.csv">hal_swe_snapshot.csv</a>, <a class="repo" href="../../experiments/evaluation/r1_trace_summary.json">r1_trace_summary.json</a>.</p>
+<p>Explained in full in <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="glossary.html"><span class="pn-dir">Previous</span><span class="pn-title">Appendix A. Glossary</span></a><a class="pn pn-next" href="method.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix C. Research method</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Harness Engineering: the web book
+
+This folder turns the study in this repository into a book you can read in a browser. The study's own files are unchanged; the book is a rewrite of them for reading and study, with numbered figures, charts drawn from the committed experiment data, a glossary with hover definitions, exercises with worked answers, and light and dark themes.
+
+## Reading it
+
+Open `site/index.html` in a browser. Everything works from the file system: no server is needed, and the fonts (DM Sans for text, DM Mono for code) are bundled. If you prefer a local server:
+
+```
+cd book
+npm run serve        # then open http://localhost:8137
+```
+
+Links to experiment data and source files (marked as repository links in the text) point into this repository with relative paths, so they work when the book is read from this checkout.
+
+## Building it
+
+```
+cd book
+npm install          # once
+npm run build        # Markdown in content/ -> HTML in site/
+```
+
+`node build/build.mjs --only <chapter-id>` rebuilds a single page. The build prints a warning for every unresolved cross-reference, glossary term, figure or repository path.
+
+## How it is made
+
+| Path | What it holds |
+| --- | --- |
+| `book.yml` | Title, parts and chapter order. Chapter ids here are used for cross-references. |
+| `content/<id>.md` | One Markdown file per chapter, with a front-matter summary. |
+| `figures/<chapter-id>--<name>.mjs` | Each figure as a small JS module that returns SVG. Charts read the experiments' committed `observed.*`, CSV and JSON files at build time. |
+| `build/build.mjs` | The build: Markdown with containers for callouts, figures, tables and exercises; cross-references (`[[ch:…]]`, `[[fig:…]]`, `[[g:…]]`, `[[ev:…]]`, `[[repo:…]]`); page templates. |
+| `build/lib/diagram.mjs`, `build/lib/chart.mjs` | Helpers for diagrams and charts (bars, stacked bars, dumbbells, waffles, grids), with "Show the data" tables and hover values. |
+| `build/shot.mjs` | Takes screenshots of pages or single figures with Playwright, for checking layout. |
+| `assets/` | Stylesheet and the small script for theme, progress bar, contents highlighting and tooltips. |
+| `STYLE.md` | The writing guide every chapter follows: voice, faithfulness to the source, structure, markup, and figure rules. |
+| `notes/` | Writers' brief and the flags they raised about the source; these are compiled into the appendix "Notes on the source material". |
+
+## Screenshots
+
+`node build/shot.mjs <chapter-id> [--fig <figure-anchor>] [--y <pixels|#anchor>] [--dark] [--width 390]` writes PNGs to `.shots/`. Playwright's Chromium needs some system libraries. On a machine without them and without root access, the `.deb` packages can be unpacked into a user directory and pointed to with `BOOK_CHROME_LIBS=/path/to/usr/lib/x86_64-linux-gnu`; the script defaults to `/tmp/chromelibs/root/usr/lib/x86_64-linux-gnu`.

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix C. Research method · Harness Engineering</title>
+<meta name="description" content="How the study behind this book was done: what it treated as a harness, which questions it set out to answer, how it chose sources, domains and experiments, how its evidence labels map to the ones used in the chapters, how its focus changed along the way, and where its biases lie. Read it to judge how far a conclusion can be trusted, or to extend the study yourself.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Appendix C · Research method</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#what-the-study-examined">What the study examined</a></li><li class="toc-l3"><a href="#three-senses-of-harness">Three senses of “harness”</a></li><li class="toc-l3"><a href="#working-definition">Working definition</a></li><li class="toc-l3"><a href="#six-layers-and-how-to-tell-them-apart">Six layers, and how to tell them apart</a></li><li class="toc-l2"><a href="#six-questions-that-matter-to-a-builder">Six questions that matter to a builder</a></li><li class="toc-l2"><a href="#how-the-investigation-proceeded">How the investigation proceeded</a></li><li class="toc-l3"><a href="#why-these-domains">Why these domains</a></li><li class="toc-l2"><a href="#how-the-evidence-labels-map-to-the-book">How the evidence labels map to the book</a></li><li class="toc-l2"><a href="#how-the-investigation-changed">How the investigation changed</a></li><li class="toc-l3"><a href="#revision-record">Revision record</a></li><li class="toc-l3"><a href="#who-declares-completion">Who declares completion?</a></li><li class="toc-l3"><a href="#closed-models-and-existing-workers">Closed models and existing workers</a></li><li class="toc-l2"><a href="#boundaries-and-biases">Boundaries and biases</a></li><li class="toc-l2"><a href="#when-this-edition-stops">When this edition stops</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Appendix</div>
+  <div class="chapter-number">Appendix C</div>
+  <h1>Research method</h1>
+  <p class="chapter-summary">How the study behind this book was done: what it treated as a harness, which questions it set out to answer, how it chose sources, domains and experiments, how its evidence labels map to the ones used in the chapters, how its focus changed along the way, and where its biases lie. Read it to judge how far a conclusion can be trusted, or to extend the study yourself.</p>
+  <div class="chapter-meta">9 min read</div>
+</header>
+<article class="prose">
+<p>This appendix explains how the study was done. It covers what the study treats as a harness, which questions it set out to answer, how sources and experiments were chosen, and how to read the evidence labels used throughout the book. Read it if you want to judge how far a conclusion in the main chapters can be trusted, or if you want to extend the study yourself.</p>
+<p>The study opened on 10 December 2026. “Today” in the book means that date.</p>
+<h2 id="what-the-study-examined">What the study examined</h2>
+<p>The unit of investigation is a <strong>consequential decision in a running system</strong>: a point where the system chooses what to do next, and that choice matters. A turn count, a product name or a diagram of collaborating roles says little until we know what each decision can observe, change and verify.</p>
+<h3 id="three-senses-of-harness">Three senses of “harness”</h3>
+<p>Practitioners use the word <em>harness</em> at different scales. <a class="xref" href="#tab-method-senses">Table C.1</a> shows the three that the study kept apart.</p>
+<figure class="tbl" id="tab-method-senses" data-label="Table C.1"><figcaption><span class="fig-label">Table C.1.</span> <strong>Three senses of “harness” in the sources.</strong> The same word names a repository and its tooling shaped for an agent, a control process and a measurement rig.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What “harness” refers to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI’s engineering account of <a href="https://openai.com/index/harness-engineering/">harness engineering</a></td>
+<td>Engineers redesigning a repository, its tests and the observability of a running application</td>
+</tr>
+<tr>
+<td>Anthropic’s <a href="https://www.anthropic.com/research/managed-agents">Managed Agents</a> architecture</td>
+<td>A replaceable process that calls tools and derives a model’s context from a durable session</td>
+</tr>
+<tr>
+<td>Princeton’s <a href="https://arxiv.org/abs/2510.11977">HAL</a></td>
+<td>An evaluation harness: it sets up the starting world, runs an agent and measures the result</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The same test can be feedback inside the first kind of system and a protected measurement in the third. Which side of that boundary a test sits on determines what a pass lets you conclude. <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a> develops this.</p>
+<h3 id="working-definition">Working definition</h3>
+<aside class="callout callout-definition"><div class="callout-title">Agent harness</div>
+<p>The engineered control loop that maps a task and observations into model inputs, turns model outputs into permitted changes to a world, and decides what evidence warrants another step, a handoff or termination.</p>
+</aside>
+<p>The loop can run once, branch over candidate artifacts, or persist across processes. The study also examined the engineering of the loop’s surroundings whenever changing them changes the loop the model experiences, such as a repository redesigned so that an agent can work in it.</p>
+<h3 id="six-layers-and-how-to-tell-them-apart">Six layers, and how to tell them apart</h3>
+<p>The study separated six layers that are often bundled together under the word “agent”. Each has a boundary test, a question that tells you which layer you are looking at (<a class="xref" href="#tab-method-layers">Table C.2</a>).</p>
+<figure class="tbl" id="tab-method-layers" data-label="Table C.2"><figcaption><span class="fig-label">Table C.2.</span> <strong>Six layers and the question that locates each one.</strong> These are analytical boundaries, not deployment units. A single binary can implement all six roles.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Boundary test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>With weights and inference settings fixed, which proposals can this inference call generate from these inputs?</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Which calls, messages, checkpoints and tool invocations can be scheduled or resumed? The same runtime can host different harness policies.</td>
+</tr>
+<tr>
+<td>Execution environment</td>
+<td>Where does work take effect, what is isolated, and what state can change without a model call? A local checkout, a simulated world and a remote renderer give different answers.</td>
+</tr>
+<tr>
+<td>Orchestrator</td>
+<td>Who owns routing, fan-out, cancellation and resource allocation? It may be part of a harness, or it may schedule many independent harness instances.</td>
+</tr>
+<tr>
+<td>Agentic application</td>
+<td>Who defines the task, the user’s identity and rights, the artifact schema and the acceptance decision? One application can own several of the other layers.</td>
+</tr>
+<tr>
+<td>Evaluation harness</td>
+<td>Who resets the world, provisions the agent, holds the grader and reports results? Tools available to the investigator may be unavailable to the acting agent.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="six-questions-that-matter-to-a-builder">Six questions that matter to a builder</h2>
+<p>The study set out to answer questions a builder faces, not questions about agents in general:</p>
+<ol>
+<li>Which change actually moves achievable performance with the model and the budget held fixed? Where a causal comparison is not available, what smaller claim survives?</li>
+<li>What is the smallest editable artifact, and what observation can tell a correct edit from a superficially plausible one? How costly is that observation, and how long does it stay valid?</li>
+<li>After an interruption, which facts live in the model input, the durable history, the artifact or a separate service? Which operations can be repeated, reconstructed or reconciled?</li>
+<li>When does another sample, reviewer or agent buy independent information, and when does it spend compute rediscovering the same error?</li>
+<li>Which invariants can a machine check, which decisions need human taste or authority, and what evidence crosses that boundary?</li>
+<li>Which optimizations survive a new model, an unseen environment, a concurrent edit or a changed acceptance rule?</li>
+</ol>
+<p><a class="xref" href="design-method.html">Chapter 4, <em>A method for designing a harness</em></a> gives the study’s starting procedure for building or changing a harness.</p>
+<h2 id="how-the-investigation-proceeded">How the investigation proceeded</h2>
+<p>The working method had six steps:</p>
+<ol>
+<li><strong>Start with comparable mechanisms.</strong> Read the original cases, then follow their references into implementations and adjacent fields.</li>
+<li><strong>Read both sides of an interface.</strong> For any interesting interface, read the code that calls it and the code that consumes its output.</li>
+<li><strong>Pin what you read.</strong> Record revision identifiers. Keep released code apart from a hosted product, and both apart from an article’s historical experiment.</li>
+<li><strong>Compare explanations.</strong> For any surprising outcome, compare at least two explanations.</li>
+<li><strong>Probe cheaply.</strong> Use affordable, reproducible probes for specific claims about control flow. These are the experiments described in <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a>.</li>
+<li><strong>Look for counterexamples.</strong> Include one wherever a plausible rule has a visible exception.</li>
+</ol>
+<h3 id="why-these-domains">Why these domains</h3>
+<p>Each domain studied exposes a different part of the problem (<a class="xref" href="#tab-method-domains">Table C.3</a>). The choices favor cases where the operative loop can be read or tested, so most cases rest on released code or released data. The case studies begin with <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>.</p>
+<figure class="tbl" id="tab-method-domains" data-label="Table C.3"><figcaption><span class="fig-label">Table C.3.</span> <strong>What each domain exposes.</strong></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>What it exposes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coding</td>
+<td>Executable feedback and candidate selection</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>The distance between editable structure, rendered appearance and human preference</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Dependency through time, and costly partial observation</td>
+</tr>
+<tr>
+<td>Evaluator-driven search and embodied play</td>
+<td>Whether conclusions about chat-like agents survive in worlds with different action and reward structures</td>
+</tr>
+<tr>
+<td>Distributed execution and incremental builds</td>
+<td>Precise concepts for recovery and invalidation</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="how-the-evidence-labels-map-to-the-book">How the evidence labels map to the book</h2>
+<p>Every claim in the study carries an evidence type, and each type has a different reach. The research notes use six types. The book splits some of them more finely, so that a reader can tell, for example, a re-analysis of someone else’s data from a fixture the study built itself. <a class="xref" href="#tab-method-labels">Table C.4</a> shows how the two sets correspond. The full list of the book’s labels is in <a class="xref" href="preface.html#evidence-labels">the preface</a>.</p>
+<figure class="tbl" id="tab-method-labels" data-label="Table C.4"><figcaption><span class="fig-label">Table C.4.</span> <strong>The study’s six evidence types and the book’s labels.</strong> The reach in the last column is the study’s own statement of how far each type applies.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type in the research notes</th>
+<th>Label in the book</th>
+<th>How far it reaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code observation</td>
+<td><a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a></td>
+<td>The linked snapshot only</td>
+</tr>
+<tr>
+<td>Measured by the authors</td>
+<td><a class="ev ev-measured" href="preface.html#evidence-labels" data-tip="A number the original authors measured under their own workload and controls.">Measured by the authors</a></td>
+<td>The authors’ reported workload and controls</td>
+</tr>
+<tr>
+<td>Builder report</td>
+<td><a class="ev ev-builder" href="preface.html#evidence-labels" data-tip="A builder’s account of a deployed or internal system. Useful, but not independently observable.">Builder report</a></td>
+<td>Deployed or internal decisions, with limited independent observability</td>
+</tr>
+<tr>
+<td>Our reproduction</td>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>, <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></td>
+<td>A local observation; the experiment states its fixtures and commands</td>
+</tr>
+<tr>
+<td>Engineering deduction or design recommendation</td>
+<td><a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>, <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a></td>
+<td>It explains its assumptions</td>
+</tr>
+<tr>
+<td>Proposed test or open question</td>
+<td><a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a></td>
+<td>Labeled as such; not yet evidence</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
+<p>The research notes name six evidence types and call the first one “code observation”. The chapters use twelve labels: “source inspection” for code observation, three labels (<a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a> and <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>) for what the notes call “our reproduction”, following the three kinds of experiment in <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a>, and three labels the notes do not list (<a class="ev ev-spec" href="preface.html#evidence-labels" data-tip="What a published specification says a system should do.">Specification</a>, <a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a> and <a class="ev ev-firsthand" href="preface.html#evidence-labels" data-tip="Reports from users. Not a controlled measurement.">Firsthand accounts</a>) for specifications, vendor documentation and user reports. The book uses its twelve labels throughout; the table above shows the correspondence.</p>
+</aside>
+<p>Publication dates and revision dates answer different questions. A paper’s date says when a claim was made; a commit says which code a claim describes; a product’s current behavior may differ from both. The book gives the date or revision each claim refers to, and documentation that carries no publication date is labeled as undated.</p>
+<h2 id="how-the-investigation-changed">How the investigation changed</h2>
+<p>The study did not end where it began. Recording how its focus shifted helps a reader see why the book is organized the way it is.</p>
+<h3 id="revision-record">Revision record</h3>
+<ul>
+<li><strong>From frameworks to evidence and authority.</strong> The initial survey suggested organizing the study around agent frameworks. Comparing OpenAI’s account of redesigning a repository with Anthropic’s split between session and execution environment shifted the organizing question to <em>where evidence and authority live</em>.</li>
+<li><strong>The grader as a subject.</strong> HAL’s corrections to its own evaluations, research on closed-loop program search, and the gap between a generated artifact and its render led the study to treat the grader explicitly: how independent it is, and how far its observations reach. A success label alone loses these distinctions. See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</li>
+<li><strong>Criteria for follow-up work.</strong> Follow-ups were chosen for recoverable execution, for the actual policies that admit candidate artifacts, and for evidence that a feedback mechanism can make performance worse. The case studies record the results.</li>
+<li><strong>From disagreement to property.</strong> The exact replay of Agentless’s patch selection and an upstream Matplotlib regression test took the study from a binary disagreement between two checks to the specific property each check observed. The study then added the native-versus-flattened SVG probe and the decoded-frame sampling probe to test the same kind of observation failure in other domains. See the entries for <a class="xref" href="experiments.html#what-a-selected-patch-says-about-verification">`coding`</a>, <a class="xref" href="experiments.html#two-identical-previews-one-editable-title">`visual/editability`</a> and <a class="xref" href="experiments.html#which-defects-can-a-frame-sampler-see">`temporal`</a>.</li>
+<li><strong>Version-specific claims.</strong> The formatter in Google ADK’s compaction summarizer differed between the release described in the historical article and the December 2026 source. The study traced the change history and narrowed its claim to particular revisions (<a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>). The <a class="xref" href="experiments.html#what-a-synchronous-checkpoint-can-recover">`recovery` experiment</a> similarly varied the receiving service’s contract while holding the graph constant.</li>
+</ul>
+<h3 id="who-declares-completion">Who declares completion?</h3>
+<p>The first coding, design and video cases raised a question: who gets to declare that work is complete? The study followed that question into four more domains, because each supplies a different observable failure:</p>
+<ul>
+<li><strong>Customer support.</strong> A transfer to a human can be mandatory even when the final databases match (<a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a>).</li>
+<li><strong>Research writing.</strong> Every sentence can display a citation while its evidence fails human review (<a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>).</li>
+<li><strong>Analytics.</strong> A chart can execute and persist an incorrect aggregation (<a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>).</li>
+<li><strong>Robotics.</strong> An observed sequence of subgoals can leave the final world in the wrong state (<a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a>).</li>
+</ul>
+<p>These cases led the study to examine <em>what exactly must be checked before work counts as done</em>, alongside the action loop itself.</p>
+<h3 id="closed-models-and-existing-workers">Closed models and existing workers</h3>
+<p>A second revision treated proprietary inference and reusable coding workers as separate design choices. The study compared direct API contracts, native and translated protocols, local inference and a real public receipt from a deployed application (<a class="xref" href="github-action.html">Chapter 29, <em>A production case: when does a review comment reach GitHub?</em></a>). To isolate control behavior, it ran actual CLI binaries against deterministic model responses in private, local environments, and recorded, for each worker, exactly how far it got before it needed real credentials. How well live commercial models perform remains a separate study. <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a> introduces this part of the book.</p>
+<h2 id="boundaries-and-biases">Boundaries and biases</h2>
+<p>The sources the study could use are not a neutral sample:</p>
+<ul>
+<li>Open repositories favor inspectable control flow.</li>
+<li>Vendor accounts favor successful deployments.</li>
+<li>Model APIs, prompts and inference budgets change.</li>
+<li>Simulators can supply information that an agent doing real work would not have.</li>
+<li>Visual quality, end-user utility and organizational costs often lack independent labels.</li>
+</ul>
+<p>The study weights testable failure mechanisms above unsupported deployment claims. A controlled demonstration of a mechanism establishes that something is possible, or what a component’s semantics are. Frequency and business value need their own measurements, and the book does not infer them from a demonstration.</p>
+<h2 id="when-this-edition-stops">When this edition stops</h2>
+<p>This edition stops when it reaches a navigable, source-traceable body of decisions, with reproducible checks and explicit counterevidence. A funding decision, a new oracle, an independent replication or a change of deployment domain can reopen any conclusion. <a class="xref" href="open-questions.html">Appendix D, <em>Open questions</em></a> lists the questions the study left open and the evidence that would settle them.</p>
+<p>Related appendices: <a class="xref" href="sources.html">Appendix E, <em>Annotated sources</em></a> maps the primary sources, and <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a> describes every experiment and how to rerun it.</p>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="experiments.html"><span class="pn-dir">Previous</span><span class="pn-title">Appendix B. The experiments</span></a><a class="pn pn-next" href="open-questions.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix D. Open questions</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

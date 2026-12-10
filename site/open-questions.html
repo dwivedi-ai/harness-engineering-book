@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix D. Open questions · Harness Engineering</title>
+<meta name="description" content="Six experiments that could change an architectural decision but have not been run. Each starts from evidence already in the book, says why the question is still open, proposes a concrete test, and says how to read the result. The appendix ends with what follow-up studies settled, how confident the study is overall, and the one kind of evidence it most wants.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Appendix D · Open questions</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#which-new-observation-would-fix-a-wrong-selection">Which new observation would fix a wrong selection?</a></li><li class="toc-l2"><a href="#can-a-harness-cheaply-check-stale-facts-at-the-point-of-use">Can a harness cheaply check stale facts at the point of use?</a></li><li class="toc-l2"><a href="#which-structural-and-perceptual-signals-predict-acceptance-after-handoff">Which structural and perceptual signals predict acceptance after handoff?</a></li><li class="toc-l2"><a href="#what-is-the-cheapest-sufficient-view-of-a-changing-sequence">What is the cheapest sufficient view of a changing sequence?</a></li><li class="toc-l2"><a href="#does-a-stronger-agent-need-less-orchestration-or-a-different-oracle">Does a stronger agent need less orchestration, or a different oracle?</a></li><li class="toc-l2"><a href="#what-survives-a-provider-timeout-or-a-change-of-model">What survives a provider timeout or a change of model?</a></li><li class="toc-l2"><a href="#what-follow-up-studies-settled-and-what-they-exposed">What follow-up studies settled, and what they exposed</a></li><li class="toc-l2"><a href="#confidence-and-limits-of-this-edition">Confidence and limits of this edition</a></li><li class="toc-l2"><a href="#the-evidence-we-most-want">The evidence we most want</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Appendix</div>
+  <div class="chapter-number">Appendix D</div>
+  <h1>Open questions</h1>
+  <p class="chapter-summary">Six experiments that could change an architectural decision but have not been run. Each starts from evidence already in the book, says why the question is still open, proposes a concrete test, and says how to read the result. The appendix ends with what follow-up studies settled, how confident the study is overall, and the one kind of evidence it most wants.</p>
+  <div class="chapter-meta">11 min read</div>
+</header>
+<article class="prose">
+<p>This appendix lists experiments that could change an architectural decision but have not been run. Each question starts from evidence already in the study, explains why it is still open, and proposes a concrete test. The chapter where the question arises is named at the start of each section, so you can read the question in its context. The last sections record which earlier questions now have partial answers, how confident the study is overall, and what evidence would help most.</p>
+<p>The status is as of 10 December 2026. The replays, archive inspections and local mechanism tests that <em>were</em> run are described in <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a>. Every test proposed under the six questions below is an extension that has not been run. Each carries the label <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>, because it is not yet evidence.</p>
+<aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
+<p>The research note behind this appendix says that “priority reflects how much a result could change a design choice”, but it gives no priority for any question. This appendix keeps the note’s order and does not rank the questions.</p>
+</aside>
+<p><a class="xref" href="#tab-open-questions">Table D.1</a> lists the six questions with the chapters where they arise and the evidence each starts from.</p>
+<figure class="tbl" id="tab-open-questions" data-label="Table D.1"><figcaption><span class="fig-label">Table D.1.</span> <strong>Six open questions.</strong> The order follows the research note; it is not a ranking.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Arises in</th>
+<th>Starts from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Which new observation would fix a wrong selection?</td>
+<td><a class="xref" href="case-coding.html">Chapter 13</a>, <a class="xref" href="verification.html">Chapter 8</a></td>
+<td>The Agentless replay, where generated checks and the grader disagreed in both directions</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Can a harness cheaply check stale facts at the point of use?</td>
+<td><a class="xref" href="case-context.html">Chapter 15</a>, <a class="xref" href="context-and-memory.html">Chapter 6</a></td>
+<td>Published interventions on fixed event tapes, where the same advice helped or hurt depending on compaction</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Which structural and perceptual signals predict acceptance after handoff?</td>
+<td><a class="xref" href="case-design.html">Chapter 17</a>, <a class="xref" href="case-video.html">Chapter 19</a></td>
+<td>The editability probe and the FilmAgent script audit</td>
+</tr>
+<tr>
+<td>4</td>
+<td>What is the cheapest sufficient view of a changing sequence?</td>
+<td><a class="xref" href="case-video.html">Chapter 19</a></td>
+<td>The frame-sampling test, where one frame per second missed a six-frame dropout in 18 of 24 phases</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Does a stronger agent need less orchestration, or a different oracle?</td>
+<td><a class="xref" href="parallel-work.html">Chapter 10</a></td>
+<td>The compiler project, the multi-agent scaling study and Anthropic’s application experiments</td>
+</tr>
+<tr>
+<td>6</td>
+<td>What survives a provider timeout or a change of model?</td>
+<td><a class="xref" href="execution-and-recovery.html">Chapter 7</a>, <a class="xref" href="case-execution.html">Chapter 14</a>, <a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
+<td>The recovery experiment and the DeepSeek R1 trace audit</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="which-new-observation-would-fix-a-wrong-selection">Which new observation would fix a wrong selection?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>, and the discussion of candidate selection in <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>.</p>
+<p><strong>Why it is open.</strong> In the Agentless replay, the selector reproduced the released outputs exactly. Yet the generated reproduction checks and the external grader disagreed in both directions. In one Matplotlib example, the generated check tested whether an object was in a collection, while the requirement concerned whether it was visibly rendered (see the <a class="xref" href="experiments.html#what-a-selected-patch-says-about-verification">`coding` entry</a>). On a leaderboard, three explanations look alike:</p>
+<ul>
+<li>the correct candidate was never generated;</li>
+<li>it was generated but ranked poorly;</li>
+<li>the benchmark rejected an acceptable candidate.</li>
+</ul>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Keep candidate generation fixed for a stratified subset of tasks, including cases with no generated observations.</li>
+<li>Grade the whole candidate pool with independent, task-specific checks.</li>
+<li>Sample ambiguous outcomes for maintainer review, blind to rank.</li>
+<li>Compare the baseline ranking with a selector that adds one new observation, such as a render or a preserved counterexample.</li>
+<li>Report best-in-pool success, selected success, abstentions, failed executions and incremental cost.</li>
+<li>Audit the new check on deliberately plausible wrong artifacts.</li>
+</ol>
+<p><strong>How to read the result.</strong> A large gap between pool success and selected success favors spending on the verifier. A small gap, with failures that are independently valid, favors spending on localization or generation instead. If two verifiers disagree, review their specifications before training against either one.</p>
+<h2 id="can-a-harness-cheaply-check-stale-facts-at-the-point-of-use">Can a harness cheaply check stale facts at the point of use?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>, which tests stored facts for loss and staleness, and <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>.</p>
+<p><strong>Why it is open.</strong> Keeping every event makes reconstruction possible, but it shifts the cost of finding the authoritative evidence onto whoever makes the decision. Eagerly re-reading everything can instead use up the budget needed to finish the task. Published interventions on fixed event tapes (the December 2026 preprint <em>Remembering Is Not Being Right</em>, listed in <a class="xref" href="sources.html">Appendix E, <em>Annotated sources</em></a>) found that the same advice could hurt or help depending on compaction. Production work adds concurrent human edits and external effects that fixed tapes lack.</p>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Fork a known artifact state.</li>
+<li>Vary the context policy (an ordinary summary, or a ledger linked to its sources) and the world condition (stable, or changed by an authorized outside edit).</li>
+<li>At equal budgets, compare unconditional refresh, selective refresh at dependent actions, and no refresh.</li>
+<li>Include real changes outside the proposed write set that still affect something downstream, such as a parent layout or a codec.</li>
+<li>Measure stale writes, lost user edits, false conflict alarms, accepted work, read cost and latency.</li>
+<li>Run once from the fork and, separately, from the start of the task.</li>
+</ol>
+<p><strong>How to read the result.</strong> A gain limited to the deliberately stale cases may justify conditional refresh while showing that eager verification costs too much.</p>
+<h2 id="which-structural-and-perceptual-signals-predict-acceptance-after-handoff">Which structural and perceptual signals predict acceptance after handoff?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>, with the editability probe, and <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>, with the FilmAgent script audit.</p>
+<p><strong>Why it is open.</strong> A title kept as native text and a flattened copy pass an exact screenshot comparison at one size (see the <a class="xref" href="experiments.html#two-identical-previews-one-editable-title">`visual/editability` entry</a>). The archived FilmAgent files answer questions about who has a position in a scene; seeing the final film would answer different questions, about a viewer’s experience (see the <a class="xref" href="experiments.html#audit-of-released-filmagent-shooting-scripts">`visual` entry</a>). Existing visual studies often start from an accessible reference or an artificial target. A real brief can change as users see alternatives.</p>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Collect edit tasks from consenting designers, with authentic intermediate files. Hold back whole project families and render presets for testing.</li>
+<li>In a controlled subset, introduce known defects: missing structure, a wrong asset, clipping at a different size, and an edit that violates an explicit preference.</li>
+<li>At equal cost, randomize four conditions: structural checks only, render checks only, both combined, and targeted clarification questions.</li>
+<li>Have different reviewers score the initial appearance and the ability to perform a follow-on edit.</li>
+<li>Track disagreements by requirement, and track review time.</li>
+<li>Questions change what the user knows, and sometimes what they prefer. Record how that interaction changes the brief, and score the work against the version of the brief that applies.</li>
+</ol>
+<p><strong>How to read the result.</strong> Measure whether a cheaper structural rejection throws away candidates that users would have accepted.</p>
+<h2 id="what-is-the-cheapest-sufficient-view-of-a-changing-sequence">What is the cheapest sufficient view of a changing sequence?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>, in the frame-sampling experiment.</p>
+<p><strong>Why it is open.</strong> At one frame per second, a six-frame dropout in 24 fps video falls between observations in 18 of the 24 possible phases (see the <a class="xref" href="experiments.html#which-defects-can-a-frame-sampler-see">`temporal` entry</a>). That calculation concerns visibility to a perfect detector. Identity, lip sync or causal continuity can require integrating over time, plus the soundtrack. The biggest unknown is which review schedule catches the defects viewers actually reject, at a given cost.</p>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Build a corpus of pairs, labeled in time, that differ in one agreed defect. Include intentional discontinuities and matched clean controls.</li>
+<li>Match a budget of decoded frames, audio seconds, judge calls and wall time across uniform sampling, sampling centered on cuts, and adaptive re-inspection.</li>
+<li>Hold out editors and content families.</li>
+<li>Measure recall by defect duration and type, false stops, error in locating the defect in time, agreement with humans, and gains after an authorized repair.</li>
+<li>Do not let a time label used in final scoring guide the agent’s sampling.</li>
+</ol>
+<p><strong>How to read the result.</strong> Evaluate a cheap full-frame detector followed by targeted, expensive review as one complete cascade, not as two separate tools.</p>
+<h2 id="does-a-stronger-agent-need-less-orchestration-or-a-different-oracle">Does a stronger agent need less orchestration, or a different oracle?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="parallel-work.html">Chapter 10, <em>Parallel work</em></a>, which raises the same question.</p>
+<p><strong>Why it is open.</strong> Anthropic’s compiler project improved parallelism by changing its diagnostic oracle. Kim et al.'s study of scaling agent systems found reversals by task family. Model upgrades in Anthropic’s <a href="https://www.anthropic.com/research/harness-design-long-running-apps">application-building experiments</a> changed the value of sprint boundaries. These are distinct interventions that an experiment framed as “more agents” can confound.</p>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Cross three factors: model snapshot, diagnostic access, and one worker versus decomposed work.</li>
+<li>Give a single worker an equal total budget, and parallel alternative candidates where the task permits.</li>
+<li>Count the costs of integration, verification and context transfer.</li>
+<li>Record when independent evidence first appears, overlapping edits, merged regressions and latency on the critical path.</li>
+<li>Include a task with a shared mutable dependency.</li>
+</ol>
+<p><strong>How to read the result.</strong> If most of the gain appears with the better diagnostic even for one worker, effort belongs in localization and environment access. If distinct workers then add a further gain, check whether disjoint evidence or simply extra samples produced it.</p>
+<h2 id="what-survives-a-provider-timeout-or-a-change-of-model">What survives a provider timeout or a change of model?</h2>
+<p><strong>Where it arises.</strong> <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a> for the timeout, and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a> for the change of model.</p>
+<p><strong>Why it is open.</strong> The recovery experiment reconciled a stable operation key against a strongly consistent local provider (see the <a class="xref" href="experiments.html#what-a-synchronous-checkpoint-can-recover">`recovery` entry</a>). Production services may keep keys only briefly, offer only eventually consistent lookup, have a race with cancellation, or have no authoritative endpoint for retrieving a result. Separately, a model switch can change the vocabulary of tool requests while effects are still pending, as in the DeepSeek R1 run that never produced a structured tool call (see the <a class="xref" href="experiments.html#reading-a-harness-comparison-one-task-at-a-time">`evaluation` entry</a>). These are two independent compatibility problems.</p>
+<p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
+<ol>
+<li>Against an authorized test service, inject loss separately at four points: before acceptance, after acceptance, during delayed visibility, and after the key expires.</li>
+<li>Include later legitimate identical requests, stale revisions, and two workers recovering at the same time.</li>
+<li>Verify counts from an independent ledger kept by the service.</li>
+<li>Measure duplicate effects, unresolved outcomes, time to reconciliation, wrongful suppression and manual interventions.</li>
+<li>For a model migration, replay immutable old receipts into the new model’s view, and test a harmless live action through the actual client.</li>
+</ol>
+<p><strong>How to read the result.</strong> A safe, explicit “unknown” outcome improves correctness but leaves work for a human. Measure that cost alongside the duplicates it prevents.</p>
+<h2 id="what-follow-up-studies-settled-and-what-they-exposed">What follow-up studies settled, and what they exposed</h2>
+<p>Some questions from earlier in the study now have partial answers.</p>
+<ul>
+<li><strong>Patch choice.</strong> Old and new selections have now been tested on the changed SymPy subset. A single case switches outcomes between the generated example and the benchmark’s issue tests. Still open: adjudication against the original task contract, and replay across the other projects. See the <a class="xref" href="experiments.html#which-agentless-selection-changes-actually-helped">`selection-outcomes` entry</a> and <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>.</li>
+<li><strong>Aesthetic and functional acceptance.</strong> Stronger evidence now includes matched human and judge votes (the <a class="xref" href="experiments.html#can-two-video-judges-decide-when-to-deliver-a-take">`media-judgment` entry</a>; <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>). The missing study is a held-out panel of designers with subsequent edits, equal budgets, actual exports, and explicit ties or rejection.</li>
+<li><strong>Concurrent changes in a design editor.</strong> In tldraw’s agent starter, rejecting an agent’s label change also undid a user’s later move of the same card, because review restored the whole shape record (the <a class="xref" href="experiments.html#who-owns-a-shape-after-an-agent-edits-it">`native-editing` entry</a>; <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>). More generally, a review can apply a proposal after its visual context has changed. Compare file-wide invalidation, screen-level checks and dependency-specific tracking on realistic edit histories. Measure missed stale evidence, unnecessary rerenders, user wait, and changes to work that was already approved.</li>
+<li><strong>Worker portability.</strong> Real native and ACP handshakes, deterministic turns with host tools, interruption and selected resumes across a process boundary have now been exercised (<a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>). Still open: authenticated Antigravity turns, consistent cost metering, long-lived hosted sessions, and fair comparisons that condition on the model. A comparison should separate protocol conformance from model quality and from commercial deployment constraints.</li>
+<li><strong>Product value.</strong> For an agentic design product, the most valuable missing evidence is the time saved on <em>qualified</em> deliveries to real teams, and the cost of later edits. A preference for a generated screenshot cannot settle that.</li>
+</ul>
+<h2 id="confidence-and-limits-of-this-edition">Confidence and limits of this edition</h2>
+<p><strong>High confidence at the inspected boundaries.</strong> These observations are independently inspectable, and they establish particular results under specified inputs:</p>
+<ul>
+<li>the exact replay of Agentless’s selection on its 300 released tasks</li>
+<li>the recorded HAL task outcomes and archived provider messages</li>
+<li>the two local queue contracts at each of the three crash points (six cells in all)</li>
+<li>the independent check of the FunSearch cap set</li>
+<li>the archived FilmAgent script counts</li>
+<li>the synthetic media and structure checks</li>
+</ul>
+<aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
+<p>The research note lists “the two local queue contracts at the six failure points”. The recovery experiment has three crash points, each run against two queue contracts, which gives six cells, not six failure points. This appendix describes the experiment as it was run.</p>
+</aside>
+<p><strong>Conditional empirical evidence.</strong> SWE-agent’s interface ablations (<a class="xref" href="actions-and-tools.html">Chapter 5</a>), the VFLM refinement results (<a class="xref" href="case-design.html">Chapter 17</a>), comparisons of applications and agent teams (<a class="xref" href="parallel-work.html">Chapter 10</a>), virtual-office interventions and studies that calibrate graders (<a class="xref" href="evaluating-harnesses.html">Chapter 31</a>) all concern specific models, workloads, dates and budgets. The sources expose different fractions of each system. A change in model or environment can change the size or even the direction of an effect.</p>
+<aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
+<p>The research note lists “virtual-office interventions” among this conditional evidence, but no chapter, case study, experiment or entry in the annotated sources describes a virtual-office study. The book keeps the phrase as the note gives it and cannot say which work it refers to.</p>
+</aside>
+<p><strong>Deployment unknowns.</strong> The study exercised local editor and rendering paths, used recorded human judgments from published datasets, and ran local open-weight inference. It did not run a continuous production workload, an authenticated evaluation of a commercial model, a physical robot, or a newly recruited human preference panel. Accounts of hosted performance and availability are attributed to their builders. Public artifacts cannot establish provider-side deduplication, complete security properties, the internals of learned models, whether production assets are suitably licensed, or what adoption costs an organization.</p>
+<p><strong>Selection limits.</strong> Open coding agents and software with inspectable state are overrepresented. Physical robotics, rich audio mixing, assistive interfaces, private operational incidents and safety-critical human oversight have different constraints. The proposed experiments that involve preference judgments, model calls and effects on real services need their own data and authorization. Broad generalization across those settings remains open.</p>
+<h2 id="the-evidence-we-most-want">The evidence we most want</h2>
+<p>The most valuable next evidence would be a corpus of <strong>paired disagreements</strong> from real delivered work. For each disagreement, record:</p>
+<ul>
+<li>exactly which checked artifact the user received;</li>
+<li>which constraint failed;</li>
+<li>the smallest observation or intervention that would have changed the decision.</li>
+</ul>
+<p>Logging only successful traces or final scalar scores would make these questions needlessly hard to answer.</p>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="method.html"><span class="pn-dir">Previous</span><span class="pn-title">Appendix C. Research method</span></a><a class="pn pn-next" href="sources.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix E. Annotated sources</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

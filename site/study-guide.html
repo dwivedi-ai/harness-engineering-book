@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 32. A course in harness engineering · Harness Engineering</title>
+<meta name="description" content="A self-study course through this book in six lessons and a capstone. Each lesson pairs a reading list with one exercise built on a real failed result from the case studies or experiments, and each has a worked answer. One question runs through all of them: what observation would convince you that the user actually received the result they asked for? By the end you should be able to trace an edit to the artifact the user receives, decide which loop you own, evaluate an improvement task by task, test a verifier, locate state and authority, design for an unknown outcome, and write an architecture decision and then attack it.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Chapter 32 · A course in harness engineering</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#how-to-use-this-course">How to use this course</a></li><li class="toc-l3"><a href="#working-with-the-experiments">Working with the experiments</a></li><li class="toc-l2"><a href="#lesson-1-trace-one-edit-from-request-to-delivered-artifact">Lesson 1: Trace one edit from request to delivered artifact</a></li><li class="toc-l2"><a href="#lesson-2-decide-which-loop-you-own">Lesson 2: Decide which loop you own</a></li><li class="toc-l2"><a href="#lesson-3-evaluate-a-change-that-appears-to-improve-results">Lesson 3: Evaluate a change that appears to improve results</a></li><li class="toc-l2"><a href="#lesson-4-design-a-verifier-that-can-disagree-for-the-right-reason">Lesson 4: Design a verifier that can disagree for the right reason</a></li><li class="toc-l2"><a href="#lesson-5-locate-state-and-authority-across-participants">Lesson 5: Locate state and authority across participants</a></li><li class="toc-l2"><a href="#lesson-6-design-for-the-moment-the-process-dies">Lesson 6: Design for the moment the process dies</a></li><li class="toc-l2"><a href="#capstone-write-an-architecture-decision-then-attack-it">Capstone: write an architecture decision, then attack it</a></li><li class="toc-l3"><a href="#how-the-worked-example-answers-the-seven-items">How the worked example answers the seven items</a></li><li class="toc-l2"><a href="#experiments-in-this-course">Experiments in this course</a></li><li class="toc-l2"><a href="#sources">Sources</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Part VI · Study guide</div>
+  <div class="chapter-number">Chapter 32</div>
+  <h1>A course in harness engineering</h1>
+  <p class="chapter-summary">A self-study course through this book in six lessons and a capstone. Each lesson pairs a reading list with one exercise built on a real failed result from the case studies or experiments, and each has a worked answer. One question runs through all of them: what observation would convince you that the user actually received the result they asked for? By the end you should be able to trace an edit to the artifact the user receives, decide which loop you own, evaluate an improvement task by task, test a verifier, locate state and authority, design for an unknown outcome, and write an architecture decision and then attack it.</p>
+  <div class="chapter-meta">29 min read</div>
+</header>
+<article class="prose">
+<p>Two SVG files of a title card, rendered at their normal size, produce the same 19,200 pixels <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. In one file the title is a real text element that a designer can still edit. In the other it was flattened into an embedded image. A harness that accepts work by comparing rendered pixels cannot tell them apart, so it would deliver the flattened file as readily as the native one. The check is exact, and it looks at the wrong representation.</p>
+<p>Most of the failures in this book have that shape. A test passed while the user’s problem remained. A turn ended “successfully” after the write it was supposed to perform had been denied. A crash left a job submitted twice. In each case the harness took its evidence of success at a point where the evidence could not show what the user needed. This course trains the habit of finding the observation that would have caught the failure.</p>
+<p>The course runs on top of the book’s chapters. Each lesson pairs a reading list with one exercise built on a real failed result from the case studies or the experiments. Try each exercise before reading the worked answer. Writing your own answer first is the point of the exercise: you are practicing the search for the right observation, not memorizing ours.</p>
+<p>For each lesson, this chapter names the chapters to read, what you should be able to do afterwards, and the experiments to work through, with links to the chapters that explain each experiment in full. The capstone asks you to write an architecture decision for a job of your choice, attack it with what the lessons taught, and compare it with the book’s worked example.</p>
+<h2 id="how-to-use-this-course">How to use this course</h2>
+<p><strong>One question runs through every lesson:</strong> <em>what observation would convince you that the user actually received the result they asked for?</em> The answer depends on the job:</p>
+<ul>
+<li>For a compiler patch, it might be a formerly failing test that now passes.</li>
+<li>For a design component, it might require rendering the exported asset and then editing an instance of it.</li>
+<li>For customer support, it might be a restored service <em>and</em> a handoff <a class="gloss" href="glossary.html#receipt" data-tip="Receipt: Evidence from the party that performed an effect, such as a provider, a service or an artifact store, that the effect happened. A model's completion message or a promise in a transcript is not a receipt.">receipt</a>.</li>
+</ul>
+<p><strong>Before Lesson 1</strong>, read the foundations: <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a>, <a class="xref" href="the-harness-loop.html">Chapter 2, <em>The harness loop</em></a> and <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a>. Keep the <a class="xref" href="glossary.html">glossary</a> open while you work.</p>
+<p><strong>Each lesson has four parts in the original course:</strong> a goal, a reading list, an exercise and a worked answer. Write your answer down before reading ours. Most exercises have no single right answer, but the worked answer shows what a good one must cover.</p>
+<p>This book adds three things to each lesson. They are marked so that you can tell them from the original course:</p>
+<ul>
+<li><strong>After this lesson you should be able to</strong> turns the goal into skills you can check yourself against.</li>
+<li><strong>Also useful</strong> lists chapters that the original reading list does not name but that cover the same ground from another side.</li>
+<li><strong>Experiments to work through</strong> links each experiment the lesson uses to its folder in the repository and to the chapter that explains it in full. The worked answers also quote the experiments’ results, each with its evidence label.</li>
+</ul>
+<figure class="tbl" id="tab-course-lessons" data-label="Table 32.1"><figcaption><span class="fig-label">Table 32.1.</span> <strong>The course at a glance.</strong> The first three columns are the original course’s plan. The last column lists the chapters each lesson is built on.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lesson</th>
+<th>Skill</th>
+<th>Main material</th>
+<th>Core chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Trace one edit from request to delivered artifact</td>
+<td>SVG editability experiment</td>
+<td><a class="xref" href="the-harness-loop.html">Chapter 2</a>, <a class="xref" href="case-design.html">Chapter 17</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Decide which loop you own</td>
+<td>Building on existing agents</td>
+<td><a class="xref" href="existing-agents.html">Chapter 25</a>, <a class="xref" href="claude-code-worker.html">Chapter 26</a>, <a class="xref" href="codex-worker.html">Chapter 27</a>, <a class="xref" href="github-action.html">Chapter 29</a>, <a class="xref" href="open-weight-serving.html">Chapter 30</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Evaluate an apparent improvement</td>
+<td>Agentless selection experiment</td>
+<td><a class="xref" href="evaluating-harnesses.html">Chapter 31</a>, <a class="xref" href="case-coding.html">Chapter 13</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Design a verifier that disagrees for the right reason</td>
+<td>Video, citation and analytics experiments</td>
+<td><a class="xref" href="verification.html">Chapter 8</a>, then <a class="xref" href="case-video.html">Chapter 19</a>, <a class="xref" href="case-research.html">Chapter 22</a> or <a class="xref" href="case-analytics.html">Chapter 23</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Locate state and authority</td>
+<td>Support, embodied control, tldraw review</td>
+<td><a class="xref" href="case-support.html">Chapter 21</a>, <a class="xref" href="case-embodied.html">Chapter 20</a>, <a class="xref" href="case-design.html">Chapter 17</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Design for the moment the process dies</td>
+<td>Crash-recovery experiment</td>
+<td><a class="xref" href="execution-and-recovery.html">Chapter 7</a>, <a class="xref" href="case-execution.html">Chapter 14</a></td>
+</tr>
+<tr>
+<td>Capstone</td>
+<td>Write and attack an architecture decision</td>
+<td>Design method and worked example</td>
+<td><a class="xref" href="design-method.html">Chapter 4</a>, <a class="xref" href="worked-example.html">Chapter 12</a>, <a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<figure class="fig wide" id="fig-course-map"><div class="fig-body"><svg viewBox="0 0 900 344" role="img" aria-label="Course map: one question across all lessons; foundations, then Lessons 1 to 6, then a capstone that reuses Lessons 1, 4, 5 and 6." xmlns="http://www.w3.org/2000/svg"><defs><marker id="fig-course-map-ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-course-map-ah-base-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker></defs><path class="d-arrow " d="M204,142 L230,142" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M436,142 L462,142" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M668,142 L694,142" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M798,188 L798,242" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M696,290 L670,290" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M464,290 L438,290" marker-end="url(#fig-course-map-ah-base)"/><path class="d-arrow " d="M232,290 L206,290" marker-end="url(#fig-course-map-ah-base)"/><g><rect class="d-box warm" x="0" y="0" width="900" height="56" rx="8"/><text class="d-text bold" x="450" y="23.705" text-anchor="middle" style="font-size:14px">One question in every lesson</text><text class="d-sub" x="450" y="42.255" text-anchor="middle" style="font-size:13px">What observation would convince you that the user actually received the result they asked for?</text></g><g><rect class="d-box muted" x="0" y="96" width="204" height="92" rx="8"/><text class="d-text bold" x="102" y="122.17999999999999" text-anchor="middle" style="font-size:14px">Before you start</text><text class="d-sub" x="102" y="139.38" text-anchor="middle" style="font-size:12px">what a harness is, the loop,</text><text class="d-sub" x="102" y="155.57999999999998" text-anchor="middle" style="font-size:12px">where capability comes from;</text><text class="d-sub" x="102" y="171.77999999999997" text-anchor="middle" style="font-size:12px">keep the glossary open</text></g><g><rect class="d-box " x="232" y="96" width="204" height="92" rx="8"/><text class="d-text bold" x="334" y="122.17999999999999" text-anchor="middle" style="font-size:14px">Lesson 1</text><text class="d-sub" x="334" y="139.38" text-anchor="middle" style="font-size:12px">Trace one edit from the</text><text class="d-sub" x="334" y="155.57999999999998" text-anchor="middle" style="font-size:12px">request to the delivered</text><text class="d-sub" x="334" y="171.77999999999997" text-anchor="middle" style="font-size:12px">artifact</text></g><g><rect class="d-box " x="464" y="96" width="204" height="92" rx="8"/><text class="d-text bold" x="566" y="130.28" text-anchor="middle" style="font-size:14px">Lesson 2</text><text class="d-sub" x="566" y="147.48" text-anchor="middle" style="font-size:12px">Decide which loop</text><text class="d-sub" x="566" y="163.68" text-anchor="middle" style="font-size:12px">you own</text></g><g><rect class="d-box " x="696" y="96" width="204" height="92" rx="8"/><text class="d-text bold" x="798" y="130.28" text-anchor="middle" style="font-size:14px">Lesson 3</text><text class="d-sub" x="798" y="147.48" text-anchor="middle" style="font-size:12px">Evaluate an apparent</text><text class="d-sub" x="798" y="163.68" text-anchor="middle" style="font-size:12px">improvement</text></g><g><rect class="d-box " x="696" y="244" width="204" height="92" rx="8"/><text class="d-text bold" x="798" y="270.18" text-anchor="middle" style="font-size:14px">Lesson 4</text><text class="d-sub" x="798" y="287.38" text-anchor="middle" style="font-size:12px">Design a verifier that</text><text class="d-sub" x="798" y="303.58" text-anchor="middle" style="font-size:12px">disagrees for the</text><text class="d-sub" x="798" y="319.78" text-anchor="middle" style="font-size:12px">right reason</text></g><g><rect class="d-box " x="464" y="244" width="204" height="92" rx="8"/><text class="d-text bold" x="566" y="278.28000000000003" text-anchor="middle" style="font-size:14px">Lesson 5</text><text class="d-sub" x="566" y="295.48" text-anchor="middle" style="font-size:12px">Locate state and</text><text class="d-sub" x="566" y="311.68" text-anchor="middle" style="font-size:12px">authority</text></g><g><rect class="d-box " x="232" y="244" width="204" height="92" rx="8"/><text class="d-text bold" x="334" y="278.28000000000003" text-anchor="middle" style="font-size:14px">Lesson 6</text><text class="d-sub" x="334" y="295.48" text-anchor="middle" style="font-size:12px">Design for the moment</text><text class="d-sub" x="334" y="311.68" text-anchor="middle" style="font-size:12px">the process dies</text></g><g><rect class="d-box accent" x="0" y="244" width="204" height="92" rx="8"/><text class="d-text bold" x="102" y="270.18" text-anchor="middle" style="font-size:14px">Capstone</text><text class="d-sub" x="102" y="287.38" text-anchor="middle" style="font-size:12px">Write an architecture decision,</text><text class="d-sub" x="102" y="303.58" text-anchor="middle" style="font-size:12px">then attack it with what</text><text class="d-sub" x="102" y="319.78" text-anchor="middle" style="font-size:12px">Lessons 1, 4, 5 and 6 taught</text></g></svg></div><figcaption><p><span class="fig-label">Figure 32.1.</span> <strong>The course as a path.</strong> The foundations come first, then six lessons, each built on one kind of failed result. The capstone’s three attacks reuse what Lessons 1, 4, 5 and 6 taught, and the question at the top applies to every step.</p>
+</figcaption></figure>
+<h3 id="working-with-the-experiments">Working with the experiments</h3>
+<p>Every experiment lives in its own folder under <code>experiments/</code> in the repository. Its README follows the same structure: the question, the setup, how to reproduce it, the results, and what the result shows and does not show. Commands assume you run them from the experiment’s own folder, and most compare their output with the committed record using <code>diff</code>. All of them were run on 10 December 2026. <a class="xref" href="#tab-course-experiments">Table 32.3</a> at the end of this chapter lists what each one needs.</p>
+<p>You do not have to rerun anything to do the exercises. The committed results are enough, and the chapter that owns each experiment explains it in full. Rerunning is still worth it when you have the tools, because it shows you how much setup one honest observation takes.</p>
+<p>Read each result with its kind of evidence in mind. The study’s experiments come in three kinds:</p>
+<ul>
+<li><strong>Demonstrations by construction</strong> are small fixtures built to expose one mechanism. They show that a failure <em>can</em> happen and why, and say nothing about how often it happens.</li>
+<li><strong>Real software with constructed inputs</strong> runs unmodified upstream code or real binaries, with scripted inputs in place of a model or a user. These show how a real component behaves at a boundary, not how often a real model or user would produce those inputs.</li>
+<li><strong>Re-analyses of real external data</strong> re-count, replay or join data that others released. They describe real runs, within the limits of the released sample.</li>
+</ul>
+<h2 id="lesson-1-trace-one-edit-from-request-to-delivered-artifact">Lesson 1: Trace one edit from request to delivered artifact</h2>
+<p><strong>Goal.</strong> Follow one edit through a harness loop and find where the evidence of success should be taken. Learn that a check on the wrong representation can certify the wrong thing.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>draw the route of an edit from the user’s request to the delivered file, and mark where each representation of the edited object exists;</li>
+<li>say which representation a given check observes, and whether that is the one the requirement is about;</li>
+<li>propose a cheap check that observes the required property directly, and say what it still leaves unchecked.</li>
+</ul>
+<p><strong>Read.</strong></p>
+<ol>
+<li><a class="xref" href="the-harness-loop.html">Chapter 2, <em>The harness loop</em></a></li>
+<li><a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a></li>
+<li><a class="repo" href="../../experiments/visual/editability.md">Two identical previews, one editable title</a>, the experiment this lesson is built on, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
+</ol>
+<p><strong>Also useful.</strong> <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a>, on why a tool’s result should name the native object and revision it touched, which is what makes an edit traceable.</p>
+<p><strong>Experiments to work through.</strong> <a class="repo" href="../../experiments/visual/editability.md">visual/editability</a>. It needs FFmpeg and <code>rsvg-convert</code>, and runs as <code>python3 editability_probe.py</code>. The recorded run used librsvg 2.63.4. The document requests DejaVu Sans, which the recording machine’s font matcher resolved to Noto Sans. If your fonts or renderer differ, expect a different count at 2× scale.</p>
+<div class="exercise"><div class="exercise-q"><p>A user asks a design agent to produce a title card whose title stays editable. The agent returns one of two SVG files:</p>
+<ul>
+<li><strong>Native:</strong> the title is a real text element with ID <code>title</code>.</li>
+<li><strong>Flattened:</strong> the title was rendered to a PNG, and the PNG was placed inside an otherwise empty SVG of the same size.</li>
+</ul>
+<p>Both are valid SVGs. Your harness accepts work by rendering each file and comparing pixels with a reference.</p>
+<ol>
+<li>Draw the route from the user’s request to the delivered file. Mark the last point where the title still exists as an addressable object, and the first point where delivered pixels can be measured.</li>
+<li>Predict: at 1× scale, how many pixels will differ between the two renders? At 2×?</li>
+<li>Propose a check that would pass the native file and fail the flattened one.</li>
+</ol>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>In the experiment, at 1× (240 × 80) all 19,200 pixels were identical <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. Even an exact pixel comparison could not tell the files apart. At 2× (480 × 160), 6,903 of 76,800 pixels differed. So the image comparison <em>could</em> distinguish the files at 2×, but it still could not certify editability: a difference in pixels says the files look different, not that one of them is editable. The exact count at 2× depends on fonts and renderer versions.</p>
+<p>The title exists as an addressable object only in the source document. Once rendered, that information is gone. A screenshot check therefore measures the wrong stage for this requirement. The cheap fix is a source-level query: find a native text node with ID <code>title</code>. The native file has one; the flattened file has zero. <a class="xref" href="#fig-title-route">Figure 32.2</a> draws the route and where each check looks.</p>
+<p>If editability is in the brief, that structural check is necessary but not sufficient. A full editor integration would also need to open, edit, save and reopen the element. Keep the render check too: it covers appearance, which the structural check does not. The experiment shows a specific blind spot and a cheap way to close it. It does not estimate how often models flatten documents.</p>
+</div></details></div>
+<figure class="fig" id="fig-title-route"><div class="fig-body"><svg viewBox="0 0 680 344" role="img" aria-label="Lesson 1 route: the title is an addressable object only in the SVG source; after rendering only pixels remain. Source query: native 1, flattened 0. Pixel check: 0 of 19,200 differ at 1x, 6,903 of 76,800 at 2x." xmlns="http://www.w3.org/2000/svg"><defs><marker id="fig-title-route-ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-title-route-ah-base-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker></defs><rect class="d-region outline" x="168" y="22" width="224" height="216" rx="12"/><text class="d-region-label" x="180" y="40" text-anchor="start">SVG source</text><rect class="d-region outline" x="410" y="22" width="268" height="216" rx="12"/><text class="d-region-label" x="422" y="40" text-anchor="start">Rendered pixels</text><path class="d-arrow " d="M140,148 L152,148 Q160,148 160,140 L160,98 Q160,90 168,90 L178,90" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow " d="M140,148 L152,148 Q160,148 160,156 L160,184 Q160,192 168,192 L178,192" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow " d="M380,90 L393,90 Q401,90 401,98 L401,140 Q401,148 409,148 L420,148" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow " d="M380,192 L393,192 Q401,192 401,184 L401,156 Q401,148 409,148 L420,148" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow " d="M532,148 L556,148" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow dashed" d="M280,224 L280,266" marker-end="url(#fig-title-route-ah-base)"/><path class="d-arrow dashed" d="M613,183 L613,266" marker-end="url(#fig-title-route-ah-base)"/><g><rect class="d-box warm" x="0" y="113" width="140" height="70" rx="8"/><text class="d-text bold" x="70" y="136.28" text-anchor="middle" style="font-size:14px">User request</text><text class="d-sub" x="70" y="153.48" text-anchor="middle" style="font-size:12px">title card whose</text><text class="d-sub" x="70" y="169.68" text-anchor="middle" style="font-size:12px">title stays editable</text></g><g><rect class="d-box " x="180" y="58" width="200" height="64" rx="8"/><text class="d-text" x="280" y="86.38" text-anchor="middle" style="font-size:14px">Native SVG</text><text class="d-sub" x="280" y="103.58" text-anchor="middle" style="font-size:12px">text element with ID title</text></g><g><rect class="d-box " x="180" y="160" width="200" height="64" rx="8"/><text class="d-text" x="280" y="188.38" text-anchor="middle" style="font-size:14px">Flattened SVG</text><text class="d-sub" x="280" y="205.57999999999998" text-anchor="middle" style="font-size:12px">title drawn into a PNG</text></g><g><rect class="d-box " x="422" y="113" width="110" height="70" rx="8"/><text class="d-text" x="477" y="144.38" text-anchor="middle" style="font-size:14px">Render</text><text class="d-sub" x="477" y="161.57999999999998" text-anchor="middle" style="font-size:12px">at 1x or 2x</text></g><g><rect class="d-box " x="558" y="113" width="110" height="70" rx="8"/><text class="d-text" x="613" y="136.28" text-anchor="middle" style="font-size:14px">Compare</text><text class="d-sub" x="613" y="153.48" text-anchor="middle" style="font-size:12px">pixels with</text><text class="d-sub" x="613" y="169.68" text-anchor="middle" style="font-size:12px">a reference</text></g><g><rect class="d-box green" x="180" y="268" width="200" height="72" rx="8"/><text class="d-text bold" x="280" y="292.28000000000003" text-anchor="middle" style="font-size:14px">Source query</text><text class="d-sub" x="280" y="309.48" text-anchor="middle" style="font-size:12px">text nodes with ID title:</text><text class="d-sub" x="280" y="325.68" text-anchor="middle" style="font-size:12px">native 1, flattened 0</text></g><g><rect class="d-box muted" x="422" y="268" width="256" height="72" rx="8"/><text class="d-text bold" x="550" y="292.28000000000003" text-anchor="middle" style="font-size:14px">Pixel check</text><text class="d-sub" x="550" y="309.48" text-anchor="middle" style="font-size:12px">1x: 0 of 19,200 pixels differ</text><text class="d-sub" x="550" y="325.68" text-anchor="middle" style="font-size:12px">2x: 6,903 of 76,800 pixels differ</text></g></svg></div><figcaption><p><span class="fig-label">Figure 32.2.</span> <strong>Where the evidence for “the title stays editable” can be taken.</strong> The title is an addressable object only in the SVG source, and the flattened file has already lost it there. After rendering, only pixels remain, and at 1× they are identical for the two files. The source query observes the property the user asked for; the pixel check observes appearance. Numbers are read from the experiment’s results table. <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></p>
+</figcaption></figure>
+<h2 id="lesson-2-decide-which-loop-you-own">Lesson 2: Decide which loop you own</h2>
+<p><strong>Goal.</strong> When you build on an existing agent, learn to separate “the worker’s turn finished” from “the effect you wanted happened”, and decide where your application needs authority.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>tell apart a process exit, a completed protocol turn, a successful tool response and the effect the user asked for, and say which evidence shows each;</li>
+<li>decide what your interface reports after a denied or uncertain write, and what must be true before a publish action is allowed;</li>
+<li>say which failures become observable when you own the serving stack, and which stay your application’s job either way.</li>
+</ul>
+<p><strong>Read.</strong></p>
+<ol>
+<li><a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a></li>
+<li>Compare the traces in <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a> and <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a></li>
+<li><a class="xref" href="github-action.html">Chapter 29, <em>A production case: when does a review comment reach GitHub?</em></a></li>
+<li><a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a></li>
+</ol>
+<p><strong>Also useful.</strong> <a class="xref" href="antigravity-worker.html">Chapter 28, <em>Antigravity as a worker behind a product interface</em></a>, the third worker probed: without credentials, its request for a new session returned “authentication required”. <a class="xref" href="case-opendesign.html">Chapter 18, <em>OpenDesign: a design workspace built on coding agents</em></a>, a design product built as a harness around an existing coding agent, with its own check on what the agent delivered.</p>
+<p><strong>Experiments to work through.</strong></p>
+<ul>
+<li><a class="repo" href="../../experiments/closed-workers/README.md">closed-workers</a>, explained in <a class="xref" href="claude-code-worker.html">Chapter 26</a> (and in <a class="xref" href="antigravity-worker.html">Chapter 28</a> for its Antigravity part): real Claude Code and Antigravity binaries observed without a live model.</li>
+<li><a class="repo" href="../../experiments/codex-protocol/README.md">codex-protocol</a>, explained in <a class="xref" href="codex-worker.html">Chapter 27</a>: a real Codex agent driven by a deterministic model endpoint.</li>
+<li><a class="repo" href="../../experiments/serving-boundary/README.md">serving-boundary</a>, explained in <a class="xref" href="open-weight-serving.html">Chapter 30</a>: one small local model reached through three serving interfaces.</li>
+</ul>
+<div class="exercise"><div class="exercise-q"><p>A worker reports a successful turn after your application denied its proposed write. What should your UI say? Where would you place the “publish” button? Then change one assumption: you now own the serving stack. Which failures become easier to observe, and which stay your application’s job?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>The conversation finished; the requested write did not happen. A process exit, a completed <a class="gloss" href="glossary.html#agent-client-protocol-acp" data-tip="Agent Client Protocol (ACP): A common protocol between an editor, called the client, and a coding agent. It covers initialization, capability negotiation, sessions, prompt turns, streamed updates and permission requests, so that one editor can host several different agents.">ACP</a> turn and a successful tool response describe different events. (ACP, the Agent Client Protocol, is a common protocol between an editor and a coding agent; a turn is one prompt and the agent’s work on it.) The UI should report the write as not performed. Our probe of Claude Code produced exactly this situation <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>: a Bash write asked the host for permission, the host denied it, the denial reached the model endpoint and no file was created, yet the turn still ended with a success result.</p>
+<p>Track the receipt from the tool that has authority over the private artifact. Gate publication on an independently inspected candidate <em>and</em> current user authorization. The GitHub Action case shows the same gap between a buffered comment and a public receipt <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>: an unconfirmed inline comment is appended to a buffer on the runner, and the tool still returns a successful acknowledgment marked <code>buffered: true</code>. A <a class="gloss" href="glossary.html#finalizer" data-tip="Finalizer: A step that runs after a worker session ends and completes or checks its work, such as posting buffered review comments or validating a deliverable.">finalizer</a> may post it after the session ends. So a “success” reply does not mean a comment is public.</p>
+<p>If you own the serving stack, the rendered prompt, raw model text and parsed tool call become separately inspectable. Failures in the template or parser become easier to see. In the serving-boundary experiment <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, the tool-calling chat interface returned a structured call whose argument was outside the declared schema, because the server did not validate it. Schema-constrained output guaranteed a valid shape but produced a wrong value, and a one-token budget produced incomplete JSON with stop reason <code>length</code>. Owning the stack let us see each of these. But product effects, permissions and acceptance still belong to your application.</p>
+</div></details></div>
+<p>The Codex probes add one more case to keep in mind <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. Interrupting a turn by its ID produced a turn status of <code>interrupted</code> and no file effect, which is the kind of explicit outcome a UI can report. But the binary also accepted a <code>decline</code> decision that the approval request had not offered, so your policy code should answer only with the decisions each request lists. <a class="xref" href="codex-worker.html">Chapter 27</a> explains both results.</p>
+<h2 id="lesson-3-evaluate-a-change-that-appears-to-improve-results">Lesson 3: Evaluate a change that appears to improve results</h2>
+<p><strong>Goal.</strong> Learn to evaluate a change task by task, and to ask <em>which</em> behavioral contract an improvement serves.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>build the paired table of a change (which tasks went from fail to pass, which from pass to fail) instead of reporting only the aggregate;</li>
+<li>design the evidence that separates two behavioral contracts when a check and a benchmark disagree;</li>
+<li>name the input, the expected behavior and the oracle for every claim of improvement.</li>
+</ul>
+<p><strong>Read.</strong></p>
+<ol>
+<li><a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a></li>
+<li><a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a></li>
+<li><a class="repo" href="../../experiments/selection-outcomes/README.md">Which Agentless selection changes actually helped?</a>, explained in full in <a class="xref" href="case-coding.html">Chapter 13</a></li>
+</ol>
+<p><strong>Also useful.</strong> <a class="xref" href="observability-and-cost.html">Chapter 11, <em>Observability and cost</em></a>, on recording run IDs, stop reasons and costs so that a paired comparison can be built later from your own runs.</p>
+<p><strong>Experiments to work through.</strong></p>
+<ul>
+<li><a class="repo" href="../../experiments/selection-outcomes/README.md">selection-outcomes</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: which of Agentless’s 35 changed patch selections helped.</li>
+<li><a class="repo" href="../../experiments/coding/README.md">coding</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: the replay that found those 35 changes. Agentless is not an agent loop at all: a fixed pipeline localizes the bug in a GitHub issue, samples candidate patches, tests them and picks one by rule, partly using <a class="gloss" href="glossary.html#reproduction-test" data-tip="Reproduction test: A small test generated from an issue's text, meant to fail on the old code because it reproduces the problem, and to pass once the problem is fixed. Agentless generates them and uses their results to choose among candidate patches.">reproduction tests</a> it generates itself.</li>
+<li><a class="repo" href="../../experiments/evaluation/README.md">evaluation</a>, explained in <a class="xref" href="evaluating-harnesses.html">Chapter 31</a>: paired outcomes of two <a class="gloss" href="glossary.html#scaffold" data-tip="Scaffold: A particular agent design run inside an evaluation infrastructure. On the HAL leaderboard, SWE-Agent and HAL Generalist are two scaffolds compared on the same tasks.">scaffolds</a> across 15 model labels.</li>
+</ul>
+<div class="exercise"><div class="exercise-q"><p>A new patch selector improves aggregate success. How many former successes did it lose? Was the new candidate worse for the person who originally reported the issue? Describe the evidence you would collect to answer both questions.</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>Aggregate totals usually cannot tell you the paired transitions: which tasks flipped from pass to fail and which from fail to pass. Use the same tasks, compare the actual selected patch bytes, retrieve old and new grades where possible, and run both candidates against the same tests.</p>
+<p>In the Agentless study <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>, run on the 300 tasks of SWE-bench Lite (real GitHub issues, each graded by tests from the fix that resolved it), enabling generated reproduction tests changed 35 of 300 selections. The published counts narrow those 35 to two possible paired tables, under two assumptions (the paper’s regression-only run used the released candidates, and identical patches got identical grades): either 15 tasks went from fail to pass, none from pass to fail, 1 passed both times and 19 failed both times, or 16 went from fail to pass, 1 from pass to fail and 18 failed both times. Running the real reference tests on all 15 changed tasks from SymPy, the Python library for symbolic mathematics <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, gave 8 fail-to-pass, 1 pass-to-fail and 6 failed on both, which fits the second table.</p>
+<p>In the SymPy study, a new choice lost the benchmark’s <a class="gloss" href="glossary.html#issue-test" data-tip="Issue test: A held-out test from a SWE-bench task that the project's real fix makes pass. Issue tests check that the reported problem is resolved, and the agent never sees them.">issue tests</a> while a generated reproduction emphasized a different expression. Even the official gold repair did not satisfy that generated check: when we ran the generated script, the <a class="gloss" href="glossary.html#gold-patch" data-tip="Gold patch: The real fix for a SWE-bench task, taken from the project's own history. The tests that come with it are the held-out tests the grader runs.">gold patch</a> printed “Issue reproduced”. There were two distinct behavioral contracts, and the “winner” depended on which one you used. The scripts also exited with status zero in all eight invocations, including those printing “Issue reproduced”, so an evaluator that kept only exit codes would have lost the observation entirely. An engineering report should name the input, the expected behavior and the oracle for every claim of improvement.</p>
+</div></details></div>
+<p>Two related results from the same chapters are worth carrying into the next lesson. In the coding replay, 38 of 87 patches whose generated reproduction records were all true were still unresolved by the benchmark <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>, so a passing generated test is weak evidence on its own. And in the re-analysis of HAL, Princeton’s public agent leaderboard, in <a class="xref" href="evaluating-harnesses.html">Chapter 31</a>, which compares two agent designs (scaffolds) on the same 50 SWE-bench tasks, two published runs of one configuration disagreed on 11 of 50 tasks <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>, so a paired table from single runs needs repeats before its smaller differences mean anything.</p>
+<h2 id="lesson-4-design-a-verifier-that-can-disagree-for-the-right-reason">Lesson 4: Design a verifier that can disagree for the right reason</h2>
+<p><strong>Goal.</strong> Learn to test a <a class="gloss" href="glossary.html#verifier-grader-oracle" data-tip="Verifier, grader, oracle: Three words for things that judge results, each stressing a different role. A verifier checks an output inside or at the edge of the loop; a grader scores outcomes for an evaluation, ideally held out from the agent; an oracle is a source assumed to know the right answer.">verifier</a> by perturbing its input: one change that should leave the verdict alone, and one that should flip it.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>write, for a given output, a change that should preserve the correct verdict and a change that should flip it, and say which dependency each tests;</li>
+<li>recognize a verifier that gives the same answer in both cases as one that does not observe the dependency the task requires;</li>
+<li>explain why citations being present, or two judges agreeing, is not the same as the output being fit to release.</li>
+</ul>
+<p><strong>Read.</strong> Read <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>, then pick one output type:</p>
+<ul>
+<li><strong>Video.</strong> <a class="repo" href="../../experiments/temporal/README.md">The frame-sampling experiment</a> asks whether a defect is even visible to the judge. <a class="repo" href="../../experiments/media-judgment/README.md">The human-vote re-analysis</a>, built on 1,069 pairs of clips from GenAI Arena where people voted for the left clip, the right clip, a tie or “both bad”, asks whether two judges agreeing on a winner makes it fit to release. Both are explained in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</li>
+<li><strong>Evidence-backed writing.</strong> <a class="repo" href="../../experiments/citation-support/README.md">The ALCE experiment</a> uses ALCE’s released human ratings of whether each cited sentence is actually supported by its citations. It shows how many fully cited answers still contain an unsupported sentence, and what an automated entailment gate would withhold. It is explained in <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</li>
+<li><strong>Analytics.</strong> The Data Formulator case in <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>, about an AI tool that builds charts by writing data-transformation programs, produces two valid chart artifacts and one controlled change to the data that makes their winner disagree (<a class="repo" href="../../experiments/analytical-work/README.md">experiment</a>).</li>
+</ul>
+<p><strong>Also useful.</strong> <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>, where an independent checker verified a result released by FunSearch, a search system built around a language model, and was itself tested with an altered control that had to fail: the released 512-point <a class="gloss" href="glossary.html#cap-set" data-tip="Cap set: A set of points in which no three form a line. FunSearch released a 512-point cap set in eight dimensions, and this book uses it as the main example of a result that can be checked cheaply, exactly and independently.">cap set</a> had 0 violating pairs out of 130,816, and the altered control had 57 <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
+<p><strong>Experiments to work through.</strong> The one that matches your output type: <a class="repo" href="../../experiments/temporal/README.md">temporal</a> and <a class="repo" href="../../experiments/media-judgment/README.md">media-judgment</a> (<a class="xref" href="case-video.html">Chapter 19</a>), <a class="repo" href="../../experiments/citation-support/README.md">citation-support</a> (<a class="xref" href="case-research.html">Chapter 22</a>) or <a class="repo" href="../../experiments/analytical-work/README.md">analytical-work</a> (<a class="xref" href="case-analytics.html">Chapter 23</a>). <a class="repo" href="../../experiments/certificate/README.md">certificate</a> (<a class="xref" href="case-search-skills.html">Chapter 16</a>) is a short extra for any track.</p>
+<div class="exercise"><div class="exercise-q"><p>For your chosen output, write down the smallest change that should <em>preserve</em> the correct answer and a change that should <em>flip</em> it. Explain what dependency each change tests.</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>The original course gives one intervention for each output type:</p>
+<ul>
+<li><strong>Analytics:</strong> for a conversion-rate chart, vary cohort sizes while keeping each cohort’s rate fixed.</li>
+<li><strong>Video:</strong> shift a six-frame defect relative to a sampling schedule.</li>
+<li><strong>Researched prose:</strong> change “available in” to “first introduced in” and recheck the document.</li>
+</ul>
+<p>These interventions test whether the verifier sees the dependency the task actually requires. A verifier that gives the same answer in both cases is not observing that dependency.</p>
+<p>Here is what each looks like in the experiments.</p>
+<ul>
+<li><strong>Analytics</strong> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. Two chart programs, one computing conversion from pooled counts and one averaging the cohort rates, both gave A 50% and B 60% on a balanced fixture. Making one of A’s cohorts nine times larger while keeping its 90% rate changed the pooled answer to A 82% against B 60%, while the averaged answer stayed A 50% against B 60%. So the same change flips the correct answer if the question is about the pooled population and preserves it if the question is about a uniformly chosen cohort. A check of expected values on the balanced fixture would accept both programs, and the chart action reported success for both programs on both fixtures.</li>
+<li><strong>Video</strong> <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. Six frames sampled at broad intervals missed both planted six-frame defects. Six frames focused on a cut caught 4 frames of the defect near the cut and missed the one inside the shot. Moving the defect in time should not change the verdict, since the defect is still there; when it does, the verdict depends on the sampler, not the video. Sampling one frame per second with a random phase exposes a six-frame defect with probability 6/24, if the detector recognizes every affected frame.</li>
+<li><strong>Researched prose</strong> <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>. The research case study uses “available in version 4” changed to “introduced in version 4”: the second wording needs evidence about <em>first</em> availability, and a current reference page can support the first wording while leaving the second open. A support check that still passes after the edit is not reading the qualifier. The ALCE re-analysis shows why the gate matters <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>: on ELI5, a “citations present” gate released 142 answers that human annotators judged to contain an unsupported sentence. An automatic support check cut that to 18, but also held back 18 answers that humans rated fully supported.</li>
+</ul>
+<p>The media-judgment re-analysis makes the same point for judges <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>. When GPT-4o alone picked a winner, humans had voted “both bad” on 198 of its selections, 21.0%. Requiring a second judge to agree cut that to 147, but the share barely moved, to 20.3%. Agreement on which clip is better does not supply the missing bar for whether either clip is good enough.</p>
+</div></details></div>
+<h2 id="lesson-5-locate-state-and-authority-across-participants">Lesson 5: Locate state and authority across participants</h2>
+<p><strong>Goal.</strong> Learn that “state matches”, “every step succeeded” and “the edit can be undone” are different claims, and that each needs its own evidence.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>name the evidence each of those three claims needs, and the failure each can hide;</li>
+<li>specify the final properties, the required events, what must be preserved and who has authority over what, before choosing an oracle;</li>
+<li>describe an undo that reverses only what the agent did, without erasing another participant’s later change.</li>
+</ul>
+<p><strong>Read.</strong></p>
+<ol>
+<li><a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a></li>
+<li><a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a></li>
+<li><a class="repo" href="../../experiments/native-editing/README.md">Who owns a shape after an agent edits it?</a>, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
+<li>Optional: <a class="xref" href="authority-and-safety.html">Chapter 9, <em>Authority and safety</em></a></li>
+</ol>
+<p><strong>Also useful.</strong> <a class="xref" href="parallel-work.html">Chapter 10, <em>Parallel work</em></a>, which treats running several agents as a problem of who owns which object and which evidence, the same question with more participants.</p>
+<p><strong>Experiments to work through.</strong></p>
+<ul>
+<li><a class="repo" href="../../experiments/dual-control/README.md">dual-control</a>, explained in <a class="xref" href="case-support.html">Chapter 21</a>: τ²-bench’s telecom domain, a customer-support benchmark in which both the agent and a simulated user act on the system, replayed through its released evaluators.</li>
+<li><a class="repo" href="../../experiments/embodied/README.md">embodied</a>, explained in <a class="xref" href="case-embodied.html">Chapter 20</a>: what SayCan’s <a class="gloss" href="glossary.html#affordance-affordance-score" data-tip="Affordance (affordance score): An estimate of whether a skill can succeed in the current state of the environment. For example, &quot;pick up the red block&quot; has low affordance if no red block is visible.">affordance scores</a> and CALVIN’s <a class="gloss" href="glossary.html#predicate-success-predicate" data-tip="Predicate (success predicate): A yes/no check on the state of the environment, such as &quot;the drawer moved more than 0.12&quot;. A success predicate is a predicate that decides whether a task was done.">success predicates</a> react to. SayCan is a robot system that picks its next skill by combining a language model’s score for each skill with an affordance score, an estimate of whether the skill can succeed in the current state. CALVIN is a benchmark of chained robot-manipulation tasks.</li>
+<li><a class="repo" href="../../experiments/native-editing/README.md">native-editing</a>, explained in <a class="xref" href="case-design.html">Chapter 17</a>: what the tldraw agent starter undoes when a user rejects an agent’s edit.</li>
+</ul>
+<div class="exercise"><div class="exercise-q"><p>Three claims sound strong:</p>
+<ul>
+<li>A whole-database equality test passed.</li>
+<li>A planner reported both subgoals complete.</li>
+<li>An undo (Reject) button restored the old record.</li>
+</ul>
+<p>What evidence is missing in each case?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><ul>
+<li><strong>Database equality.</strong> A telecom task can admit several valid end states and still require a transfer event that leaves no distinguishing state change. Equality cannot see the missing event. In the τ²-bench replay <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>, 106 of 156 recorded passes ended with a final database different from the reference execution, and a wholesale equality gate would also have passed two recorded failures. The real evaluator checks something narrower than full equality.</li>
+<li><strong>Subgoals complete.</strong> A sequence of transition checks can pass even when an earlier condition no longer holds at the end. In CALVIN <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, a two-step sequence scored 2/2 whether or not the effect of the first step (an LED turned on) was undone during the second. An LED that was already on failed “turn on the LED”, because the predicate looks for a change, and a threshold predicate failed at 0.12 but passed at 0.121.</li>
+<li><strong>Reject restored the record.</strong> In tldraw’s agent starter <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>, a template in which an agent edits a shared tldraw canvas and a user accepts or rejects each change, rejecting a label change restored the whole shape record. That also undid the user’s later move of the same card, and in another schedule it recreated a card the user had deleted. Rejecting a two-step group left the intermediate value. Reversing a whole record can erase someone else’s unrelated change to that object.</li>
+</ul>
+<p>State equality, successful transitions and reversible private edits answer different questions. Before choosing an oracle, specify the final properties, required events, what must be preserved, and which actor has authority over what.</p>
+</div></details></div>
+<h2 id="lesson-6-design-for-the-moment-the-process-dies">Lesson 6: Design for the moment the process dies</h2>
+<p><strong>Goal.</strong> Learn to reason about an action whose outcome is unknown, and to state a recovery contract instead of hoping a retry is safe.</p>
+<p><strong>After this lesson you should be able to:</strong></p>
+<ul>
+<li>locate the window in which a crash leaves an external effect committed but unrecorded;</li>
+<li>write the resumed worker’s next action with and without an authoritative lookup by <a class="gloss" href="glossary.html#idempotency-operation-key" data-tip="Idempotency / operation key: A stable, durable identity for one authorized intent, carried through retries so that a provider can recognize a repeated request and deduplicate it. A fresh random ID per retry, or a hash of the payload alone, does not serve this purpose.">operation ID</a>;</li>
+<li>state a recovery contract for an <a class="gloss" href="glossary.html#indeterminate-outcome" data-tip="Indeterminate outcome: An operation whose result is unknown, for example after a timeout when there is no way to look the result up or deduplicate a retry. If the operation is consequential, it should stay marked uncertain until reconciled rather than be resubmitted automatically.">indeterminate outcome</a>, including which duplicates the product tolerates and which it forbids.</li>
+</ul>
+<p><strong>Read.</strong></p>
+<ol>
+<li><a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a></li>
+<li><a class="repo" href="../../experiments/recovery/README.md">What a synchronous checkpoint can recover</a>, explained in full in <a class="xref" href="execution-and-recovery.html">Chapter 7</a></li>
+<li><a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a></li>
+</ol>
+<p><strong>Also useful.</strong> <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>, on keeping outstanding obligations in durable state, so that a resumed session knows what it still owes as well as where it stopped.</p>
+<p><strong>Experiments to work through.</strong> <a class="repo" href="../../experiments/recovery/README.md">recovery</a>, explained in <a class="xref" href="execution-and-recovery.html">Chapter 7</a>. A real LangGraph 1.0.5 graph runs a node that submits a render job to a queue kept in a second SQLite database. A child process exits abruptly at a chosen point, bypassing the node’s exception handling, and a fresh child reopens the same thread from its checkpoint. LangGraph is a framework for building agent workflows as graphs whose state is saved at checkpoints. The experiment needs <code>uv</code> and network access for packages.</p>
+<figure class="tbl" id="tab-recovery-cells" data-label="Table 32.2"><figcaption><span class="fig-label">Table 32.2.</span> <strong>Requests and jobs after a crash, by where the first worker exits.</strong> Each cell gives committed requests / jobs in the queue after a fresh worker resumes. A keyed queue has a uniqueness constraint on the request’s intent identity, which serves as its operation key, so a second submission of the same intent returns the original job. One deterministic run per cell, read from the experiment’s recorded output. <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>First worker exits</th>
+<th>Unkeyed queue</th>
+<th>Keyed queue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before submitting the job</td>
+<td>1 / 1</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>After the queue commits, before the node returns</td>
+<td>2 / 2</td>
+<td>2 / 1</td>
+</tr>
+<tr>
+<td>After workflow completion and checkpoint</td>
+<td>1 / 1</td>
+<td>1 / 1</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<div class="exercise"><div class="exercise-q"><p>A worker submits a render job to a remote service. The service commits the job, then the worker dies before recording the response. A fresh worker resumes from the last <a class="gloss" href="glossary.html#checkpoint" data-tip="Checkpoint: A saved snapshot of a computation's progress from which a run can resume. A checkpoint records recoverable computation; it does not by itself say whether an external effect happened.">checkpoint</a>.</p>
+<ol>
+<li>Using the experiment’s table (<a class="xref" href="#tab-recovery-cells">Table 32.2</a>), how many jobs exist afterwards with an unkeyed queue? With a keyed queue?</li>
+<li>Write the fresh worker’s next action for a service that supports lookup by operation ID, and for one that does not.</li>
+</ol>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>In the experiment, a crash after the queue committed but before the node returned produced 2 requests and 2 jobs with the unkeyed queue, and 2 requests but 1 job with the keyed queue <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. The keyed queue’s uniqueness constraint coalesced the second submission and returned the original receipt. The checkpoint preserved what was needed to retry, while the world already contained the result.</p>
+<ul>
+<li><strong>With a durable operation identity and authoritative lookup:</strong> reconcile with the existing effect and record its receipt.</li>
+<li><strong>Without reliable lookup:</strong> mark the attempt indeterminate, verify externally if possible, and do not automatically resubmit a consequential operation.</li>
+</ul>
+<p>A prompt transcript alone cannot tell you what the remote party did. A product might knowingly tolerate duplicate computation for a private candidate while still forbidding duplicate delivery. Whatever you choose, state the contract. Note the experiment’s scope: one deterministic fixture per cell, testing semantics, not crash frequency or remote-provider consistency.</p>
+</div></details></div>
+<h2 id="capstone-write-an-architecture-decision-then-attack-it">Capstone: write an architecture decision, then attack it</h2>
+<p><strong>Task.</strong> Pick one valuable job an agent could do for real users. Write an architecture decision for it, using the design method in <a class="xref" href="design-method.html">Chapter 4, <em>A method for designing a harness</em></a>. Specify:</p>
+<ul>
+<li>the model/worker boundary (see <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>)</li>
+<li>the observed world: what the harness can see, and when that evidence is valid</li>
+<li>who owns each effect</li>
+<li>durable identities for artifacts and operations</li>
+<li>acceptance evidence</li>
+<li>costs</li>
+<li>the evidence that would make you change the design</li>
+</ul>
+<p><strong>Then try to disprove it</strong> with three attacks:</p>
+<ol>
+<li><strong>A missing observation</strong> (Lessons 1 and 4): what defect would your acceptance check not see?</li>
+<li><strong>A concurrent edit</strong> (Lesson 5): what happens if a person changes the artifact while the agent works?</li>
+<li><strong>A lost receipt</strong> (Lesson 6): what happens if an effect lands but its acknowledgment is lost?</li>
+</ol>
+<p><strong>Compare with a worked example.</strong> <a class="xref" href="worked-example.html">Chapter 12, <em>Worked example: from a title edit to delivery</em></a> follows one title edit all the way to delivery. Compare its choices with yours. For a plan to measure whether your design beats an alternative, use <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>. For questions the study could not settle, see <a class="xref" href="open-questions.html">the open questions appendix</a>.</p>
+<p><strong>After the capstone you should be able to</strong> write a decision record that covers the seven items above, find at least one weakness in it with each of the three attacks, and plan a paired measurement of the design against an alternative.</p>
+<p><strong>Also useful.</strong> <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>, on what the model actually sees on each call and where each part of that view came from, for the “observed world” item. <a class="xref" href="cross-domain.html">Chapter 24, <em>Cross-domain lessons</em></a>, which compares the case studies and helps you pick a job whose failures you understand. The appendices <a class="xref" href="experiments.html">on the experiments</a>, <a class="xref" href="method.html">on the study's method</a> and <a class="xref" href="sources.html">on its sources</a> help when your decision rests on one of the study’s results.</p>
+<h3 id="how-the-worked-example-answers-the-seven-items">How the worked example answers the seven items</h3>
+<p>The worked example is not your answer, but it shows the level of detail a good decision record needs. Its design is illustrative: it combines several mechanisms in one place, and a real product would adopt only the parts it needs. Its request: a user editing a video sequence asks to shorten the opening title to “Winter Light”, keep it editable, and get a preview with the original timing and audio.</p>
+<aside class="callout callout-example"><div class="callout-title">The worked example, item by item</div>
+<ul>
+<li><strong>Model/worker boundary.</strong> The application, not the model, owns a compact <a class="gloss" href="glossary.html#intent-record" data-tip="Intent record: A compact record, owned by the application rather than the model, of what the user asked for and what counts as proof. It names the target and its revision, the allowed effects, the hard requirements and the baseline observations.">intent record</a> of what was asked and what counts as proof. The model works through tools: a read returns a native ID, revision, <a class="gloss" href="glossary.html#provenance" data-tip="Provenance: Where a fact came from and which version of the source it reflects. For example, &quot;job J was accepted&quot; has a provenance: the render service's response, at a particular time, to a particular request.">provenance</a> and visibility scope; a write states its target and expected version, and returns a typed outcome (rejected, stale, pending, applied or unknown).</li>
+<li><strong>Observed world.</strong> Before editing, the harness records the object tree and a baseline export of revision <code>r17</code>. It records the edit’s read dependencies too, including the title’s parent layout and its font. Evidence applies only to the revision it was gathered on.</li>
+<li><strong>Who owns each effect.</strong> The record’s <code>allowed_effects</code> are creating a candidate and rendering a private preview. Publishing is absent, and neither a tool receipt nor the model’s completion message authorizes it.</li>
+<li><strong>Durable identities.</strong> The request is <code>title-edit-218</code>; the target is <code>title-4</code> at <code>r17</code>. The render’s operation ID and input manifest are persisted before the render is submitted, and the job’s identity includes the export preset and the font and renderer versions. Every observation is stored against the exact candidate and preview digests.</li>
+<li><strong>Acceptance evidence.</strong> Decode the preview, confirm the promised time ranges and audio stream, compare the audio with the baseline, render the headline at delivery size, and test editability in the native document. “Still feels centered” is recorded as a judgment with the reviewer’s identity, not as a pass/fail test.</li>
+<li><strong>Costs.</strong> Cheap structural checks run before the expensive render. Every step adds code and latency, and the example says the complexity is justified only if the application supports these effects and users care about the properties being preserved.</li>
+<li><strong>Evidence that would change the design.</strong> The example does not state this item directly. Its closest guidance is to ask, for each step, which failure the step prevents and whether your users would notice that failure. A step whose failure your users never meet is a candidate for removal <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</li>
+</ul>
+</aside>
+<p>The three attacks map onto its steps:</p>
+<ol>
+<li><strong>Missing observation.</strong> A preview can play while missing audio or clipping the title, and a pixel check can miss lost editability (Lesson 1). The example’s end-to-end check decodes the delivered preview and tests editability in the native document.</li>
+<li><strong>Concurrent edit.</strong> If the document moves to <code>r18</code> during the render, the harness compares the change with the candidate’s read and write sets, reapplies a permissible independent edit or recomputes the affected observations, and uses a conditional final update. If the <em>user</em> changed the title meanwhile, it preserves both drafts and resolves against the user’s current intent.</li>
+<li><strong>Lost receipt.</strong> A render can time out after the renderer accepted it. With the operation ID persisted first, the harness uses the renderer’s lookup or deduplication instead of blindly resubmitting, which is the window <a class="xref" href="#tab-recovery-cells">Table 32.2</a> demonstrates. If the renderer offered neither, Lesson 6’s answer applies: mark the attempt indeterminate rather than resubmit.</li>
+</ol>
+<p>For the measurement plan, <a class="xref" href="evaluating-harnesses.html">Chapter 31</a> ends with a worked comparison plan that you can adapt: define acceptance, hold out whole task families, pin the setup, match budgets, pair and repeat runs, analyze per task and keep the failure evidence.</p>
+<aside class="callout callout-takeaways"><div class="callout-title">Key takeaways</div>
+<ul>
+<li>Start from the observation that would prove the user got what they asked for, and check the representation the user actually receives.</li>
+<li>A finished turn, a successful tool call and a delivered effect are different events.</li>
+<li>Judge improvements task by task, and name the contract each one serves.</li>
+<li>Test verifiers by perturbing inputs in ways that should and should not change the verdict.</li>
+<li>Recovery needs operation identity and a stated contract for unknown outcomes.</li>
+</ul>
+</aside>
+<h2 id="experiments-in-this-course">Experiments in this course</h2>
+<figure class="tbl" id="tab-course-experiments" data-label="Table 32.3"><figcaption><span class="fig-label">Table 32.3.</span> <strong>Where each experiment is used and what it needs.</strong> “Explained in” names the chapter that explains the experiment in full. “Needs” lists what you must have beyond Python and Git, as the study’s experiment index gives it; <em>network</em> means downloads during the run.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Lesson</th>
+<th>Explained in</th>
+<th>Kind of evidence</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="repo" href="../../experiments/visual/editability.md">visual/editability</a></td>
+<td>1</td>
+<td><a class="xref" href="case-design.html">Chapter 17</a></td>
+<td>Demonstration by construction</td>
+<td>FFmpeg, <code>rsvg-convert</code></td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/closed-workers/README.md">closed-workers</a></td>
+<td>2</td>
+<td><a class="xref" href="claude-code-worker.html">Chapter 26</a>, <a class="xref" href="antigravity-worker.html">Chapter 28</a></td>
+<td>Real software, constructed inputs</td>
+<td>Linux, Bubblewrap, Claude Code 2.1.340 and Antigravity 1.5.17 CLIs; Node and npm for the adapter part</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/codex-protocol/README.md">codex-protocol</a></td>
+<td>2</td>
+<td><a class="xref" href="codex-worker.html">Chapter 27</a></td>
+<td>Real software, constructed inputs</td>
+<td>Linux, Codex CLI 0.175.0, Node; network for the adapter tarball</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/serving-boundary/README.md">serving-boundary</a></td>
+<td>2</td>
+<td><a class="xref" href="open-weight-serving.html">Chapter 30</a></td>
+<td>Real software, constructed inputs</td>
+<td>Ollama 0.32.1 daemon and the <code>llama3.2:1b</code> model</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/selection-outcomes/README.md">selection-outcomes</a></td>
+<td>3</td>
+<td><a class="xref" href="case-coding.html">Chapter 13</a></td>
+<td>Mixed: re-analysis plus new reference tests</td>
+<td>Inputs from <code>coding/</code>; Linux, Bubblewrap, uv, a Python 3.8.20 environment; network</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/coding/README.md">coding</a></td>
+<td>3</td>
+<td><a class="xref" href="case-coding.html">Chapter 13</a></td>
+<td>Re-analysis</td>
+<td>Network, 691 MiB download</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/evaluation/README.md">evaluation</a></td>
+<td>3, capstone</td>
+<td><a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
+<td>Re-analysis</td>
+<td>Nothing for the base run; optional network (6.7 MB) and the <code>cryptography</code> package for the trace audit</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/temporal/README.md">temporal</a></td>
+<td>4 (video)</td>
+<td><a class="xref" href="case-video.html">Chapter 19</a></td>
+<td>Demonstration by construction</td>
+<td>FFmpeg</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/media-judgment/README.md">media-judgment</a></td>
+<td>4 (video)</td>
+<td><a class="xref" href="case-video.html">Chapter 19</a></td>
+<td>Re-analysis</td>
+<td>Nothing for the base run; optional network (4.6 MB) and DuckDB 1.4.3</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/citation-support/README.md">citation-support</a></td>
+<td>4 (writing)</td>
+<td><a class="xref" href="case-research.html">Chapter 22</a></td>
+<td>Re-analysis</td>
+<td>Network (one annotation file)</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/analytical-work/README.md">analytical-work</a></td>
+<td>4 (analytics)</td>
+<td><a class="xref" href="case-analytics.html">Chapter 23</a></td>
+<td>Real software, constructed inputs</td>
+<td>Network (source and pip), uv</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/certificate/README.md">certificate</a></td>
+<td>4 (extra)</td>
+<td><a class="xref" href="case-search-skills.html">Chapter 16</a></td>
+<td>Re-analysis</td>
+<td>Network for one file (offline mode available)</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/dual-control/README.md">dual-control</a></td>
+<td>5</td>
+<td><a class="xref" href="case-support.html">Chapter 21</a></td>
+<td>Re-analysis</td>
+<td>Network (16 archives and source), a Python 3.13 virtual environment</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/embodied/README.md">embodied</a></td>
+<td>5</td>
+<td><a class="xref" href="case-embodied.html">Chapter 20</a></td>
+<td>Real software, constructed inputs</td>
+<td>uv; network on first run</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/native-editing/README.md">native-editing</a></td>
+<td>5</td>
+<td><a class="xref" href="case-design.html">Chapter 17</a></td>
+<td>Real software, constructed inputs</td>
+<td>Node 22, npm, Chrome; network for source and packages</td>
+</tr>
+<tr>
+<td><a class="repo" href="../../experiments/recovery/README.md">recovery</a></td>
+<td>6</td>
+<td><a class="xref" href="execution-and-recovery.html">Chapter 7</a></td>
+<td>Demonstration by construction</td>
+<td>uv; network for packages</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>One experiment in the repository is not part of any lesson: the <a class="repo" href="../../experiments/visual/README.md">FilmAgent script audit</a>, explained in <a class="xref" href="case-video.html">Chapter 19</a>, which checks shooting scripts for staging errors before anything is rendered. It fits naturally after Lesson 4’s video track.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>The study’s learning path, <code>06-study-guide/learning-path.md</code>, which this chapter turns into a course. Every lesson’s goal, reading list, exercise and worked answer comes from it; the “after this lesson”, “also useful” and “experiments to work through” parts are this book’s additions.</li>
+<li><a class="repo" href="../../experiments/README.md">The study's index of experiments</a>, for each experiment’s needs and kind of evidence.</li>
+<li><a class="repo" href="../../experiments/visual/editability.md">Experiment: two identical previews, one editable title</a> (Lesson 1).</li>
+<li><a class="repo" href="../../experiments/closed-workers/README.md">Experiment: observing a closed-model worker without a live model</a>, <a class="repo" href="../../experiments/codex-protocol/README.md">Experiment: a real Codex agent with a deterministic model endpoint</a> and <a class="repo" href="../../experiments/serving-boundary/README.md">Experiment: one model, three interfaces to a color lookup</a> (Lesson 2).</li>
+<li><a class="repo" href="../../experiments/selection-outcomes/README.md">Experiment: which Agentless selection changes actually helped?</a>, <a class="repo" href="../../experiments/coding/README.md">Experiment: what a selected patch says about verification</a> and <a class="repo" href="../../experiments/evaluation/README.md">Experiment: reading a harness comparison one task at a time</a> (Lesson 3).</li>
+<li><a class="repo" href="../../experiments/temporal/README.md">Experiment: which defects can a frame sampler see?</a>, <a class="repo" href="../../experiments/media-judgment/README.md">Experiment: can two video judges decide when to deliver a take?</a>, <a class="repo" href="../../experiments/citation-support/README.md">Experiment: what would an answer-level citation gate release?</a>, <a class="repo" href="../../experiments/analytical-work/README.md">Experiment: two valid charts, two different winners</a> and <a class="repo" href="../../experiments/certificate/README.md">Experiment: independent check of a released search result</a> (Lesson 4).</li>
+<li><a class="repo" href="../../experiments/dual-control/README.md">Experiment: replaying a two-party support evaluator</a>, <a class="repo" href="../../experiments/embodied/README.md">Experiment: what an affordance and a success predicate actually measure</a> and <a class="repo" href="../../experiments/native-editing/README.md">Experiment: who owns a shape after an agent edits it?</a> (Lesson 5).</li>
+<li><a class="repo" href="../../experiments/recovery/README.md">Experiment: what a synchronous checkpoint can recover</a> (Lesson 6 and the capstone).</li>
+<li>The study’s GitHub Action case (<code>04-building-on-existing-agents/github-action-case.md</code>) and research case study (<code>03-case-studies/evidence-research.md</code>), for the buffered-comment and “introduced in version 4” examples, and its worked example (<code>02-building-harnesses/09-worked-example.md</code>) for the capstone reference answer.</li>
+</ul>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="evaluating-harnesses.html"><span class="pn-dir">Previous</span><span class="pn-title">Chapter 31. Evaluating harnesses</span></a><a class="pn pn-next" href="glossary.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix A. Glossary</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

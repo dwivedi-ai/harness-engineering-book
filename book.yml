@@ -1,0 +1,153 @@
+title: Harness Engineering
+subtitle: How to build the software that turns a language model into a working agent
+edition: December 2026 edition
+description: >-
+  A study of agent harnesses: the software that decides what a model sees, what it may
+  change, what survives an interruption and what counts as done. Built from primary
+  sources, eleven case studies and reproducible experiments.
+
+# Every chapter lives in content/<id>.md. Chapter numbers are assigned in this order.
+# Appendices are lettered in order.
+parts:
+  - title: Front matter
+    kind: front
+    chapters:
+      - id: preface
+        title: About this book
+        blurb: Who the book is for, how it is organized, and how to read its evidence labels.
+
+  - title: Foundations
+    chapters:
+      - id: what-is-a-harness
+        title: What is an agent harness?
+        blurb: The definition, three senses of the word, and six layers around a model.
+      - id: the-harness-loop
+        title: The harness loop
+        blurb: Observe, project, propose, act, check. Four events to tell apart when something fails.
+      - id: where-capability-comes-from
+        title: Where capability comes from
+        blurb: Model, harness, environment and evaluator together produce what we observe.
+
+  - title: Building a harness
+    chapters:
+      - id: design-method
+        title: A method for designing a harness
+        blurb: Start from a real failure, diagnose the boundary, write the work and its proof together.
+      - id: actions-and-tools
+        title: Actions and tool interfaces
+        blurb: Whether the actor can address the thing that must change, and what a good tool contract looks like.
+      - id: context-and-memory
+        title: Context and memory
+        blurb: The model's view as a projection with provenance; loss, staleness and what to keep outside the conversation.
+      - id: execution-and-recovery
+        title: Execution and recovery
+        blurb: Where run state lives, the ambiguous interval, operation identity and what to do at restart.
+      - id: verification
+        title: Verification and acceptance
+        blurb: What a passing check proves, and the difference between selection, admission and delivery.
+      - id: authority-and-safety
+        title: Authority and safety
+        blurb: Where authorization belongs, scoped credentials, untrusted content and safety along the path.
+      - id: parallel-work
+        title: Parallel work
+        blurb: When more workers buy independent information and when they rediscover the same error.
+      - id: observability-and-cost
+        title: Observability and cost
+        blurb: The minimum trace, process and outcome metrics, budgets and fair comparisons.
+      - id: worked-example
+        title: "Worked example: from a title edit to delivery"
+        blurb: One request followed through intent, tools, rendering, concurrency and delivery.
+
+  - title: Case studies
+    chapters:
+      - id: case-coding
+        title: Coding agents under three execution contracts
+        blurb: SWE-agent, mini-SWE-agent, Agentless and Codex; which patch gets delivered and why.
+      - id: case-execution
+        title: "Durable execution: Symphony, LangGraph and Managed Agents"
+        blurb: Three sources of truth for resuming work, and a crash that submits a job twice.
+      - id: case-context
+        title: Context as a view with a provenance problem
+        blurb: How a compaction can drop a receipt, and why better memory can preserve a wrong fact.
+      - id: case-search-skills
+        title: "Search and skill libraries: FunSearch and Voyager"
+        blurb: What survives a model call, and the admission rule that decides what the system learns.
+      - id: case-design
+        title: Design agents that can see and change their work
+        blurb: Native objects, rendered pixels and user intent in tldraw and VFLM.
+      - id: case-opendesign
+        title: "OpenDesign: a design workspace built on coding agents"
+        blurb: A host-side validator that checks what a coding agent delivered.
+      - id: case-video
+        title: "Video: carrying state across a cut"
+        blurb: Intents, takes and timelines; frame sampling and judges that agree for the wrong reasons.
+      - id: case-embodied
+        title: Embodied control
+        blurb: SayCan, Inner Monologue and CALVIN; feasibility, effect and completion kept apart.
+      - id: case-support
+        title: Customer support when the customer controls part of the world
+        blurb: τ²-bench telecom; why matching final state is neither necessary nor sufficient.
+      - id: case-research
+        title: Research agents and the life of a citation
+        blurb: PaperQA2, STORM and ALCE; a citation on every sentence is not support for every sentence.
+      - id: case-analytics
+        title: "Analytical work: from question to defensible result"
+        blurb: Data Formulator; a chart that runs can still compute the wrong quantity.
+      - id: cross-domain
+        title: Cross-domain lessons
+        blurb: What transfers between domains, and the abstraction underneath all of them.
+
+  - title: Building on existing agents
+    chapters:
+      - id: existing-agents
+        title: Choosing what to own
+        blurb: Direct API, an embedded worker such as Claude Code or Codex, or a self-served model.
+      - id: claude-code-worker
+        title: Claude Code as a worker inside another application
+        blurb: From a batch command to a two-way session, and three permission decisions to trace.
+      - id: codex-worker
+        title: Codex as a worker inside another application
+        blurb: CLI, App Server and ACP; identifiers, interruption and where policy takes effect.
+      - id: antigravity-worker
+        title: Antigravity as a worker behind a product interface
+        blurb: Headless modes, capability negotiation and what session loading reveals.
+      - id: github-action
+        title: "A production case: when does a review comment reach GitHub?"
+        blurb: How a finding leaves the worker and what counts as delivery.
+      - id: open-weight-serving
+        title: "Serving an open-weight model: where a tool call gets its structure"
+        blurb: One model, three interfaces, and which controls need which access.
+
+  - title: Evaluation
+    chapters:
+      - id: evaluating-harnesses
+        title: Evaluating harnesses
+        blurb: Paired comparisons, budgets, repeated trials and what a benchmark score can tell you.
+
+  - title: Study guide
+    chapters:
+      - id: study-guide
+        title: A course in harness engineering
+        blurb: Six lessons built around failed results, with exercises, worked answers and a capstone.
+
+  - title: Appendices
+    kind: appendix
+    chapters:
+      - id: glossary
+        title: Glossary
+        blurb: Every term the book defines, in one place.
+      - id: experiments
+        title: The experiments
+        blurb: What each experiment asked, how it was run, what it found and how to reproduce it.
+      - id: method
+        title: Research method
+        blurb: How the study was done, how to read its evidence, and its boundaries and biases.
+      - id: open-questions
+        title: Open questions
+        blurb: What the study could not settle, and the evidence that would settle it.
+      - id: sources
+        title: Annotated sources
+        blurb: The papers, code and accounts the book relies on, with notes on what each is good for.
+      - id: source-notes
+        title: Notes on the source material
+        blurb: Contradictions, gaps and version mismatches found while writing this book.

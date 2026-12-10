@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix F. Notes on the source material · Harness Engineering</title>
+<meta name="description" content="Every place where the study behind this book disagrees with itself, makes a claim its committed data cannot confirm, or leaves a term or step unexplained. Each note says what the study says, what the files show, what the book does about it, and whether any conclusion depends on it.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Appendix F · Notes on the source material</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#how-to-read-a-note">How to read a note</a></li><li class="toc-l2"><a href="#evidence-labels">Evidence labels</a></li><li class="toc-l3"><a href="#the-chapters-and-the-experiment-index-label-the-same-work-differently">The chapters and the experiment index label the same work differently</a></li><li class="toc-l2"><a href="#numbers-that-cannot-be-checked-against-a-committed-file">Numbers that cannot be checked against a committed file</a></li><li class="toc-l3"><a href="#the-agentless-replay-counts">The Agentless replay counts</a></li><li class="toc-l3"><a href="#certificate-script-audit-and-pixel-counts">Certificate, script-audit and pixel counts</a></li><li class="toc-l3"><a href="#the-adapters-test-count">The adapter’s test count</a></li><li class="toc-l3"><a href="#the-separate-scores-of-two-repeated-runs">The separate scores of two repeated runs</a></li><li class="toc-l3"><a href="#the-task-basis-split-in-the-support-benchmark">The task-basis split in the support benchmark</a></li><li class="toc-l3"><a href="#whether-the-tools-enum-reached-the-model">Whether the tool’s enum reached the model</a></li><li class="toc-l2"><a href="#statements-that-disagree-with-the-data-or-with-each-other">Statements that disagree with the data or with each other</a></li><li class="toc-l3"><a href="#15-models">“15 models”</a></li><li class="toc-l3"><a href="#how-openai-chose-its-138-audited-tasks">How OpenAI chose its 138 audited tasks</a></li><li class="toc-l3"><a href="#the-write-arm-in-the-claude-code-experiment">The Write arm in the Claude Code experiment</a></li><li class="toc-l3"><a href="#three-step-limit-terminations">“Three step-limit terminations”</a></li><li class="toc-l3"><a href="#six-failure-points">“Six failure points”</a></li><li class="toc-l3"><a href="#the-rejectonce-option">The reject_once option</a></li><li class="toc-l3"><a href="#eleven-real-systems">“Eleven real systems”</a></li><li class="toc-l2"><a href="#scope-and-naming">Scope and naming</a></li><li class="toc-l3"><a href="#two-codex-versions-eleven-months-apart">Two Codex versions, eleven months apart</a></li><li class="toc-l3"><a href="#two-names-for-the-acp-adapter">Two names for the ACP adapter</a></li><li class="toc-l3"><a href="#the-serving-request-was-paraphrased">The serving request was paraphrased</a></li><li class="toc-l3"><a href="#the-call-id-cannot-be-checked">The call ID cannot be checked</a></li><li class="toc-l3"><a href="#deferred-publisher-logged-3-posted-out-of-4">“Deferred publisher logged 3 posted out of 4”</a></li><li class="toc-l2"><a href="#steps-and-terms-the-study-names-but-does-not-explain">Steps and terms the study names but does not explain</a></li><li class="toc-l3"><a href="#an-unexplained-error-item-in-the-codex-command-job">An unexplained error item in the Codex command job</a></li><li class="toc-l3"><a href="#the-operation-key-and-the-example-record">The operation key and the example record</a></li><li class="toc-l3"><a href="#opendesigns-finalization-and-untouched-check">OpenDesign’s finalization and “untouched” check</a></li><li class="toc-l3"><a href="#3-of-90-matched-sign-comparisons-and-strict-accuracy">“3 of 90 matched-sign comparisons” and “strict accuracy”</a></li><li class="toc-l3"><a href="#design2codes-reference-html">Design2Code’s reference HTML</a></li><li class="toc-l3"><a href="#two-rows-of-the-topology-table">Two rows of the topology table</a></li><li class="toc-l3"><a href="#six-evidence-types-and-twelve-labels">Six evidence types and twelve labels</a></li><li class="toc-l3"><a href="#the-open-questions-have-no-priorities">The open questions have no priorities</a></li><li class="toc-l2"><a href="#citations-that-do-not-support-the-claim">Citations that do not support the claim</a></li><li class="toc-l3"><a href="#a-cited-open-question-that-does-not-exist">A cited open question that does not exist</a></li><li class="toc-l3"><a href="#a-cited-study-guide-passage-that-does-not-exist">A cited study-guide passage that does not exist</a></li><li class="toc-l3"><a href="#a-mandatory-planner-the-cited-report-may-not-describe">A “mandatory planner” the cited report may not describe</a></li><li class="toc-l3"><a href="#virtual-office-interventions">“Virtual-office interventions”</a></li><li class="toc-l3"><a href="#data-formulator-has-no-date">Data Formulator has no date</a></li><li class="toc-l2"><a href="#what-would-close-these-gaps">What would close these gaps</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Appendix</div>
+  <div class="chapter-number">Appendix F</div>
+  <h1>Notes on the source material</h1>
+  <p class="chapter-summary">Every place where the study behind this book disagrees with itself, makes a claim its committed data cannot confirm, or leaves a term or step unexplained. Each note says what the study says, what the files show, what the book does about it, and whether any conclusion depends on it.</p>
+  <div class="chapter-meta">20 min read</div>
+</header>
+<article class="prose">
+<p>This appendix collects the problems found in the source study while the book was being written. Each chapter already marks its own problems with a short <em>source note</em> at the point where they matter. This appendix puts them all in one place, so that you can see their combined effect on the evidence and so that whoever maintains the study knows what to fix.</p>
+<p>None of these problems overturns a main conclusion of the book. Most are about wording, labels, or numbers that are quoted from a README without a committed output file to check them against. A few narrow a claim, and the notes below say which. Where the book had to choose between two readings, it chose the one that the committed data supports, or the narrower one when the data cannot decide.</p>
+<p>The study was not rerun for this book. “The data” below means the files committed in the repository: the <code>observed.*</code> outputs, CSV and JSON files, and the probe scripts that produced them.</p>
+<h2 id="how-to-read-a-note">How to read a note</h2>
+<p>Each note has the same parts.</p>
+<ul>
+<li><strong>The study says</strong>: the claim as the source states it, with the file and line.</li>
+<li><strong>The files show</strong>: what the committed data or another source file says instead.</li>
+<li><strong>In this book</strong>: what the chapters do about it, with links to the source notes in place.</li>
+<li><strong>Effect</strong>: whether any conclusion depends on it.</li>
+</ul>
+<p><a class="xref" href="#tab-source-notes-summary">Table F.1</a> lists every note with its effect, so you can skip the ones that do not matter to you.</p>
+<figure class="tbl" id="tab-source-notes-summary" data-label="Table F.1"><figcaption><span class="fig-label">Table F.1.</span> <strong>All source notes at a glance.</strong> “Wording” means the claim stands once it is stated precisely. “Unchecked” means a number is quoted from prose and cannot be checked against a committed file. “Narrows a claim” means the book states a weaker claim than the source.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th>Chapters</th>
+<th>Kind</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evidence labels differ from the experiment index</td>
+<td>2, 4, 5, 7, 8, 13, 14, 16, 19</td>
+<td>Label</td>
+<td>Changes how much weight a result carries, not what it says</td>
+</tr>
+<tr>
+<td>Replay counts exist only as printed output</td>
+<td>13</td>
+<td>Unchecked</td>
+<td>One of three counts cannot be checked</td>
+</tr>
+<tr>
+<td>Certificate, audit and pixel counts have no output file</td>
+<td>8, 16, 17, 19</td>
+<td>Unchecked</td>
+<td>Key numbers rest on README text</td>
+</tr>
+<tr>
+<td>Adapter test count has no log</td>
+<td>26</td>
+<td>Unchecked</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Separate scores of two repeated runs</td>
+<td>31</td>
+<td>Unchecked</td>
+<td>None; consistent with the data</td>
+</tr>
+<tr>
+<td>Task-basis split and the locked-SIM task</td>
+<td>21</td>
+<td>Unchecked</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Whether the enum reached the model</td>
+<td>30</td>
+<td>Weak check</td>
+<td>The serving lesson stands either way</td>
+</tr>
+<tr>
+<td>“15 models” are 15 labels for 11 models</td>
+<td>3, 31, B</td>
+<td>Wording</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Two descriptions of OpenAI’s 138 audited tasks</td>
+<td>8, 13, 31</td>
+<td>Contradiction</td>
+<td>Changes how the audit can be read</td>
+</tr>
+<tr>
+<td>The Write arm was not “unavailable” by design</td>
+<td>26</td>
+<td>Contradiction</td>
+<td>The observation stands; its cause is unknown</td>
+</tr>
+<tr>
+<td>“Three step-limit terminations”</td>
+<td>21</td>
+<td>Wording</td>
+<td>None</td>
+</tr>
+<tr>
+<td>“Six failure points” in the recovery experiment</td>
+<td>D</td>
+<td>Wording</td>
+<td>None</td>
+</tr>
+<tr>
+<td>The <code>reject_once</code> option</td>
+<td>B</td>
+<td>Unchecked</td>
+<td>None</td>
+</tr>
+<tr>
+<td>“Eleven real systems”</td>
+<td>Preface</td>
+<td>Wording</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Two Codex versions, eleven months apart</td>
+<td>1, 5, 6, 7, 10, 13, 27, B, E</td>
+<td>Scope</td>
+<td>Internals described from 0.91.0 may have changed</td>
+</tr>
+<tr>
+<td>Two names for the ACP adapter</td>
+<td>26, 28</td>
+<td>Naming</td>
+<td>None</td>
+</tr>
+<tr>
+<td>The serving request was paraphrased</td>
+<td>30</td>
+<td>Wording</td>
+<td>Explains why the model’s reply names the tool</td>
+</tr>
+<tr>
+<td>The call ID cannot be checked</td>
+<td>30</td>
+<td>Unchecked</td>
+<td>Claim dropped</td>
+</tr>
+<tr>
+<td>“3 posted out of 4”</td>
+<td>29</td>
+<td>Illustration</td>
+<td>None; labeled as an example</td>
+</tr>
+<tr>
+<td>An unexplained <code>error</code> item</td>
+<td>27</td>
+<td>Unexplained</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>The operation key is not in the example record</td>
+<td>4</td>
+<td>Gap</td>
+<td>None</td>
+</tr>
+<tr>
+<td>OpenDesign’s finalization step</td>
+<td>18</td>
+<td>Gap</td>
+<td>Weakens the freshness argument for this system</td>
+</tr>
+<tr>
+<td>“3 of 90” and “strict accuracy”</td>
+<td>6, 15</td>
+<td>Gap</td>
+<td>The contrast cannot be checked from the study</td>
+</tr>
+<tr>
+<td>Design2Code’s reference HTML</td>
+<td>17</td>
+<td>Narrows a claim</td>
+<td>Privileged input is shown in code, not in the scored runs</td>
+</tr>
+<tr>
+<td>Two topology rows have no named source</td>
+<td>24</td>
+<td>Gap</td>
+<td>Book’s pointers, not the source’s</td>
+</tr>
+<tr>
+<td>Six evidence types versus twelve labels</td>
+<td>C</td>
+<td>Naming</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Open questions have no priorities</td>
+<td>D</td>
+<td>Gap</td>
+<td>Order is not a ranking</td>
+</tr>
+<tr>
+<td>“Virtual-office interventions”</td>
+<td>D</td>
+<td>Citation</td>
+<td>None; the phrase is kept as given</td>
+</tr>
+<tr>
+<td>A cited open question does not exist</td>
+<td>16</td>
+<td>Citation</td>
+<td>Experiment described from the case study alone</td>
+</tr>
+<tr>
+<td>A cited study-guide passage does not exist</td>
+<td>8</td>
+<td>Citation</td>
+<td>Recommendation is the study’s design advice</td>
+</tr>
+<tr>
+<td>The “mandatory planner” example</td>
+<td>11</td>
+<td>Citation</td>
+<td>Only the context-reset change is attributed to the report</td>
+</tr>
+<tr>
+<td>Data Formulator has no date</td>
+<td>E</td>
+<td>Gap</td>
+<td>Date taken from the experiment</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h2 id="evidence-labels">Evidence labels</h2>
+<h3 id="the-chapters-and-the-experiment-index-label-the-same-work-differently">The chapters and the experiment index label the same work differently</h3>
+<p><strong>The study says.</strong> Many chapter sources mark this study’s own experiments “<em>our reproduction</em>”. This happens in <code>01-foundations/02-the-harness-loop.md</code> (line 105), <code>02-building-harnesses/01-design-method.md</code> (lines 143 to 146), <code>02-actions-and-tool-interfaces.md</code> (lines 31, 102, 142 and 143), <code>04-execution-and-recovery.md</code> (lines 39 and 166), <code>05-verification-and-acceptance.md</code> (line 30), <code>03-case-studies/coding.md</code> (§4.3), <code>execution.md</code> (line 91), <code>search-and-skills.md</code> (line 66) and <code>video.md</code> (lines 99, 122 and 135).</p>
+<p><strong>The files show.</strong> The experiment index, <code>experiments/README.md</code>, sorts the experiments into three classes, and several experiment READMEs say the same about themselves. The recovery README (line 13), for example, calls its fixture “a demonstration by construction”. <a class="xref" href="#tab-source-notes-labels">Table F.2</a> shows the result.</p>
+<figure class="tbl" id="tab-source-notes-labels" data-label="Table F.2"><figcaption><span class="fig-label">Table F.2.</span> <strong>How the book labels each experiment that the chapter sources call “our reproduction”.</strong> The class comes from <code>experiments/README.md</code>; the book uses the label for that class.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Class in the experiment index</th>
+<th>Label in this book</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>coding</code> (Agentless replay and evidence audit)</td>
+<td>Re-analysis of real external data</td>
+<td>Re-analysis</td>
+</tr>
+<tr>
+<td><code>evaluation</code> (HAL snapshot and R1 trace)</td>
+<td>Re-analysis of real external data</td>
+<td>Re-analysis</td>
+</tr>
+<tr>
+<td><code>certificate</code> (FunSearch cap set)</td>
+<td>Re-analysis of real external data</td>
+<td>Re-analysis</td>
+</tr>
+<tr>
+<td><code>media-judgment</code> (video judge replay)</td>
+<td>Re-analysis of real external data</td>
+<td>Re-analysis</td>
+</tr>
+<tr>
+<td><code>visual</code> (FilmAgent script audit)</td>
+<td>Re-analysis of real external data</td>
+<td>Re-analysis</td>
+</tr>
+<tr>
+<td><code>recovery</code> (crash and duplicate jobs)</td>
+<td>Demonstration by construction</td>
+<td>Demonstration</td>
+</tr>
+<tr>
+<td><code>temporal</code> (frame sampler)</td>
+<td>Demonstration by construction</td>
+<td>Demonstration</td>
+</tr>
+<tr>
+<td><code>visual/editability</code> (pixels versus scene)</td>
+<td>Demonstration by construction</td>
+<td>Demonstration</td>
+</tr>
+<tr>
+<td><code>native-editing</code> (tldraw starter)</td>
+<td>Real software, constructed inputs</td>
+<td>Our reproduction</td>
+</tr>
+<tr>
+<td><code>selection-outcomes</code></td>
+<td>Mixed</td>
+<td>Re-analysis for the bounds and the historical join; our reproduction for the SymPy test runs</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p><strong>In this book.</strong> The chapters use the index’s class, because the class says what kind of evidence it is. A demonstration by construction shows that a mechanism <em>can</em> fail. It does not show how often it fails in practice. A re-analysis recounts released data and does not rerun the original system. Source notes mark the choice in <a class="xref" href="the-harness-loop.html#a-preview-what-a-pass-can-and-cannot-tell-you">Chapter 2</a>, <a class="xref" href="design-method.html#what-the-cited-experiments-show">Chapter 4</a>, <a class="xref" href="actions-and-tools.html#pixels-can-match-while-the-artifact-differs">Chapter 5</a>, <a class="xref" href="execution-and-recovery.html#the-recovery-experiment">Chapter 7</a>, <a class="xref" href="verification.html#how-to-test-a-check">Chapter 8</a>, <a class="xref" href="case-coding.html#replaying-the-agentless-ranker">Chapter 13</a>, <a class="xref" href="case-execution.html#a-crash-can-make-a-checkpointed-graph-submit-twice">Chapter 14</a>, <a class="xref" href="case-search-skills.html#checking-a-funsearch-result-independently">Chapter 16</a> and <a class="xref" href="case-video.html#what-the-evidence-shows">Chapter 19</a>. <a class="xref" href="method.html#how-the-evidence-labels-map-to-the-book">Appendix C</a> explains the labels.</p>
+<p><strong>Effect.</strong> No result changes. What changes is how far it generalizes. The recovery experiment, for instance, proves that an unkeyed queue <em>can</em> submit a job twice after a crash; it says nothing about how often real crashes land in that window.</p>
+<h2 id="numbers-that-cannot-be-checked-against-a-committed-file">Numbers that cannot be checked against a committed file</h2>
+<p>Most numbers in the book were checked against the experiments’ committed output files. The numbers in this section appear only in prose: in a README, a chapter, or printed program output quoted in a README. They are probably correct, and several are consistent with other data, but a reader cannot confirm them without rerunning the experiment.</p>
+<h3 id="the-agentless-replay-counts">The Agentless replay counts</h3>
+<p><strong>The study says.</strong> <code>experiments/coding/README.md</code> (lines 61 to 63) and <code>experiments/selection-outcomes/README.md</code> (“Setup”) report that the replay of Agentless’s selection printed 212 of 300, 265 of 300 and 300 of 300 matches for its three variants.</p>
+<p><strong>The files show.</strong> No CSV or JSON records these counts. Two can be cross-checked. The 300 agrees with the selection digests in <code>selected_patch_evidence.csv</code> and <code>decisions.csv</code>, and the 265 agrees with the 35 changed rows of <code>decisions.csv</code> (300 minus 35). The 212 for voting alone can be checked only by rerunning <code>replay_selection.py</code> on the 691 MiB release.</p>
+<p><strong>In this book.</strong> The chart in <a class="xref" href="case-coding.html#replaying-the-agentless-ranker">Chapter 13</a> uses the README values and its source note says which are corroborated.</p>
+<p><strong>Effect.</strong> Small. The chapter’s argument rests on the 35 changed selections, which are in committed data.</p>
+<h3 id="certificate-script-audit-and-pixel-counts">Certificate, script-audit and pixel counts</h3>
+<p><strong>The study says.</strong> Three experiments print their results but commit no output:</p>
+<ul>
+<li><strong>Certificate:</strong> <code>experiments/certificate/README.md</code> gives 512 rows, 130,816 checked pairs, 0 violating pairs in the released file and 57 in a deliberately altered copy (the negative control).</li>
+<li><strong>Script audit:</strong> <code>experiments/visual/README.md</code> gives the FilmAgent audit counts: 404 entries (402 of them dialogue) in the full pipeline’s scripts and 375 (373 dialogue) in the solo pipeline’s, and three kinds of finding (a speaker with no position, a shared position, an empty action list) that occur 0, 0 and 0 times in the full pipeline and 1, 6 and 2 times in the solo one.</li>
+<li><strong>Pixels:</strong> <code>experiments/visual/editability.md</code> (lines 33 and 34) gives 19,200 matching pixels with 0 differing at 1×, and 76,800 with 6,903 differing at 2×.</li>
+</ul>
+<p><strong>The files show.</strong> The directories hold the scripts and the READMEs, but no recorded output. The pixel count at 2× also depends on the renderer and font versions (librsvg 2.63.4, Cairo 1.18.6, Pango 1.58.2), so a rerun on another machine may differ.</p>
+<p><strong>In this book.</strong> <a class="xref" href="case-search-skills.html">Chapter 16</a>, <a class="xref" href="case-design.html#results">Chapter 17</a> and <a class="xref" href="case-video.html#our-audit-of-filmagents-released-scripts">Chapter 19</a> quote the README numbers and say where they come from. For the pixel test, the chapter rests its argument on the 1× result, which does not depend on the renderer: zero differing pixels, while the native candidate has one addressable title node and the flattened one has none.</p>
+<p><strong>Effect.</strong> Moderate for the certificate check, because “0 violations among 130,816 pairs” is the result. It is a deterministic count over a released artifact, so anyone can rerun it in seconds. Committing the printed output next to each README would close all three gaps.</p>
+<h3 id="the-adapters-test-count">The adapter’s test count</h3>
+<p><strong>The study says.</strong> <code>experiments/closed-workers/README.md</code> (line 69): “All 180 tests passed under Node 22.23.1 and Vitest 5.1.2.”</p>
+<p><strong>The files show.</strong> No test log is committed.</p>
+<p><strong>In this book.</strong> <a class="xref" href="claude-code-worker.html#measured-at-the-adapter-boundary">Chapter 26</a> reports it as stated, with a source note. <strong>Effect:</strong> none; no conclusion depends on the count.</p>
+<h3 id="the-separate-scores-of-two-repeated-runs">The separate scores of two repeated runs</h3>
+<p><strong>The study says.</strong> <code>experiments/evaluation/README.md</code> (line 78) gives the two SWE-Agent runs of Claude Opus 4.1 as “54% to 68%, mean 61%”.</p>
+<p><strong>The files show.</strong> <code>hal_swe_snapshot.csv</code> stores only per-task fractions (0, 0.5 or 1) and the 61% mean. The README’s numbers are consistent with it: 25 tasks at 1.0 and 11 at 0.5 give 61 passes over two runs, which equals 27 plus 34. Which run passed which of the 11 split tasks is not recorded.</p>
+<p><strong>In this book.</strong> <a class="xref" href="evaluating-harnesses.html#repeating-one-configuration">Chapter 31</a> reports the README figures with a source note. <strong>Effect:</strong> none.</p>
+<h3 id="the-task-basis-split-in-the-support-benchmark">The task-basis split in the support benchmark</h3>
+<p><strong>The study says.</strong> <code>03-case-studies/customer-support.md</code> says that 94 of 114 tasks use environment assertions alone and 20 also require actions (line 52), and that both failures with matching databases “were the same locked-SIM task” (line 69).</p>
+<p><strong>The files show.</strong> Neither the split nor the task identity appears in <code>experiments/dual-control/observed.csv</code>, <code>replay.json</code> or the README. <code>replay.py</code> checks that every task has one of the two bases but does not write the counts or the failing task IDs.</p>
+<p><strong>In this book.</strong> <a class="xref" href="case-support.html#how-a-run-is-graded">Chapter 21</a> reports both as the case study states them, with a source note. <strong>Effect:</strong> none on the chapter’s main result, which comes from the 16-file grid in <code>observed.csv</code>.</p>
+<h3 id="whether-the-tools-enum-reached-the-model">Whether the tool’s enum reached the model</h3>
+<p><strong>The study says.</strong> The serving-boundary experiment captures the prompt that the server rendered from the tool declaration, and its probe asserts that the prompt contains the tool name, the requested color and the enum value <code>red</code> (<code>experiments/serving-boundary/probe.py</code>, line 52).</p>
+<p><strong>The files show.</strong> The check is a substring test, <code>&quot;red&quot; in prompt</code>. The word “required”, which a serialized JSON schema normally contains, also passes it. The rendered prompt itself is not committed; <code>observed.json</code> keeps only its SHA-256 hash and its length (894 bytes). So the committed evidence does not show whether the enum values reached the model’s input.</p>
+<p><strong>In this book.</strong> The render stage in <a class="xref" href="open-weight-serving.html#how-a-tool-call-gets-its-structure">Chapter 30</a> explains why the check proves less than it seems, and the stage figure says only that the declaration was rendered into text. <strong>Effect:</strong> the chapter’s lesson does not depend on it. Whether or not the model saw the enum, the server returned a parsed call whose argument violated the schema, and only a check in the harness would have caught it. Committing the rendered prompt, or checking for <code>&quot;blue&quot;</code> and <code>&quot;red&quot;</code> as quoted strings, would settle the question.</p>
+<h2 id="statements-that-disagree-with-the-data-or-with-each-other">Statements that disagree with the data or with each other</h2>
+<h3 id="15-models">“15 models”</h3>
+<p><strong>The study says.</strong> <code>experiments/README.md</code> (line 21): “The harness gap spans −6 to +48 points across 15 models.”</p>
+<p><strong>The files show.</strong> <code>hal_swe_snapshot.csv</code> has 15 model <em>labels</em>. Four models (o4-mini, Claude Sonnet 4.5, Claude 3.7 Sonnet and Claude Opus 4.1) appear at two reasoning settings each, so there are 11 distinct models. The evaluation chapter source says “15 primary model/effort labels”, which is correct.</p>
+<p><strong>In this book.</strong> Every chapter writes “15 model labels” and says they cover 11 models (<a class="xref" href="where-capability-comes-from.html">Chapter 3</a>, <a class="xref" href="evaluating-harnesses.html#the-data">Chapter 31</a>, <a class="xref" href="experiments.html">Appendix B</a>). <strong>Effect:</strong> none on the result; the spread of the gap is the same either way.</p>
+<h3 id="how-openai-chose-its-138-audited-tasks">How OpenAI chose its 138 audited tasks</h3>
+<p><strong>The study says.</strong> Two descriptions:</p>
+<ul>
+<li><code>05-evaluation/evaluating-harnesses.md</code> (line 117): the tasks were “chosen because o3 succeeded on them inconsistently across repeated runs”.</li>
+<li><code>03-case-studies/coding.md</code> (line 194) and <code>02-building-harnesses/05-verification-and-acceptance.md</code> (line 85): they were chosen “because o3 failed to solve them consistently”. <code>coding.md</code> (line 225) also calls them “a subset selected for o3 failures”.</li>
+</ul>
+<p><strong>The files show.</strong> These describe different selections. “Succeeded inconsistently” means o3 sometimes passed and sometimes failed. “Selected for failures” can be read as “o3 always failed”. The study does not quote OpenAI’s own wording, and the book did not check the OpenAI page.</p>
+<p><strong>In this book.</strong> <a class="xref" href="verification.html#tests-and-maintainers-disagree-in-both-directions">Chapter 8</a> writes “chosen because o3 did not solve them reliably across repeated runs”, which fits both readings. <a class="xref" href="evaluating-harnesses.html#audit-passing-and-failing-results">Chapter 31</a> uses its own source’s wording. Both carry a source note.</p>
+<p><strong>Effect.</strong> It matters for how the audit generalizes. Either way the 138 tasks are not a random sample of the benchmark, so the 59.4% of them found to have material problems should not be read as the benchmark’s overall flaw rate. The chapters call the 138 a deliberately difficult subset for this reason.</p>
+<h3 id="the-write-arm-in-the-claude-code-experiment">The Write arm in the Claude Code experiment</h3>
+<p><strong>The study says.</strong> <code>experiments/closed-workers/README.md</code> (line 81): “The test server deliberately proposes an unavailable Write in one arm.”</p>
+<p><strong>The files show.</strong> <code>messages_fixture.py</code> (line 63) launched that turn with <code>--tools Write</code>, which asks Claude Code to enable the tool. The recorded <code>messages.json</code> shows that the tool list Claude Code sent to the endpoint was empty anyway (<code>&quot;Write&quot;: []</code>). So the empty list is an observation, not a setup choice. No file explains why the requested tool was not transmitted. The same fixture’s docstring says it scripts “two” tool proposals; the code and the results have three.</p>
+<p><strong>In this book.</strong> <a class="xref" href="claude-code-worker.html#setup">Chapter 26</a> describes the launch exactly, reports the empty list as observed, and follows the code (three turns). <strong>Effect:</strong> the observed behavior is the same either way. What is missing is the cause.</p>
+<h3 id="three-step-limit-terminations">“Three step-limit terminations”</h3>
+<p><strong>The study says.</strong> <code>03-case-studies/customer-support.md</code> (line 62) and <code>experiments/dual-control/README.md</code> (line 74): “three step-limit terminations received zero”.</p>
+<p><strong>The files show.</strong> <code>replay.py</code> (line 25) gives zero to runs whose termination reason is either <code>max_steps</code> or <code>too_many_errors</code>. <code>replay.json</code> records only <code>early_termination: 3</code>, without saying which limit each run hit.</p>
+<p><strong>In this book.</strong> <a class="xref" href="case-support.html#how-a-run-is-graded">Chapter 21</a> says the three runs “ended at a limit (steps or errors)”. <strong>Effect:</strong> none.</p>
+<h3 id="six-failure-points">“Six failure points”</h3>
+<p><strong>The study says.</strong> <code>research-notes/open-questions.md</code> (line 112) mentions “the two local queue contracts at the six failure points”.</p>
+<p><strong>The files show.</strong> The recovery experiment has three crash points, each run against two queue contracts: six cells, not six failure points.</p>
+<p><strong>In this book.</strong> <a class="xref" href="open-questions.html#confidence-and-limits-of-this-edition">Appendix D</a> writes “the two local queue contracts at each of the three crash points (six cells in all)”. <strong>Effect:</strong> none.</p>
+<h3 id="the-rejectonce-option">The <code>reject_once</code> option</h3>
+<p><strong>The study says.</strong> <code>experiments/codex-protocol/README.md</code> (line 48): the client “selected the <code>reject_once</code> option advertised as <code>cancel</code>”.</p>
+<p><strong>The files show.</strong> <code>observed.json</code> (lines 128 to 141) stores only option IDs: <code>allow_once</code>, <code>accept_execpolicy_amendment</code> and <code>cancel</code> were offered, and <code>cancel</code> was sent. There is no <code>reject_once</code> in the record, so the option’s kind cannot be checked.</p>
+<p><strong>In this book.</strong> <a class="xref" href="experiments.html">Appendix B</a> writes “choosing the option advertised as <code>cancel</code>”. <strong>Effect:</strong> none.</p>
+<h3 id="eleven-real-systems">“Eleven real systems”</h3>
+<p><strong>The study says.</strong> The repository README (line 21): “Eleven real systems”.</p>
+<p><strong>The files show.</strong> The case-study index has eleven case chapters, which examine more than twenty named systems. The coding case alone covers Agentless, SWE-agent’s tools and Codex; the design case covers tldraw, VFLM, Design2Code and Sketch2Code. “Eleven” counts case studies, not systems.</p>
+<p><strong>In this book.</strong> The <a class="xref" href="preface.html">About this book</a> and the book’s description say “eleven case studies”. <strong>Effect:</strong> none.</p>
+<h2 id="scope-and-naming">Scope and naming</h2>
+<h3 id="two-codex-versions-eleven-months-apart">Two Codex versions, eleven months apart</h3>
+<p><strong>The study says.</strong> The coding case study and several building-harnesses chapters describe Codex internals from the source at commit <code>3684bc6</code>, which is Codex CLI 0.91.0 (January 2026). The codex-protocol experiment and the Codex chapter source describe the 0.175.0 binary at commit <code>e238de1</code> (December 2026). The research note <code>sources.md</code> (line 25) dates the first snapshot but does not name its version.</p>
+<p><strong>The files show.</strong> This is not a contradiction, but several chapters that rely on 0.91.0 do not name the version, so a reader can take a 0.91.0 internal for a property of the version that was run. The study did not re-check the 0.91.0 internals against 0.175.0.</p>
+<p><strong>In this book.</strong> <a class="xref" href="codex-worker.html#setup">Chapter 27</a> says that it describes 0.175.0 and lists the chapters that rely on 0.91.0. <a class="xref" href="experiments.html#a-real-codex-agent-with-a-deterministic-model-endpoint">Appendix B</a> and <a class="xref" href="sources.html#coding-context-and-execution">Appendix E</a> name both versions.</p>
+<p><strong>Effect.</strong> Treat any description of Codex’s turn loop, context handling or tool routing that cites <code>3684bc6</code> as true of January 2026. The design lessons drawn from it do not depend on the version, but the specific mechanism may have changed.</p>
+<h3 id="two-names-for-the-acp-adapter">Two names for the ACP adapter</h3>
+<p><strong>The study says.</strong> The README and the Claude Code chapter source link to the <code>zed-industries/claude-agent-acp</code> repository at a pinned commit.</p>
+<p><strong>The files show.</strong> The built adapter reports itself in <code>adapter.json</code> as <code>@agentclientprotocol/claude-agent-acp</code>, version 0.116.0. Both refer to the same pinned commit, but a reader searching for the package by the repository name may not find it.</p>
+<p><strong>In this book.</strong> <a class="xref" href="claude-code-worker.html#measured-at-the-adapter-boundary">Chapter 26</a> gives both names. The comparison figure in <a class="xref" href="antigravity-worker.html">Chapter 28</a> uses the shared part, <code>claude-agent-acp</code>. <strong>Effect:</strong> none.</p>
+<h3 id="the-serving-request-was-paraphrased">The serving request was paraphrased</h3>
+<p><strong>The study says.</strong> <code>04-building-on-existing-agents/open-weight-serving.md</code> (line 18) describes the request as “use the swatch lookup for magenta”.</p>
+<p><strong>The files show.</strong> <code>experiments/serving-boundary/probe.py</code> (line 16) sends “Use lookup_swatch to look up the color named magenta.” The real instruction names the tool. That is why the model’s prose reply in the no-tools request mentions <code>lookup_swatch</code>.</p>
+<p><strong>In this book.</strong> <a class="xref" href="open-weight-serving.html#setup">Chapter 30</a> quotes the probe’s exact instruction. <strong>Effect:</strong> it explains one observation that would otherwise look like the model inventing a tool name.</p>
+<h3 id="the-call-id-cannot-be-checked">The call ID cannot be checked</h3>
+<p><strong>The study says.</strong> The same chapter’s stage table (line 35): “a recognized name, parsed arguments, an assigned call ID and a normal stop can all coexist with an out-of-schema argument.”</p>
+<p><strong>The files show.</strong> The probe’s <code>summarize</code> function (lines 30 to 38) keeps only each call’s name and arguments, and the README (line 14) says call IDs were stripped. The committed result has no call ID.</p>
+<p><strong>In this book.</strong> <a class="xref" href="open-weight-serving.html#what-the-probe-checks-and-records">Chapter 30</a> drops the call ID from the lesson and lists it under the limits of the evidence. <strong>Effect:</strong> the lesson stands without it: a parsed, well-formed call can still carry an out-of-schema argument.</p>
+<h3 id="deferred-publisher-logged-3-posted-out-of-4">“Deferred publisher logged 3 posted out of 4”</h3>
+<p><strong>The study says.</strong> The delivery table in <code>04-building-on-existing-agents/github-action-case.md</code> (line 73) includes this row as if it were a log line.</p>
+<p><strong>The files show.</strong> No run, log or experiment in the study produced this count.</p>
+<p><strong>In this book.</strong> <a class="xref" href="github-action.html#what-counts-as-delivery">Chapter 29</a> words it as an example (“logged, for example, 3 posted out of 4”). <strong>Effect:</strong> none; the row illustrates a partial result, and the chapter now says so.</p>
+<h2 id="steps-and-terms-the-study-names-but-does-not-explain">Steps and terms the study names but does not explain</h2>
+<h3 id="an-unexplained-error-item-in-the-codex-command-job">An unexplained <code>error</code> item in the Codex command job</h3>
+<p>The codex-protocol experiment’s recorded command job (<code>observed.json</code>, lines 21 to 26) begins with an item of type <code>error</code>, ahead of the two command executions and the agent message. The probe keeps only item types (<code>probe.py</code>, lines 188 and 189), so the data cannot say what the error was. Neither the README nor the Codex chapter mentions it. The job still completed and returned the file contents to the model. <a class="xref" href="codex-worker.html#batch-control-through-the-cli">Chapter 27</a> reports the item types as recorded and draws no conclusion from them.</p>
+<h3 id="the-operation-key-and-the-example-record">The operation key and the example record</h3>
+<p><code>02-building-harnesses/01-design-method.md</code> (lines 82 to 85) says that three terms, including the <strong>operation key</strong>, “recur” in the example record shown just before. The record (lines 67 to 80) has a revision (<code>r17</code>) and allowed effects, but no operation-key field. Only the worked example (<code>09-worked-example.md</code>, line 60) says how the key relates to the record. <a class="xref" href="design-method.html#define-the-work-and-the-proof-together">Chapter 4</a> reads the record’s <code>intent: title-edit-218</code> as the identity the key is tied to, following the worked example.</p>
+<h3 id="opendesigns-finalization-and-untouched-check">OpenDesign’s finalization and “untouched” check</h3>
+<p><code>03-case-studies/opendesign.md</code> (lines 41 to 42, 56 and 64) says that “eligible outputs go through syntax finalization” and that “the designated entry file was not changed in this run”. It does not say what syntax finalization does, what makes an output eligible beyond passing the validator, or how the validator decides the entry file was untouched (a content hash and a modification time would give different guarantees). These details matter to the chapter’s argument about freshness. <a class="xref" href="case-opendesign.html#how-it-works">Chapter 18</a> names the steps without describing them and gives the hash-versus-timestamp point as the book’s own deduction, not as OpenDesign’s mechanism. The pinned source file <code>run-deliverable-validation.ts</code> (lines 227 to 365) would settle it.</p>
+<h3 id="3-of-90-matched-sign-comparisons-and-strict-accuracy">“3 of 90 matched-sign comparisons” and “strict accuracy”</h3>
+<p><code>02-building-harnesses/03-context-and-memory.md</code> (lines 56 and 57) and <code>03-case-studies/context.md</code> (lines 66 and 67) report these two results from a memory-propagation preprint without defining either term. A reader cannot tell what the 90 comparisons were, or whether 3 of 90 can be set against the 23 of 30 reported next to it. <a class="xref" href="context-and-memory.html#two-failures-loss-and-staleness">Chapter 6</a> quotes both exactly, does not compare them, and points to the preprint (arXiv 2612.11030, sections 2 and 4).</p>
+<h3 id="design2codes-reference-html">Design2Code’s reference HTML</h3>
+<p><code>03-case-studies/design.md</code> reports Design2Code’s revision scores for GPT-4o and Claude 3.5 Sonnet (lines 124 to 129). It then shows that the self-revision prompt included the reference HTML, citing the released GPT-4V code path (<code>gpt4v.py</code>, lines 166 to 196, line 133). The source itself says it cannot establish which code version produced the published runs. Its question 3 (line 211) later drops that qualification and states flatly that the self-revision condition included reference HTML. <a class="xref" href="case-design.html#design2code-revision-can-make-the-result-worse">Chapter 17</a> keeps the claim with its scope: privileged input is shown in the released GPT-4V code, and its link to the scored GPT-4o and Claude runs is not established. Question 3 is reworded to match.</p>
+<h3 id="two-rows-of-the-topology-table">Two rows of the topology table</h3>
+<p><code>03-case-studies/cross-domain-lessons.md</code> (lines 22 to 35) lists six control topologies and names the systems behind four of them. The rows for “open-ended work in an existing repo or scene” and “story-driven multi-shot work” have no named source. <a class="xref" href="cross-domain.html#match-control-topology-to-the-task">Chapter 24</a> keeps both rows and points them to the closest cases in the book (video for the story-driven row; coding, design and the actions chapter for the open-ended row). Its source note says these pointers are the book’s reading, not the source’s.</p>
+<h3 id="six-evidence-types-and-twelve-labels">Six evidence types and twelve labels</h3>
+<p><code>research-notes/method.md</code> (lines 76 to 87) lists six evidence types and calls the first “code observation”. The book uses twelve labels, which split the study’s types more finely: reproduction, re-analysis and demonstration are separate, and specifications, documentation and firsthand reports have their own labels. <a class="xref" href="method.html#how-the-evidence-labels-map-to-the-book">Appendix C</a> maps one onto the other.</p>
+<h3 id="the-open-questions-have-no-priorities">The open questions have no priorities</h3>
+<p><code>research-notes/open-questions.md</code> (line 3) says that “priority reflects how much a result could change a design choice”, but no question is given a priority. <a class="xref" href="open-questions.html">Appendix D</a> keeps the source’s order and says that the order is not a ranking.</p>
+<h2 id="citations-that-do-not-support-the-claim">Citations that do not support the claim</h2>
+<h3 id="a-cited-open-question-that-does-not-exist">A cited open question that does not exist</h3>
+<p><code>03-case-studies/search-and-skills.md</code> (line 127) cites <code>research-notes/open-questions.md</code> for a proposed experiment on labeling skills and testing retrieval separately from execution. The open-questions file has no such entry. <a class="xref" href="case-search-skills.html#an-open-experiment">Chapter 16</a> describes the experiment from the case study alone and labels it proposed.</p>
+<h3 id="a-cited-study-guide-passage-that-does-not-exist">A cited study-guide passage that does not exist</h3>
+<p><code>02-building-harnesses/05-verification-and-acceptance.md</code> (line 127) cites <code>06-study-guide/learning-path.md</code> for the recommendation to check a result with the next real task. The study guide does not discuss it. The same recommendation appears, uncited, in <code>08-observability-and-cost.md</code> (lines 102 to 110). <a class="xref" href="verification.html#check-the-result-with-the-next-real-task">Chapter 8</a> labels it as design advice.</p>
+<h3 id="a-mandatory-planner-the-cited-report-may-not-describe">A “mandatory planner” the cited report may not describe</h3>
+<p><code>02-building-harnesses/08-observability-and-cost.md</code> (line 95) says that “a context-reset heuristic or mandatory planner can lose its value on a stronger model”, citing Anthropic’s report on long-running application experiments. Three other files cite the same report: <code>03-context-and-memory.md</code> (line 117), <code>03-case-studies/context.md</code> (line 88) and <code>07-parallel-work.md</code> (line 98). They describe it as dropping explicit context resets for a different model and later simplifying sprint boundaries. No file in the study connects a planner to that report, and the book did not check the report itself. <a class="xref" href="observability-and-cost.html#model-upgrades-a-chance-to-remove-workarounds">Chapter 11</a> attributes only the context-reset and sprint-boundary changes to the report, and keeps “a mandatory planning step” as a general example of an aid worth re-testing after a model upgrade.</p>
+<h3 id="virtual-office-interventions">“Virtual-office interventions”</h3>
+<p><code>research-notes/open-questions.md</code> (line 117) lists “virtual-office interventions” among the evidence whose results depend on conditions. No chapter, case study, experiment or entry in the annotated sources describes a virtual-office study, so the book cannot say which work the phrase refers to. <a class="xref" href="open-questions.html#confidence-and-limits-of-this-edition">Appendix D</a> keeps the phrase as the note gives it, with a source note.</p>
+<h3 id="data-formulator-has-no-date">Data Formulator has no date</h3>
+<p><code>research-notes/sources.md</code> (line 177) gives Data Formulator neither a date nor a revision; it is the only such entry. <a class="xref" href="sources.html">Appendix E</a> gives the revision that the analytical-work experiment pinned (commit <code>5477f0e</code>, 15 August 2026) and says that the research note gives none.</p>
+<h2 id="what-would-close-these-gaps">What would close these gaps</h2>
+<p>Most of these notes could be closed with small changes to the study’s repository. In order of how much they would strengthen the evidence:</p>
+<ol>
+<li><strong>Commit the printed output</strong> of the certificate check, the FilmAgent script audit, the editability probe and the Agentless replay, next to each README. These are the only key numbers in the book that rest on prose.</li>
+<li><strong>Name the Codex version</strong> in every chapter that cites commit <code>3684bc6</code>, and re-check the turn-loop description against 0.175.0.</li>
+<li><strong>Record the missing fields</strong>: the termination reason of each early-stopped support run, the per-basis task counts and the failing task IDs, the detail of the Codex <code>error</code> item, the per-run scores of the repeated SWE-Agent runs, and the rendered prompt of the serving probe.</li>
+<li><strong>Fix the labels and wording</strong> in the chapter sources so they match the experiment index: “our reproduction” against “demonstration” and “re-analysis”, “15 model labels”, “eleven case studies”, “three crash points”, and the description of OpenAI’s selection, checked against OpenAI’s own page.</li>
+<li><strong>Fix the citations</strong>: the missing open question, the study-guide citation, the “mandatory planner” example, the “virtual-office interventions” reference, the Data Formulator date, and a source for the two unsourced topology rows.</li>
+<li><strong>Explain the named steps</strong>: OpenDesign’s finalization and untouched check, the two terms from the memory preprint, and the operation key’s place in the example record.</li>
+</ol>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="sources.html"><span class="pn-dir">Previous</span><span class="pn-title">Appendix E. Annotated sources</span></a><span></span></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

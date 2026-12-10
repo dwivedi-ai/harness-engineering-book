@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this book · Harness Engineering</title>
+<meta name="description" content="This book teaches you to design the software around a language model that makes it a working agent. It explains the ideas from first principles, turns them into a design method, and tests them against eleven case studies and a set of experiments you can rerun. This preface explains who the book is for, how it is organized, how to read the evidence labels, and how to study it.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">About this book</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#who-this-book-is-for">Who this book is for</a></li><li class="toc-l2"><a href="#how-the-book-is-organized">How the book is organized</a></li><li class="toc-l2"><a href="#reading-paths">Reading paths</a></li><li class="toc-l2"><a href="#five-ideas-that-run-through-the-book">Five ideas that run through the book</a></li><li class="toc-l2"><a href="#what-the-evidence-is-and-what-it-is-not">What the evidence is, and what it is not</a></li><li class="toc-l2"><a href="#evidence-labels">Evidence labels</a></li><li class="toc-l2"><a href="#conventions">Conventions</a></li><li class="toc-l2"><a href="#how-to-study-this-book">How to study this book</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  
+  
+  <h1>About this book</h1>
+  <p class="chapter-summary">This book teaches you to design the software around a language model that makes it a working agent. It explains the ideas from first principles, turns them into a design method, and tests them against eleven case studies and a set of experiments you can rerun. This preface explains who the book is for, how it is organized, how to read the evidence labels, and how to study it.</p>
+  <div class="chapter-meta">9 min read</div>
+</header>
+<article class="prose">
+<p>A language model only turns input into output. Everything else an agent needs is built around it. Something has to choose what the model sees and carry out the actions it proposes. It has to remember what happened, recover when a process dies, and decide when the work is actually done. In this book that software is called the <strong>agent harness</strong>, and designing it well is called <strong>harness engineering</strong>.</p>
+<p>Here is the kind of problem the book is about. A Matplotlib user reported that a hidden 3D axes still appeared in a rendered figure. An automated repair system produced a patch that stopped drawing the hidden axes, and the benchmark accepted it. But the system’s own generated test said the fix had failed, because that test expected the axes to disappear from an internal list, not from the picture. Both checks looked at real state, but only one of them looked at what the user cared about. The model did nothing wrong here. The harness decided which evidence counted. <a class="xref" href="what-is-a-harness.html">Chapter 1</a> tells this story in full and uses it to define the harness precisely.</p>
+<p>The book is a rewrite of a research study on harness engineering, carried out in December 2026. The study read primary sources (papers, released code at pinned revisions and builders’ own accounts), reproduced or re-analyzed several published results, and built small experiments to expose specific failure mechanisms. The book keeps all of that material and explains it so that an engineer can learn from it without reading anything else.</p>
+<h2 id="who-this-book-is-for">Who this book is for</h2>
+<p>The book is written for working software engineers. You should be comfortable with programming, Git, HTTP APIs, databases, tests and processes. You do not need to have built an agent before, and you do not need a machine learning background: the book treats the model as a component with known inputs and outputs and is about everything around it.</p>
+<p>When you have studied the book, you should be able to do the following:</p>
+<ul>
+<li>Look at any agent system and say what it lets the model see, what it lets the model change, what survives a crash, and who decides that the work is done.</li>
+<li>Design each of those parts for a new product: the tool interfaces, the context the model receives, the durable records that make recovery possible, the checks that decide acceptance, and the permission boundaries.</li>
+<li>Decide whether to build your own loop on a model API or to embed an existing agent such as Claude Code, Codex or Antigravity as a worker, and know what each choice costs you.</li>
+<li>Judge a claim that one harness is better than another, and design a comparison that would actually settle it.</li>
+</ul>
+<h2 id="how-the-book-is-organized">How the book is organized</h2>
+<p>The book has six parts and a set of appendices.</p>
+<figure class="tbl" id="tab-parts" data-label="Table 1"><figcaption><span class="fig-label">Table 1.</span> <strong>The parts of the book.</strong> Each part builds on the ones before it, but the case studies and the chapters on existing agents can be read in any order once you have read Parts I and II.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it covers</th>
+<th>Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I. Foundations</td>
+<td>What a harness is and how it differs from the model, runtime and evaluator; the loop of observing, acting and verifying; where an agent’s capability really comes from.</td>
+<td><a class="xref" href="what-is-a-harness.html">Chapter 1</a> to <a class="xref" href="where-capability-comes-from.html">Chapter 3</a></td>
+</tr>
+<tr>
+<td>II. Building a harness</td>
+<td>A design method, then one chapter per design concern: tool interfaces, context and memory, crash recovery, verification, authority, parallel work, and observability and cost. It ends with one task followed end to end.</td>
+<td><a class="xref" href="design-method.html">Chapter 4</a> to <a class="xref" href="worked-example.html">Chapter 12</a></td>
+</tr>
+<tr>
+<td>III. Case studies</td>
+<td>Eleven case studies of real systems in coding, durable execution, context management, program search, visual design, video, robotics, customer support, research writing and data analysis. Each system is examined for what its harness can see, change and prove. A final chapter collects the lessons that carry across domains.</td>
+<td><a class="xref" href="case-coding.html">Chapter 13</a> to <a class="xref" href="cross-domain.html">Chapter 24</a></td>
+</tr>
+<tr>
+<td>IV. Building on existing agents</td>
+<td>Whether to call a model API directly, embed Claude Code, Codex or Antigravity as a worker, or serve an open-weight model, and what each choice means for tools, permissions and resuming work. Includes a production case from a GitHub integration.</td>
+<td><a class="xref" href="existing-agents.html">Chapter 25</a> to <a class="xref" href="open-weight-serving.html">Chapter 30</a></td>
+</tr>
+<tr>
+<td>V. Evaluation</td>
+<td>How to compare two harnesses fairly: controls, budgets, repeated trials, and what a benchmark score can and cannot tell you.</td>
+<td><a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
+</tr>
+<tr>
+<td>VI. Study guide</td>
+<td>A course through the book in six lessons, with exercises, worked answers and a capstone design project.</td>
+<td><a class="xref" href="study-guide.html">Chapter 32</a></td>
+</tr>
+<tr>
+<td>Appendices</td>
+<td>The glossary, every experiment in a uniform format, the research method, open questions, annotated sources, and notes on contradictions found in the source material.</td>
+<td><a class="xref" href="glossary.html">Appendix A</a> to <a class="xref" href="source-notes.html">Appendix F</a></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Every chapter in Parts I to V ends the same way, and the study guide in Part VI puts its questions inside each lesson instead. A <strong>Key takeaways</strong> box lists the points to remember. A <strong>Check your understanding</strong> section asks questions with worked answers hidden behind a “Show answer” button; try each question before you open the answer. A <strong>Sources</strong> section lists the primary sources the chapter relies on.</p>
+<h2 id="reading-paths">Reading paths</h2>
+<p>The book is written to be read in order, and that is the best way to study it. If you have a specific goal, these shorter paths work too.</p>
+<ul>
+<li><strong>New to the topic.</strong> Read Part I in order, then <a class="xref" href="design-method.html">Chapter 4, <em>A method for designing a harness</em></a> and <a class="xref" href="worked-example.html">Chapter 12, <em>Worked example: from a title edit to delivery</em></a>. Then pick two case studies from different domains, such as <a class="xref" href="case-coding.html">coding</a> and <a class="xref" href="case-design.html">design</a>.</li>
+<li><strong>Building an agent product now.</strong> Start with <a class="xref" href="design-method.html">Chapter 4, <em>A method for designing a harness</em></a> and <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>. Then read the Part II chapter that matches your biggest risk: <a class="xref" href="execution-and-recovery.html">recovery</a>, <a class="xref" href="verification.html">verification</a> or <a class="xref" href="authority-and-safety.html">authority</a>.</li>
+<li><strong>Researching or benchmarking agents.</strong> Read <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a>, then <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>, then the <a class="xref" href="open-questions.html">open questions</a>.</li>
+<li><strong>Learning by doing.</strong> Follow <a class="xref" href="study-guide.html">Chapter 32, <em>A course in harness engineering</em></a>. Each lesson names the chapters and experiments it needs.</li>
+</ul>
+<h2 id="five-ideas-that-run-through-the-book">Five ideas that run through the book</h2>
+<p>The chapters cover many systems, but the same five ideas keep coming back. It helps to know them before you start.</p>
+<ol>
+<li><strong>A harness decides what the model can see, what it can change, what survives an interruption and what counts as done.</strong> Most failures that look like model failures are really failures at one of these four points.</li>
+<li><strong>A passing check only proves what it observed.</strong> A test, a screenshot or a judge’s vote can pass while missing the property the user needed. Good evidence is evidence that can tell the good outcome apart from the failure that matters.</li>
+<li><strong>Evidence has a timestamp.</strong> A check applies to one revision of one world. Later edits, concurrent workers and changed preferences can make it stale.</li>
+<li><strong>Retries are only safe if effects have identities.</strong> After a crash, a harness often cannot tell whether an external action happened. <a class="gloss" href="glossary.html#idempotency-operation-key" data-tip="Idempotency / operation key: A stable, durable identity for one authorized intent, carried through retries so that a provider can recognize a repeated request and deduplicate it. A fresh random ID per retry, or a hash of the payload alone, does not serve this purpose.">Operation keys</a> (a stable identity for each intended effect) and <a class="gloss" href="glossary.html#receipt" data-tip="Receipt: Evidence from the party that performed an effect, such as a provider, a service or an artifact store, that the effect happened. A model's completion message or a promise in a transcript is not a receipt.">receipts</a> (the external system’s record that the effect happened) turn that uncertainty into something the harness can recover from.</li>
+<li><strong>No single architecture is best.</strong> A bounded search over candidate patches, a live visual editor and a multi-step video pipeline need different control loops. The right design depends on what the world can tell the agent.</li>
+</ol>
+<h2 id="what-the-evidence-is-and-what-it-is-not">What the evidence is, and what it is not</h2>
+<p>The book combines three kinds of evidence.</p>
+<ul>
+<li><strong>Primary sources.</strong> Papers, released code read at pinned commits, and builders’ accounts of their own systems. These were read critically, and builder accounts are treated as reports, not as controlled results.</li>
+<li><strong>Reproductions and re-analyses done for this study.</strong> These include replaying a released coding ranker exactly (all 300 submitted patches reproduced), re-analyzing 7,296 archived customer-support trials, joining 1,069 human and model-judge comparisons of video pairs, and checking a published FunSearch result with an independent checker.</li>
+<li><strong>Controlled demonstrations.</strong> Small, deterministic fixtures, for example killing and resuming a checkpointed worker, or rendering the same title as editable and as flattened text. A demonstration shows that a failure can happen and how it happens. It does not show how often it happens.</li>
+</ul>
+<p>Some things were outside the study’s scope: new runs of frontier models, commercial video generation, and trials with human users. <a class="xref" href="open-questions.html">Appendix D, <em>Open questions</em></a> describes the experiments that would close those gaps.</p>
+<h2 id="evidence-labels">Evidence labels</h2>
+<p>Every empirical claim in the book carries a small label that says what kind of evidence supports it. The labels matter because each kind of evidence reaches only so far. A number measured by a paper’s authors belongs to their workload and controls. A behavior read from source code belongs to that revision of the code. A demonstration shows a mechanism, not a frequency. Hover over a label anywhere in the book to see its meaning, or click it to come back to this table.</p>
+<figure class="tbl" id="tab-evidence-labels" data-label="Table 2"><figcaption><span class="fig-label">Table 2.</span> <strong>The evidence labels and how far each one reaches.</strong> When you rely on a claim, check its label first.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Label</th>
+<th>What it means</th>
+<th>How far it reaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a class="ev ev-measured" href="preface.html#evidence-labels" data-tip="A number the original authors measured under their own workload and controls.">Measured by the authors</a></td>
+<td>A number the original authors measured in their own experiments.</td>
+<td>Their reported workload, models and controls. It may not hold under different conditions.</td>
+</tr>
+<tr>
+<td><a class="ev ev-builder" href="preface.html#evidence-labels" data-tip="A builder’s account of a deployed or internal system. Useful, but not independently observable.">Builder report</a></td>
+<td>A company’s or team’s account of its own system.</td>
+<td>What they say they built and observed. Outsiders usually cannot check it.</td>
+</tr>
+<tr>
+<td><a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a></td>
+<td>Something this study ran or observed itself.</td>
+<td>The local setup the experiment describes. Its fixtures and commands are in the repository.</td>
+</tr>
+<tr>
+<td><a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a></td>
+<td>This study re-counted, replayed or joined data that others released.</td>
+<td>The released data. The analysis can be rerun from the repository.</td>
+</tr>
+<tr>
+<td><a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></td>
+<td>A small fixture built to expose one mechanism.</td>
+<td>Shows that a failure can happen and how. Says nothing about how often.</td>
+</tr>
+<tr>
+<td><a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a></td>
+<td>Read directly from released code at a pinned revision.</td>
+<td>That snapshot of the code. Later versions may behave differently.</td>
+</tr>
+<tr>
+<td><a class="ev ev-spec" href="preface.html#evidence-labels" data-tip="What a published specification says a system should do.">Specification</a></td>
+<td>What a published specification says.</td>
+<td>What a conforming system should do, not what any particular system does.</td>
+</tr>
+<tr>
+<td><a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a></td>
+<td>What a vendor’s documentation states.</td>
+<td>The documented behavior. Undated documentation is marked as such.</td>
+</tr>
+<tr>
+<td><a class="ev ev-firsthand" href="preface.html#evidence-labels" data-tip="Reports from users. Not a controlled measurement.">Firsthand accounts</a></td>
+<td>Reports from users.</td>
+<td>Individual experiences, not a controlled measurement.</td>
+</tr>
+<tr>
+<td><a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a></td>
+<td>Advice derived from the evidence.</td>
+<td>It states its assumptions. It is a recommendation, not a measured result.</td>
+</tr>
+<tr>
+<td><a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a></td>
+<td>A conclusion reasoned from how a system works.</td>
+<td>As strong as its stated assumptions. Not measured.</td>
+</tr>
+<tr>
+<td><a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a></td>
+<td>An experiment the study proposes but has not run.</td>
+<td>Not evidence yet.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Dates also matter. A paper’s publication date, a code revision and a product’s current behavior answer different questions, so the book gives the date or revision that each claim refers to. The study itself began on 10 December 2026, and “today” in the book means that date.</p>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li><strong>Figures and tables</strong> are numbered within each chapter (Figure 3.2 is the second figure in Chapter 3). In charts, hover over a bar or mark to see its exact value. Every chart has a <strong>Show the data</strong> link under it that opens the numbers as a table.</li>
+<li><strong>Glossary terms</strong> appear as dotted links. Hover to see a short definition; click to open <a class="xref" href="glossary.html">the glossary</a>.</li>
+<li><strong>Repository links</strong> point to files in the study’s repository, such as an experiment’s README or its data. Each experiment is explained in full in one chapter and summarized in <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a>, which also tells you how to rerun it.</li>
+<li><strong>Notes on the source.</strong> The study is not perfect. Where its files contradict each other or leave a gap, the book says so in a box titled “Note on the source”, states which reading it uses, and lists every such case in <a class="xref" href="source-notes.html">Appendix F, <em>Notes on the source material</em></a>.</li>
+<li><strong>Dark mode</strong> is available from the button at the top right of every page.</li>
+</ul>
+<h2 id="how-to-study-this-book">How to study this book</h2>
+<p>The book is dense on purpose. Each chapter packs in the mechanisms, numbers and caveats from its sources, and it rewards slow reading. A good way to study a chapter is to read it once straight through, then go back to its figures and make sure you can explain each one in your own words, then answer the questions at the end before opening the answers. When a chapter reports an experiment, open the experiment’s folder in the repository and look at the data. Most experiments commit their output next to the script that produced it, and <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a> says what each one needs if you want to rerun it.</p>
+<p>The most useful habit to build is the one the case studies practice: for any agent system you meet, ask what it lets the model see, what it lets the model change, what it keeps when a process dies, and what evidence it accepts as proof that the work is done. If you can answer those four questions for a system, and say how you would check each answer, you understand its harness.</p>
+
+</article>
+<nav class="prevnext"><span></span><a class="pn pn-next" href="what-is-a-harness.html"><span class="pn-dir">Next</span><span class="pn-title">Chapter 1. What is an agent harness?</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

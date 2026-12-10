@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12. Worked example: from a title edit to delivery · Harness Engineering</title>
+<meta name="description" content="One small request, to shorten a video's opening title while keeping it editable and keeping the original timing and audio, followed through every step of a harness. The request becomes an intent record owned by the application, then a candidate edit on a branch, cheap checks, a render treated as an external effect, verification of the preview the user will receive, reconciliation with a concurrent change, and delivery with evidence. Each step closes a specific gap between &quot;the agent said it was done&quot; and &quot;the user got what they asked for&quot;.">
+<script src="assets/fonts.js"></script>
+<link rel="stylesheet" href="assets/book.css">
+<script>(function(){try{var t=localStorage.getItem('book-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+</head>
+<body class="chapter-page">
+<header class="topbar">
+  <a class="topbar-title" href="index.html">Harness Engineering</a>
+  <span class="topbar-sep">/</span><span class="topbar-current">Chapter 12 · Worked example: from a title edit to delivery</span>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="index.html#contents">Contents</a>
+  <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span class="theme-icon"></span></button>
+</header>
+<div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+<div class="layout">
+<aside class="sidebar"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li class="toc-l2"><a href="#the-request">The request</a></li><li class="toc-l2"><a href="#step-0-turn-the-brief-into-operations-and-evidence">Step 0: Turn the brief into operations and evidence</a></li><li class="toc-l2"><a href="#the-intent-record">The intent record</a></li><li class="toc-l2"><a href="#how-the-tools-talk-to-the-harness">How the tools talk to the harness</a></li><li class="toc-l2"><a href="#the-six-steps-from-proposal-to-delivery">The six steps from proposal to delivery</a></li><li class="toc-l3"><a href="#step-1-edit-a-candidate">Step 1: Edit a candidate</a></li><li class="toc-l3"><a href="#step-2-validate-structure-cheaply">Step 2: Validate structure cheaply</a></li><li class="toc-l3"><a href="#step-3-treat-rendering-as-an-external-effect">Step 3: Treat rendering as an external effect</a></li><li class="toc-l3"><a href="#step-4-verify-what-the-user-will-receive">Step 4: Verify what the user will receive</a></li><li class="toc-l3"><a href="#step-5-handle-concurrent-change-before-delivery">Step 5: Handle concurrent change before delivery</a></li><li class="toc-l3"><a href="#step-6-report-the-evidence">Step 6: Report the evidence</a></li><li class="toc-l2"><a href="#when-this-is-worth-it">When this is worth it</a></li><li class="toc-l2"><a href="#a-follow-up-when-the-user-says-continue">A follow-up: when the user says “continue”</a></li><li class="toc-l2"><a href="#check-your-understanding">Check your understanding</a></li><li class="toc-l2"><a href="#sources">Sources</a></li></ol></nav></aside>
+<main class="chapter">
+<header class="chapter-header">
+  <div class="chapter-part">Part II · Building a harness</div>
+  <div class="chapter-number">Chapter 12</div>
+  <h1>Worked example: from a title edit to delivery</h1>
+  <p class="chapter-summary">One small request, to shorten a video’s opening title while keeping it editable and keeping the original timing and audio, followed through every step of a harness. The request becomes an intent record owned by the application, then a candidate edit on a branch, cheap checks, a render treated as an external effect, verification of the preview the user will receive, reconciliation with a concurrent change, and delivery with evidence. Each step closes a specific gap between “the agent said it was done” and “the user got what they asked for”.</p>
+  <div class="chapter-meta">16 min read</div>
+</header>
+<article class="prose">
+<p>A user is editing an existing video sequence. They write:</p>
+<blockquote>
+<p>“Shorten the opening title to ‘Winter Light’, keep it editable, and give me a preview with the original timing and audio.”</p>
+</blockquote>
+<p>This chapter follows that one sentence all the way through a harness: to a recorded intent, a candidate edit, a render, verification, a concurrent change, and delivery. Each step exists to close a specific gap between “the agent said it was done” and “the user got what they asked for”. Seeing all the steps together shows how the ideas in <a class="xref" href="design-method.html">Chapter 4</a> through <a class="xref" href="observability-and-cost.html">Chapter 11</a> fit into one design: the tool contract from <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a>, durable state from <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>, operation identity from <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a>, end-to-end checks from <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and authority from <a class="xref" href="authority-and-safety.html">Chapter 9, <em>Authority and safety</em></a>.</p>
+<p>The design and the record below are <strong>illustrative</strong> <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a>. They combine native editability, end-to-end checks and distributed recovery in one place. A real product would adopt only the parts it needs, and the section <a class="xref" href="worked-example.html#when-this-is-worth-it">When this is worth it</a> gives a way to decide which.</p>
+<h2 id="the-request">The request</h2>
+<p>The sentence carries four requirements and one implicit permission:</p>
+<figure class="tbl" id="tab-request" data-label="Table 12.1"><figcaption><span class="fig-label">Table 12.1.</span> <strong>What the user’s sentence asks for.</strong> Four requirements the harness must check, and one permission it may infer.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What the user said</th>
+<th>What it means for the harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Winter Light”</td>
+<td>Exact text. Close is not good enough.</td>
+</tr>
+<tr>
+<td>“keep it editable”</td>
+<td>The result must remain a native, editable text object, not text flattened into pixels.</td>
+</tr>
+<tr>
+<td>“original timing”</td>
+<td>Timeline ranges must match the current version.</td>
+</tr>
+<tr>
+<td>“and audio”</td>
+<td>The audio track must match the current version.</td>
+</tr>
+<tr>
+<td>“give me a preview”</td>
+<td>Permission to create a candidate and render a <strong>private</strong> preview. Not permission to publish.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>A sensible product can infer permission to create an editable candidate and a private preview, because that is what the user asked to see. External publication, if it is ever requested, needs a separate authorization decision (<a class="xref" href="authority-and-safety.html">Chapter 9, <em>Authority and safety</em></a>).</p>
+<h2 id="step-0-turn-the-brief-into-operations-and-evidence">Step 0: Turn the brief into operations and evidence</h2>
+<p>Before editing anything, the harness resolves what the words refer to.</p>
+<p><strong>Resolve the objects.</strong> Find the title object, its parent sequence, the affected shot interval, the font assets and the audio track. Each of these is something a later step will read, change or compare against.</p>
+<p><strong>Ask only when it matters.</strong> Suppose there are two plausible “opening title” objects, and changing the wrong one would cause rework. Show their thumbnails and ask which one is intended. If the request names an object unambiguously, a routine clarification would only delay the edit. The rule is to ask when a wrong guess is costly and a short answer from the user removes it.</p>
+<p><strong>Separate hard requirements from preferences.</strong> The non-negotiable properties are exact copy, native editability, timing and audio. A preference such as “still feels centered” is different: no test can decide it, but a person can review it against side-by-side renders. Record it as a <strong>judgment</strong>, with the reviewer’s identity and scope, not as a pass/fail test. Otherwise one of two things goes wrong: the harness invents a pixel test for “centered” and treats its result as the user’s opinion, or the preference is dropped because it has no test.</p>
+<p><em>Why this step exists:</em> every later check needs a precise target. “The title” is not checkable. <code>title-4</code> at revision <code>r17</code> is.</p>
+<h2 id="the-intent-record">The intent record</h2>
+<p>The application, not the model, owns a compact record of what was asked and what counts as proof:</p>
+<pre class="code"><code class="hljs language-yaml"><span class="hljs-attr">intent:</span> <span class="hljs-string">title-edit-218</span>
+<span class="hljs-attr">actor:</span> <span class="hljs-string">editing-user</span>
+<span class="hljs-attr">allowed_effects:</span> [<span class="hljs-string">create_candidate</span>, <span class="hljs-string">render_private_preview</span>]
+<span class="hljs-attr">target:</span> {<span class="hljs-attr">sequence:</span> <span class="hljs-string">S</span>, <span class="hljs-attr">base_revision:</span> <span class="hljs-string">r17</span>, <span class="hljs-attr">object:</span> <span class="hljs-string">title-4</span>}
+<span class="hljs-attr">requirements:</span>
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">id:</span> <span class="hljs-string">copy</span>, <span class="hljs-attr">type:</span> <span class="hljs-string">exact_text</span>, <span class="hljs-attr">expected:</span> <span class="hljs-string">Winter</span> <span class="hljs-string">Light</span>}
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">id:</span> <span class="hljs-string">structure</span>, <span class="hljs-attr">type:</span> <span class="hljs-string">editable_text_node</span>, <span class="hljs-attr">expected:</span> <span class="hljs-string">title-4</span>}
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">id:</span> <span class="hljs-string">pacing</span>, <span class="hljs-attr">type:</span> <span class="hljs-string">compare_timeline_ranges</span>, <span class="hljs-attr">against:</span> <span class="hljs-string">r17</span>}
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">id:</span> <span class="hljs-string">sound</span>, <span class="hljs-attr">type:</span> <span class="hljs-string">compare_audio_track</span>, <span class="hljs-attr">against:</span> <span class="hljs-string">r17</span>}
+<span class="hljs-attr">observations:</span>
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">kind:</span> <span class="hljs-string">object_tree</span>, <span class="hljs-attr">revision:</span> <span class="hljs-string">r17</span>, <span class="hljs-attr">source:</span> <span class="hljs-string">editor</span>}
+  <span class="hljs-bullet">-</span> {<span class="hljs-attr">kind:</span> <span class="hljs-string">baseline_export</span>, <span class="hljs-attr">revision:</span> <span class="hljs-string">r17</span>, <span class="hljs-attr">source:</span> <span class="hljs-string">renderer</span>, <span class="hljs-attr">asset:</span> <span class="hljs-string">preview-91</span>}
+</code></pre>
+<p>Reading it line by line:</p>
+<figure class="tbl" id="tab-intent-fields" data-label="Table 12.2"><figcaption><span class="fig-label">Table 12.2.</span> <strong>The fields of the intent record.</strong> What each field means and the failure it guards against.</figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+<th>Why it is there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>intent</code></td>
+<td>A stable ID for this user request</td>
+<td>The [[g:operation-key</td>
+</tr>
+<tr>
+<td><code>actor</code></td>
+<td>Who asked</td>
+<td>Authority is checked against a real user, not the model</td>
+</tr>
+<tr>
+<td><code>allowed_effects</code></td>
+<td>What the harness may do</td>
+<td>Creating a candidate and a private preview. Publishing is absent.</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>Sequence, base revision, object</td>
+<td>A <strong>revision</strong> names the immutable input the operation reads. Later steps compare against <code>r17</code>.</td>
+</tr>
+<tr>
+<td><code>requirements</code></td>
+<td>One entry per hard requirement, each with a check type</td>
+<td>These are the acceptance tests. Each says what it compares against.</td>
+</tr>
+<tr>
+<td><code>observations</code></td>
+<td>Evidence already gathered about the baseline</td>
+<td>The object tree and a baseline export of <code>r17</code> give later checks something to compare to</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Notice what the record does not contain. There is no requirement for “feels centered”, because that is a judgment, not a test. There is no <code>publish</code> in <code>allowed_effects</code>, because the user did not ask for it. And the record is owned by the application, so the model cannot widen its own permissions by writing a different record.</p>
+<p>One rule sits on top of the record: <strong>neither a tool receipt nor the model’s completion message authorizes publication.</strong> A receipt says a tool did something. A completion message says the model thinks it is finished. Neither is the user granting a new effect.</p>
+<h2 id="how-the-tools-talk-to-the-harness">How the tools talk to the harness</h2>
+<p>The steps below assume a tool interface along the lines described in <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a>:</p>
+<ul>
+<li>A <strong>read</strong> returns a native ID, revision, <a class="gloss" href="glossary.html#provenance" data-tip="Provenance: Where a fact came from and which version of the source it reflects. For example, &quot;job J was accepted&quot; has a provenance: the render service's response, at a particular time, to a particular request.">provenance</a>, visibility scope, and a handle to the full result.</li>
+<li>A <strong>write</strong> states intent, target, expected version, parameters, permitted scope and expected effect. The executor validates it, then performs a <a class="gloss" href="glossary.html#conditional-update" data-tip="Conditional update: A write that takes effect only if the target is still at the expected version; otherwise nothing changes. Databases call the same idea compare-and-set or optimistic concurrency.">conditional update</a> or enqueues a job.</li>
+<li>Every write returns a <a class="gloss" href="glossary.html#typed-outcome" data-tip="Typed outcome: A structured result from a write that says what happened, such as rejected, stale, pending, applied or unknown, instead of a bare success. A successful transport response can carry any of these.">typed outcome</a>: <code>rejected</code>, <code>stale</code>, <code>pending</code>, <code>applied</code> or <code>unknown</code>. A successful transport response can carry any of those.</li>
+<li>Errors are actionable, for example: “target moved under a new parent, read these two nodes.”</li>
+</ul>
+<p>The raw response is saved with access controls. Only the relevant fields go into the next model call.</p>
+<h2 id="the-six-steps-from-proposal-to-delivery">The six steps from proposal to delivery</h2>
+<p><a class="xref" href="#fig-six-steps">Figure 12.1</a> shows the control flow: two places where the harness loops back, and one place where it stops. <a class="xref" href="#fig-title-sequence">Figure 12.2</a> then follows the same task message by message, showing which component does what at each step.</p>
+<figure class="fig wide" id="fig-six-steps"><div class="fig-body"><svg viewBox="0 0 900 296" role="img" aria-label="Six steps: edit a candidate on a branch of r17, run cheap checks (on failure, edit again), render as an external effect, verify the decoded preview, then check whether the base moved. If it moved to r18, compare read and write sets, reapply or recompute, and verify again. Otherwise deliver with evidence or an explicit failure." xmlns="http://www.w3.org/2000/svg"><defs><marker id="fig-six-steps-ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-six-steps-ah-base-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker></defs><path class="d-arrow " d="M132,89 L168,89" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M302,89 L338,89" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M472,89 L508,89" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M642,89 L678,89" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M236,56 L236,32 Q236,24 228,24 L74,24 Q66,24 66,32 L66,54" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M830,122 L830,212" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M711.9,122 L711.9,239 Q711.9,247 703.9,247 L668,247" marker-end="url(#fig-six-steps-ah-base)"/><path class="d-arrow " d="M576,214 L576,124" marker-end="url(#fig-six-steps-ah-base)"/><g><rect class="d-box " x="0" y="56" width="132" height="66" rx="8"/><text class="d-text" x="66" y="85.22" text-anchor="middle" style="font-size:13.5px">1. Edit a candidate</text><text class="d-sub" x="66" y="102.42" text-anchor="middle" style="font-size:12px">on a branch of r17</text></g><g><rect class="d-box " x="170" y="56" width="132" height="66" rx="8"/><text class="d-text" x="236" y="77.11999999999999" text-anchor="middle" style="font-size:13.5px">2. Cheap checks</text><text class="d-sub" x="236" y="94.32" text-anchor="middle" style="font-size:12px">structure, ranges,</text><text class="d-sub" x="236" y="110.52" text-anchor="middle" style="font-size:12px">audio reference</text></g><g><rect class="d-box " x="340" y="56" width="132" height="66" rx="8"/><text class="d-text" x="406" y="77.11999999999999" text-anchor="middle" style="font-size:13.5px">3. Render</text><text class="d-sub" x="406" y="94.32" text-anchor="middle" style="font-size:12px">as an external</text><text class="d-sub" x="406" y="110.52" text-anchor="middle" style="font-size:12px">effect</text></g><g><rect class="d-box " x="510" y="56" width="132" height="66" rx="8"/><text class="d-text" x="576" y="77.11999999999999" text-anchor="middle" style="font-size:13.5px">4. Verify</text><text class="d-sub" x="576" y="94.32" text-anchor="middle" style="font-size:12px">the decoded</text><text class="d-sub" x="576" y="110.52" text-anchor="middle" style="font-size:12px">preview</text></g><g><rect class="d-box " x="680" y="56" width="220" height="66" rx="8"/><text class="d-text bold" x="790" y="85.22" text-anchor="middle" style="font-size:13.5px">5. Has the base moved?</text><text class="d-sub" x="790" y="102.42" text-anchor="middle" style="font-size:12px">since r17</text></g><g><rect class="d-box warm" x="486" y="214" width="180" height="66" rx="8"/><text class="d-text" x="576" y="235.12" text-anchor="middle" style="font-size:13.5px">Compare read and</text><text class="d-sub" x="576" y="252.32000000000002" text-anchor="middle" style="font-size:12px">write sets; reapply</text><text class="d-sub" x="576" y="268.52" text-anchor="middle" style="font-size:12px">or recompute</text></g><g><rect class="d-box green" x="760" y="214" width="140" height="66" rx="8"/><text class="d-text" x="830" y="235.12" text-anchor="middle" style="font-size:13.5px">6. Deliver</text><text class="d-sub" x="830" y="252.32000000000002" text-anchor="middle" style="font-size:12px">with evidence, or an</text><text class="d-sub" x="830" y="268.52" text-anchor="middle" style="font-size:12px">explicit failure</text></g><text class="d-label" x="320" y="82" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">pass</text><text class="d-label" x="152" y="17" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">fail: edit again</text><text class="d-label" x="838.0204347825676" y="171.00000009451793" text-anchor="start" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">no</text><text class="d-label" x="719.9" y="165.67" text-anchor="start" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">yes: r18</text><text class="d-label" x="584" y="173" text-anchor="start" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">verify again</text></svg></div><figcaption><p><span class="fig-label">Figure 12.1.</span> <strong>The six steps and their two loops.</strong> A candidate that fails the cheap checks goes back to editing before any render is paid for. If the document’s base revision moved while the candidate was being made, the harness reconciles the change and verifies again before delivering. <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a></p>
+</figcaption></figure>
+<figure class="fig wide" id="fig-title-sequence"><div class="fig-body"><svg viewBox="0 0 900 968" role="img" aria-label="Sequence of the title edit: the request is resolved and the intent saved; the model proposes an edit written on a branch of r17; cheap checks pass; the render is submitted under an operation ID, times out, and is found by lookup; the preview is verified; the base moves to r18 and is reconciled with a conditional commit; the editable title, preview and evidence are delivered, with the centering judgment left open." xmlns="http://www.w3.org/2000/svg"><defs><marker id="fig-title-sequence-ah-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-title-sequence-ah-base-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-title-sequence-ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head red" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker><marker id="fig-title-sequence-ah-red-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head red" d="M0,0.8 L9.5,5 L0,9.2 Z"/></marker></defs><path class="d-line dashed" d="M186,40 L186,964"/><path class="d-line dashed" d="M314,40 L314,964"/><path class="d-line dashed" d="M442,40 L442,964"/><path class="d-line dashed" d="M570,40 L570,964"/><path class="d-line dashed" d="M698,40 L698,964"/><path class="d-line dashed" d="M826,40 L826,964"/><path class="d-line " d="M0,60 L900,60"/><path class="d-arrow " d="M186,106 L438,106" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow " d="M442,136 L694,136" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow dashed" d="M698,166 L446,166" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow " d="M442,196 L318,196" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-line " d="M0,208 L900,208"/><path class="d-arrow " d="M442,254 L566,254" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow dashed" d="M570,284 L446,284" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow " d="M442,314 L694,314" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow dashed" d="M698,344 L446,344" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-line " d="M0,356 L900,356"/><path class="d-arrow " d="M442,402 L694,402" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow dashed" d="M698,432 L446,432" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-line " d="M0,444 L900,444"/><path class="d-arrow " d="M442,490 L318,490" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow " d="M442,520 L822,520" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow red dashed" d="M826,550 L446,550" marker-end="url(#fig-title-sequence-ah-red)"/><path class="d-arrow " d="M442,580 L822,580" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow dashed" d="M826,610 L446,610" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-line " d="M0,622 L900,622"/><path class="d-line " d="M0,706 L900,706"/><path class="d-arrow dashed" d="M698,752 L446,752" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-arrow " d="M442,838 L694,838" marker-end="url(#fig-title-sequence-ah-base)"/><path class="d-line " d="M0,850 L900,850"/><path class="d-arrow " d="M442,896 L190,896" marker-end="url(#fig-title-sequence-ah-base)"/><g><rect class="d-box warm" x="128" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="186" y="24.32" text-anchor="middle" style="font-size:13.5px">User</text></g><g><rect class="d-box green" x="256" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="314" y="24.32" text-anchor="middle" style="font-size:13.5px">Application</text></g><g><rect class="d-box " x="384" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="442" y="24.32" text-anchor="middle" style="font-size:13.5px">Harness</text></g><g><rect class="d-box accent" x="512" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="570" y="24.32" text-anchor="middle" style="font-size:13.5px">Model</text></g><g><rect class="d-box " x="640" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="698" y="24.32" text-anchor="middle" style="font-size:13.5px">Editor</text></g><g><rect class="d-box " x="768" y="0" width="116" height="40" rx="8"/><text class="d-text bold" x="826" y="24.32" text-anchor="middle" style="font-size:13.5px">Renderer</text></g><g><rect class="d-box green" x="392" y="652" width="490" height="44" rx="8"/><text class="d-text" x="637" y="669.5625" text-anchor="middle" style="font-size:12.5px">decode preview: ranges, audio vs baseline, title at delivery size;</text><text class="d-sub" x="637" y="687.4375" text-anchor="middle" style="font-size:12.5px">test editability in the native document; store against digests</text></g><g><rect class="d-box warm" x="392" y="766" width="490" height="44" rx="8"/><text class="d-text" x="637" y="783.5625" text-anchor="middle" style="font-size:12.5px">compare r18 changes with the read and write sets;</text><text class="d-sub" x="637" y="801.4375" text-anchor="middle" style="font-size:12.5px">reapply or recompute, then verify again</text></g><g><rect class="d-box " x="136" y="910" width="362" height="44" rx="8"/><text class="d-text" x="317" y="927.5625" text-anchor="middle" style="font-size:12.5px">open judgment: still feels centered?</text><text class="d-sub" x="317" y="945.4375" text-anchor="middle" style="font-size:12.5px">publishing is not an allowed effect</text></g><circle class="d-badge" cx="10" cy="74" r="10"/><text class="d-badge-text" x="10" y="77.8" text-anchor="middle">0</text><text class="d-label" x="26" y="78" text-anchor="start">Resolve, record</text><text class="d-label" x="312" y="100" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">title text, editable, timing, audio</text><text class="d-label" x="568" y="130" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">read objects at r17</text><text class="d-label" x="572" y="160" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">title-4, layout, fonts, audio</text><text class="d-label" x="380" y="190" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">save intent</text><circle class="d-badge" cx="10" cy="222" r="10"/><text class="d-badge-text" x="10" y="225.8" text-anchor="middle">1</text><text class="d-label" x="26" y="226" text-anchor="start">Edit candidate</text><text class="d-label" x="504" y="248" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">view at r17</text><text class="d-label" x="508" y="278" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">proposed edit</text><text class="d-label" x="568" y="308" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">write on a branch, expect r17</text><text class="d-label" x="572" y="338" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">applied; reads and writes recorded</text><circle class="d-badge" cx="10" cy="370" r="10"/><text class="d-badge-text" x="10" y="373.8" text-anchor="middle">2</text><text class="d-label" x="26" y="374" text-anchor="start">Cheap checks</text><text class="d-label" x="568" y="396" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">reopen saved candidate, check it</text><text class="d-label" x="572" y="426" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">text, ranges, audio ref: pass</text><circle class="d-badge" cx="10" cy="458" r="10"/><text class="d-badge-text" x="10" y="461.8" text-anchor="middle">3</text><text class="d-label" x="26" y="462" text-anchor="start">Render (effect)</text><text class="d-label" x="380" y="484" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">save op ID, inputs</text><text class="d-label" x="632" y="514" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">submit render: op ID, preset, versions</text><text class="d-label" x="636" y="544" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">timeout: no reply</text><text class="d-label" x="632" y="574" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">look up op ID</text><text class="d-label" x="636" y="604" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">job exists; preview ready</text><circle class="d-badge" cx="10" cy="636" r="10"/><text class="d-badge-text" x="10" y="639.8" text-anchor="middle">4</text><text class="d-label" x="26" y="640" text-anchor="start">Verify preview</text><circle class="d-badge" cx="10" cy="720" r="10"/><text class="d-badge-text" x="10" y="723.8" text-anchor="middle">5</text><text class="d-label" x="26" y="724" text-anchor="start">Base moved?</text><text class="d-label" x="572" y="746" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">document is now at r18</text><text class="d-label" x="568" y="832" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">conditional commit, expect r18</text><circle class="d-badge" cx="10" cy="864" r="10"/><text class="d-badge-text" x="10" y="867.8" text-anchor="middle">6</text><text class="d-label" x="26" y="868" text-anchor="start">Deliver</text><text class="d-label" x="316" y="890" text-anchor="middle" paint-order="stroke" style="stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">editable title, preview, evidence</text></svg></div><figcaption><p><span class="fig-label">Figure 12.2.</span> <strong>The title edit, message by message.</strong> Each band is one step. The application holds the intent and the operation ID; the model only proposes the edit; the editor and the renderer perform effects and report outcomes. The render’s reply is lost to a timeout, and the harness finds the job by its operation ID instead of submitting again. The base moves to r18 before delivery, and the final commit is conditional on the revision. <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a></p>
+</figcaption></figure>
+<h3 id="step-1-edit-a-candidate">Step 1: Edit a candidate</h3>
+<p><strong>What happens.</strong> The model proposes the new text for <code>title-4</code>, and the harness writes it to a <strong>branch</strong> based on <code>r17</code>, a separate copy of the document that the user does not see until acceptance. The write carries <code>r17</code> as its expected version. The harness records the node that was written, and the read dependencies that affected the decision, including the title’s parent layout and its font. These are the candidate’s <strong>write set</strong> and <strong>read set</strong> (<a class="gloss" href="glossary.html#read-set-write-set" data-tip="Read set / write set: What a candidate's decision depended on (its read set) and what it changed (its write set). Comparing them with concurrent changes tells you whether an edit can be reapplied or must be checked again.">read set</a>).</p>
+<p><strong>Why it exists.</strong> The edit happens on a branch so the user’s document is untouched until acceptance. If the candidate turns out to be wrong, there is nothing to undo.</p>
+<p>Recording <em>reads</em> as well as <em>writes</em> matters because a change elsewhere can invalidate this edit. A change to the typeface, to the constraints of the group the title sits in, or to the timeline range can require re-evaluation even if the title object’s own version never changed. A shorter title in a different font may no longer fit or look centered. A human edit to an unrelated asset, by contrast, can be kept if it <strong>commutes</strong> with this one, that is, if applying the two edits in either order gives the same document. Without a record of the reads, the harness could not tell these two cases apart. It would either redo work for every unrelated change or miss the font change that matters.</p>
+<h3 id="step-2-validate-structure-cheaply">Step 2: Validate structure cheaply</h3>
+<p><strong>What happens.</strong> Reopen the persisted candidate. Compare the normalized edit with the requested native change. Inspect timeline ranges. Verify the audio reference and mix settings. Render only once these checks pass. If a check fails, go back to Step 1.</p>
+<p><strong>Why it exists.</strong> Rendering is expensive. Cheap checks catch obvious failures first: a title with the wrong text, a range that shifted, an audio reference that was dropped. Reopening the <em>persisted</em> candidate, not the in-memory one, checks what was actually saved. An edit can look right in memory and be saved wrongly, or not at all.</p>
+<p>These checks are preliminary. A matching audio reference is useful, but a malformed export can still omit audio. Step 4 catches that. <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> explains when a cheap filter before an expensive check saves money and when it hurts quality.</p>
+<h3 id="step-3-treat-rendering-as-an-external-effect">Step 3: Treat rendering as an external effect</h3>
+<p><strong>What happens.</strong></p>
+<ol>
+<li>Persist the operation ID and the input manifest (the exact inputs the render will use) <em>before</em> submitting the render.</li>
+<li>On timeout, use the renderer’s lookup or deduplication contract instead of blindly resubmitting.</li>
+<li>Include the export preset and the font and renderer versions in the job’s identity.</li>
+<li>If the inputs were superseded, archive the old job receipt while the worker chooses a new render.</li>
+<li>If a remote model cannot be pinned to a version, record the provider response, the generation time and the immutable output bytes.</li>
+</ol>
+<p><strong>Why it exists.</strong> A render request can time out <em>after</em> the renderer accepted it. Without a stored operation ID, the harness cannot tell “never started” from “already running”, and a retry may create a duplicate job.</p>
+<p>This is exactly the window that the recovery experiment (<a class="xref" href="execution-and-recovery.html#the-recovery-experiment">Chapter 7</a>) reproduces <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>. A real LangGraph workflow submitted a render job to a queue, and the worker process was killed at chosen points. When it was killed after the queue committed the job but before the workflow node returned, a fresh worker resumed from the checkpoint and submitted again. An unkeyed queue ended with two jobs; a queue that deduplicated by intent ended with one (<a class="repo" href="../../experiments/recovery/README.md">recovery experiment</a>). A durable checkpoint alone did not prevent the duplicate. The queue’s cooperation did. That is why item 1 saves the operation ID before submitting, and item 2 asks the renderer instead of trying again.</p>
+<p>Including the preset and the versions in the job identity means a cached render is reused only when its inputs truly match. Without them, a render made with an older font version could be returned for a request that should have used the new one. Item 5 covers a renderer that cannot promise the same output twice: if the output cannot be reproduced, the bytes themselves are the evidence, so they must be kept.</p>
+<h3 id="step-4-verify-what-the-user-will-receive">Step 4: Verify what the user will receive</h3>
+<p><strong>What happens.</strong></p>
+<ul>
+<li>Decode the selected preview.</li>
+<li>Confirm the promised time ranges and audio stream.</li>
+<li>Compare the relevant decoded audio against the baseline, using a comparison appropriate to the codec.</li>
+<li>Render the headline at delivery size. Inspect clipping and overlap over its whole visible interval.</li>
+<li>Test editability in the native document.</li>
+<li>Store every observation against the exact candidate and preview digests.</li>
+</ul>
+<p><strong>Why it exists.</strong> This is the end-to-end check (<a class="gloss" href="glossary.html#end-to-end-argument" data-tip="End-to-end argument: The principle, from Saltzer, Reed and Clark (1984), that lower layers of a system can improve local reliability, but the application still has to verify its intended outcome.">end-to-end argument</a>): it examines the artifact the user will actually receive, not an intermediate. Each item closes a gap that an earlier check left open:</p>
+<ul>
+<li>Step 2 confirmed the audio <em>reference</em>; decoding the preview confirms the audio is actually <em>in</em> the file the user will play.</li>
+<li>A playable preview establishes less than a preview checked at the relevant times. A title can look fine in its first frame and be clipped by a moving element later, which is why the check covers the whole visible interval.</li>
+<li>A comparison “appropriate to the codec” matters because a lossy audio codec does not reproduce its input byte for byte, so the comparison has to allow for that without accepting a missing or shifted track.</li>
+<li>Editability is tested in the native document because pixels cannot show it. <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> describes two renders whose 19,200 pixels were identical while only one kept an editable title <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>.</li>
+<li>Storing results against digests ties the evidence to one exact artifact, so a later change invalidates it (<a class="xref" href="context-and-memory.html#evidence-has-a-time">Chapter 6</a>).</li>
+</ul>
+<h3 id="step-5-handle-concurrent-change-before-delivery">Step 5: Handle concurrent change before delivery</h3>
+<p><strong>What happens.</strong> Suppose the document moved to <code>r18</code> while the candidate was rendering.</p>
+<ul>
+<li>Compare what changed with the candidate’s read and write sets.</li>
+<li>Reapply a permissible independent edit, or recompute the affected observations on the new base.</li>
+<li>Use a conditional final update, so the commit fails if the base moved again.</li>
+<li>If the <em>user</em> changed the title meanwhile, preserve both drafts and resolve against the user’s current intent.</li>
+</ul>
+<p><strong>Why it exists.</strong> Evidence applies to the revision it was gathered on. The checks in Step 4 were made against a candidate built on <code>r17</code>. A preview of the old candidate can be shown, labeled with its revision, but must not silently become the accepted new version.</p>
+<p>The read and write sets from Step 1 are what make this comparison possible. If <code>r18</code> changed an unrelated asset, the edit commutes: reapply it on <code>r18</code> and keep the evidence that the change cannot affect. If <code>r18</code> changed the title’s font, the read set says the candidate depended on it, so the affected observations must be recomputed and Step 4 run again. If the user changed the title text themselves, neither draft should be thrown away, because only the user knows which one they now want. The conditional final update closes the last gap: a third change arriving during reconciliation makes the commit fail instead of overwriting it.</p>
+<h3 id="step-6-report-the-evidence">Step 6: Report the evidence</h3>
+<p><strong>What happens.</strong> Deliver the editable version and its matching preview. State any review criterion that remains subjective or unresolved, such as “still feels centered.” If every candidate violates a hard requirement, return an explicit failure with the best diagnostic.</p>
+<p><strong>Why it exists.</strong> The user should know what was verified and what was not. A ranker with a fallback can help find the next thing to try, but the product should still decline to mark a failed candidate ready. “Here is the best we could do, and it clips the title at delivery size” is a useful answer. A candidate marked ready that clips the title is a wrong one.</p>
+<h2 id="when-this-is-worth-it">When this is worth it</h2>
+<p>Each step adds code and latency. The complexity is justified only if the application supports these effects and users care about preserving the specified properties. For a disposable one-shot sketch, a render and an explicit preference decision may suffice.</p>
+<p>A useful way to decide: for each step, ask which failure it prevents, and whether your users would notice that failure.</p>
+<figure class="tbl" id="tab-worth-it" data-label="Table 12.3"><figcaption><span class="fig-label">Table 12.3.</span> <strong>Which failure each step prevents.</strong> Keep a step if your users would notice the failure it prevents. <a class="ev ev-design" href="preface.html#evidence-labels" data-tip="Advice derived from the evidence. It states its assumptions; it is not a measured result.">Design recommendation</a></figcaption>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Failure it prevents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Resolve and record</td>
+<td>Editing the wrong object; unverifiable requirements</td>
+</tr>
+<tr>
+<td>1. Branch, record reads</td>
+<td>Silent invalidation by a change to layout or font</td>
+</tr>
+<tr>
+<td>2. Cheap checks</td>
+<td>Paying for renders of obviously broken candidates</td>
+</tr>
+<tr>
+<td>3. Render as effect</td>
+<td>Duplicate jobs or charges after a timeout</td>
+</tr>
+<tr>
+<td>4. Verify delivered artifact</td>
+<td>Shipping a preview that plays but has missing audio or a clipped title</td>
+</tr>
+<tr>
+<td>5. Concurrent change</td>
+<td>Overwriting a teammate’s edit or delivering a stale candidate</td>
+</tr>
+<tr>
+<td>6. Report evidence</td>
+<td>Claiming success on unverified or failed work</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Read the table from the user’s side. A designer sketching a throwaway storyboard frame will not notice a duplicate render charge or a teammate’s edit, because there is no teammate and the render is cheap. An editor delivering a title sequence for a client will notice every row.</p>
+<h2 id="a-follow-up-when-the-user-says-continue">A follow-up: when the user says “continue”</h2>
+<p>Real sessions are interrupted. The user comes back and types “continue”. Which job resumes?</p>
+<p>The harness should already have the answer:</p>
+<ol>
+<li><strong>Preserve the brief and its outstanding checks</strong> before dispatching the worker, so they survive the interruption.</li>
+<li><strong>Give each attempted change a durable identity</strong> and attach its receipt to that job.</li>
+<li><strong>Reconcile before replaying.</strong> A stopped worker may have left a valid partial draft, an uncertain operation, or nothing.</li>
+<li><strong>Carry the same job across turns</strong> until the user supersedes it, accepts it, or chooses to stop.</li>
+</ol>
+<p>If the harness skips the first of these, a resumed session can restore activity and keep editing while the user has to paste the original brief again. The work continues, but the requirements that defined “done” are lost. In this example, the resumed agent might keep the new title text and render a preview without checking the audio, because the requirement to match the audio lived only in the old conversation. <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> covers how to keep outstanding obligations in durable state, and <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> covers how to reconcile an operation whose outcome is uncertain.</p>
+<aside class="callout callout-takeaways"><div class="callout-title">Key takeaways</div>
+<ul>
+<li>Translate a request into named objects, a base revision, hard requirements and an explicit list of <a class="gloss" href="glossary.html#allowed-effect-grant" data-tip="Allowed effect (grant): Something the harness may do without asking again, listed in the task's record. Neither a tool receipt nor the model's &quot;done&quot; message authorizes anything outside the list.">allowed effects</a> before acting, and record preferences as judgments with a reviewer, not as tests.</li>
+<li>Keep the intent record in the application. Receipts and model completion messages do not authorize further effects.</li>
+<li>Edit on a branch and record reads as well as writes, so you can detect when an outside change invalidates the candidate.</li>
+<li>Treat renders and other provider calls as external effects: persist the operation ID first, and reconcile after a timeout instead of resubmitting.</li>
+<li>Verify the artifact the user will receive, bound to its digest and revision. Report unresolved judgments and explicit failures honestly.</li>
+<li>Scale the design to the stakes: a throwaway sketch needs far less than an editable deliverable.</li>
+</ul>
+</aside>
+<h2 id="check-your-understanding">Check your understanding</h2>
+<div class="exercise"><div class="exercise-q"><p>The editor has two text objects whose content begins “Opening.” Which step handles this, and what does the harness show the user?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>Step 0, when the harness resolves which object “the opening title” refers to. If both objects are plausible and changing the wrong one would cause rework, the harness shows the user their thumbnails and asks which one is intended. The answer fixes the <code>target</code> in the intent record (for example <code>title-4</code> at <code>r17</code>), which every later check depends on. If the request had named the object unambiguously, the harness should not ask: a routine clarification would only delay the edit.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>The render times out. The renderer offers no lookup endpoint and no deduplication key. What should the harness do, and what should it <em>not</em> do?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>It should <em>not</em> resubmit blindly. The renderer may have accepted the job before the reply was lost, and without a lookup or a deduplication key, a second submission can create a second job and a second charge. The recovery experiment in <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> showed this with an unkeyed queue: a crash in that window left two jobs.</p>
+<p>What it should do is keep the outcome as uncertain. The operation ID and input manifest were saved before submission, so the harness knows exactly what was requested. It can look for independent evidence that the render happened, such as the expected output appearing in the renderer’s storage or the account’s billing record, or hand the decision to a person to reconcile. Only when the uncertainty is resolved should it submit again, and it should report the situation to the user rather than presenting a preview it cannot account for.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>While the preview renders, a teammate changes the font used by the title. Which recorded data tells the harness the candidate needs re-evaluation?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>The candidate’s read set, recorded in Step 1. The title object’s own version did not change, so a check on the write set alone would see nothing wrong. But the read set lists the font as a dependency of the edit, so when the document moves to a new revision that changes the font, Step 5 sees that the change touches something the candidate read. The affected observations (for example, the clipping and overlap check at delivery size) must be recomputed on the new base, and Step 4 run again. The evidence already stored against the old preview’s digest still describes the old preview, not the new one.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>All three candidates clip the title at delivery size. What does Step 6 deliver?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p>An explicit failure, with the best diagnostic, for example which candidate came closest and where and when the clipping occurs. No candidate is marked ready, because each one violates a hard requirement. A ranker can still help choose what to try next, but the product should decline to mark a failed candidate ready. The user learns what was verified, what failed and why, and can decide whether to change the requirement (a shorter title, a smaller size) or ask for another attempt.</p>
+</div></details></div>
+<div class="exercise"><div class="exercise-q"><p>The user now asks to publish the preview. Which field in the intent record blocks it, and what would have to change?</p>
+</div><details class="exercise-a"><summary>Show answer</summary><div><p><code>allowed_effects</code>. It lists only <code>create_candidate</code> and <code>render_private_preview</code>; publishing is absent. The user’s new message, a tool receipt or the model saying it is finished cannot add it, because the application owns the record. Publishing needs a separate authorization decision by the application, checked against the actor (the real user) and their rights. If it is granted, the application records the new allowed effect, ideally as part of a new or extended intent, and the harness checks that the preview being published is still the one that was verified, at its digest and revision, before acting.</p>
+</div></details></div>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>: operation identity, the ambiguous interval and reconciliation.</li>
+<li><a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a> and <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>: native editability and render verification.</li>
+<li><a class="repo" href="../../experiments/recovery/README.md">Experiment: what a synchronous checkpoint can recover</a>, explained in full in <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a>.</li>
+</ul>
+
+</article>
+<nav class="prevnext"><a class="pn pn-prev" href="observability-and-cost.html"><span class="pn-dir">Previous</span><span class="pn-title">Chapter 11. Observability and cost</span></a><a class="pn pn-next" href="case-coding.html"><span class="pn-dir">Next</span><span class="pn-title">Chapter 13. Coding agents under three execution contracts</span></a></nav>
+</main>
+</div>
+<div class="tooltip" role="tooltip" hidden></div>
+<script src="assets/book.js" defer></script>
+</body>
+</html>

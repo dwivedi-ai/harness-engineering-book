@@ -25,7 +25,9 @@ BOOK_STUDY_DIR=../harness-engineering-research npm run build   # Markdown in con
 
 ## Deploying it
 
-The `Dockerfile` serves `site/` with nginx on port 8080, with a health check at `/health`. The nginx config is `deploy/nginx.conf`. Launchpad's "GitHub repository" template builds and deploys this image on every push to the branch it watches. The image copies the committed `site/` and does not run the build, so rebuild and commit `site/` before you push a change.
+The `Dockerfile` serves `site/` with nginx on port 8080, with a health check at `/health`. The nginx config is `deploy/nginx.conf`. The workflow `.github/workflows/deploy.yml` builds this image on every push to `main` and pushes it to the Launchpad app `harness-book`, which deploys each pushed image by itself. The image copies the committed `site/` and does not run the build, so rebuild and commit `site/` before you push a change.
+
+The workflow logs in to Launchpad's registry with the repository secrets `XO_REGISTRY_USERNAME` and `XO_REGISTRY_PASSWORD`. That login expires (the current one on 2027-03-10). When it does, rotate the push login on the app's Launchpad page and update both secrets.
 
 ## How it is made
 

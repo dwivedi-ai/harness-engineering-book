@@ -127,10 +127,10 @@
 <ol>
 <li><a class="xref" href="the-harness-loop.html">Chapter 2, <em>The harness loop</em></a></li>
 <li><a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a></li>
-<li><a class="repo" href="../../experiments/visual/editability.md">Two identical previews, one editable title</a>, the experiment this lesson is built on, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/visual/editability.md">Two identical previews, one editable title</a>, the experiment this lesson is built on, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
 </ol>
 <p><strong>Also useful.</strong> <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a>, on why a tool’s result should name the native object and revision it touched, which is what makes an edit traceable.</p>
-<p><strong>Experiments to work through.</strong> <a class="repo" href="../../experiments/visual/editability.md">visual/editability</a>. It needs FFmpeg and <code>rsvg-convert</code>, and runs as <code>python3 editability_probe.py</code>. The recorded run used librsvg 2.63.4. The document requests DejaVu Sans, which the recording machine’s font matcher resolved to Noto Sans. If your fonts or renderer differ, expect a different count at 2× scale.</p>
+<p><strong>Experiments to work through.</strong> <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/visual/editability.md">visual/editability</a>. It needs FFmpeg and <code>rsvg-convert</code>, and runs as <code>python3 editability_probe.py</code>. The recorded run used librsvg 2.63.4. The document requests DejaVu Sans, which the recording machine’s font matcher resolved to Noto Sans. If your fonts or renderer differ, expect a different count at 2× scale.</p>
 <div class="exercise"><div class="exercise-q"><p>A user asks a design agent to produce a title card whose title stays editable. The agent returns one of two SVG files:</p>
 <ul>
 <li><strong>Native:</strong> the title is a real text element with ID <code>title</code>.</li>
@@ -166,9 +166,9 @@
 <p><strong>Also useful.</strong> <a class="xref" href="antigravity-worker.html">Chapter 28, <em>Antigravity as a worker behind a product interface</em></a>, the third worker probed: without credentials, its request for a new session returned “authentication required”. <a class="xref" href="case-opendesign.html">Chapter 18, <em>OpenDesign: a design workspace built on coding agents</em></a>, a design product built as a harness around an existing coding agent, with its own check on what the agent delivered.</p>
 <p><strong>Experiments to work through.</strong></p>
 <ul>
-<li><a class="repo" href="../../experiments/closed-workers/README.md">closed-workers</a>, explained in <a class="xref" href="claude-code-worker.html">Chapter 26</a> (and in <a class="xref" href="antigravity-worker.html">Chapter 28</a> for its Antigravity part): real Claude Code and Antigravity binaries observed without a live model.</li>
-<li><a class="repo" href="../../experiments/codex-protocol/README.md">codex-protocol</a>, explained in <a class="xref" href="codex-worker.html">Chapter 27</a>: a real Codex agent driven by a deterministic model endpoint.</li>
-<li><a class="repo" href="../../experiments/serving-boundary/README.md">serving-boundary</a>, explained in <a class="xref" href="open-weight-serving.html">Chapter 30</a>: one small local model reached through three serving interfaces.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/closed-workers/README.md">closed-workers</a>, explained in <a class="xref" href="claude-code-worker.html">Chapter 26</a> (and in <a class="xref" href="antigravity-worker.html">Chapter 28</a> for its Antigravity part): real Claude Code and Antigravity binaries observed without a live model.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/codex-protocol/README.md">codex-protocol</a>, explained in <a class="xref" href="codex-worker.html">Chapter 27</a>: a real Codex agent driven by a deterministic model endpoint.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/serving-boundary/README.md">serving-boundary</a>, explained in <a class="xref" href="open-weight-serving.html">Chapter 30</a>: one small local model reached through three serving interfaces.</li>
 </ul>
 <div class="exercise"><div class="exercise-q"><p>A worker reports a successful turn after your application denied its proposed write. What should your UI say? Where would you place the “publish” button? Then change one assumption: you now own the serving stack. Which failures become easier to observe, and which stay your application’s job?</p>
 </div><details class="exercise-a"><summary>Show answer</summary><div><p>The conversation finished; the requested write did not happen. A process exit, a completed <a class="gloss" href="glossary.html#agent-client-protocol-acp" data-tip="Agent Client Protocol (ACP): A common protocol between an editor, called the client, and a coding agent. It covers initialization, capability negotiation, sessions, prompt turns, streamed updates and permission requests, so that one editor can host several different agents.">ACP</a> turn and a successful tool response describe different events. (ACP, the Agent Client Protocol, is a common protocol between an editor and a coding agent; a turn is one prompt and the agent’s work on it.) The UI should report the write as not performed. Our probe of Claude Code produced exactly this situation <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>: a Bash write asked the host for permission, the host denied it, the denial reached the model endpoint and no file was created, yet the turn still ended with a success result.</p>
@@ -188,14 +188,14 @@
 <ol>
 <li><a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a></li>
 <li><a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a></li>
-<li><a class="repo" href="../../experiments/selection-outcomes/README.md">Which Agentless selection changes actually helped?</a>, explained in full in <a class="xref" href="case-coding.html">Chapter 13</a></li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/selection-outcomes/README.md">Which Agentless selection changes actually helped?</a>, explained in full in <a class="xref" href="case-coding.html">Chapter 13</a></li>
 </ol>
 <p><strong>Also useful.</strong> <a class="xref" href="observability-and-cost.html">Chapter 11, <em>Observability and cost</em></a>, on recording run IDs, stop reasons and costs so that a paired comparison can be built later from your own runs.</p>
 <p><strong>Experiments to work through.</strong></p>
 <ul>
-<li><a class="repo" href="../../experiments/selection-outcomes/README.md">selection-outcomes</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: which of Agentless’s 35 changed patch selections helped.</li>
-<li><a class="repo" href="../../experiments/coding/README.md">coding</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: the replay that found those 35 changes. Agentless is not an agent loop at all: a fixed pipeline localizes the bug in a GitHub issue, samples candidate patches, tests them and picks one by rule, partly using <a class="gloss" href="glossary.html#reproduction-test" data-tip="Reproduction test: A small test generated from an issue's text, meant to fail on the old code because it reproduces the problem, and to pass once the problem is fixed. Agentless generates them and uses their results to choose among candidate patches.">reproduction tests</a> it generates itself.</li>
-<li><a class="repo" href="../../experiments/evaluation/README.md">evaluation</a>, explained in <a class="xref" href="evaluating-harnesses.html">Chapter 31</a>: paired outcomes of two <a class="gloss" href="glossary.html#scaffold" data-tip="Scaffold: A particular agent design run inside an evaluation infrastructure. On the HAL leaderboard, SWE-Agent and HAL Generalist are two scaffolds compared on the same tasks.">scaffolds</a> across 15 model labels.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/selection-outcomes/README.md">selection-outcomes</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: which of Agentless’s 35 changed patch selections helped.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/coding/README.md">coding</a>, explained in <a class="xref" href="case-coding.html">Chapter 13</a>: the replay that found those 35 changes. Agentless is not an agent loop at all: a fixed pipeline localizes the bug in a GitHub issue, samples candidate patches, tests them and picks one by rule, partly using <a class="gloss" href="glossary.html#reproduction-test" data-tip="Reproduction test: A small test generated from an issue's text, meant to fail on the old code because it reproduces the problem, and to pass once the problem is fixed. Agentless generates them and uses their results to choose among candidate patches.">reproduction tests</a> it generates itself.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/README.md">evaluation</a>, explained in <a class="xref" href="evaluating-harnesses.html">Chapter 31</a>: paired outcomes of two <a class="gloss" href="glossary.html#scaffold" data-tip="Scaffold: A particular agent design run inside an evaluation infrastructure. On the HAL leaderboard, SWE-Agent and HAL Generalist are two scaffolds compared on the same tasks.">scaffolds</a> across 15 model labels.</li>
 </ul>
 <div class="exercise"><div class="exercise-q"><p>A new patch selector improves aggregate success. How many former successes did it lose? Was the new candidate worse for the person who originally reported the issue? Describe the evidence you would collect to answer both questions.</p>
 </div><details class="exercise-a"><summary>Show answer</summary><div><p>Aggregate totals usually cannot tell you the paired transitions: which tasks flipped from pass to fail and which from fail to pass. Use the same tasks, compare the actual selected patch bytes, retrieve old and new grades where possible, and run both candidates against the same tests.</p>
@@ -213,12 +213,12 @@
 </ul>
 <p><strong>Read.</strong> Read <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>, then pick one output type:</p>
 <ul>
-<li><strong>Video.</strong> <a class="repo" href="../../experiments/temporal/README.md">The frame-sampling experiment</a> asks whether a defect is even visible to the judge. <a class="repo" href="../../experiments/media-judgment/README.md">The human-vote re-analysis</a>, built on 1,069 pairs of clips from GenAI Arena where people voted for the left clip, the right clip, a tie or “both bad”, asks whether two judges agreeing on a winner makes it fit to release. Both are explained in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</li>
-<li><strong>Evidence-backed writing.</strong> <a class="repo" href="../../experiments/citation-support/README.md">The ALCE experiment</a> uses ALCE’s released human ratings of whether each cited sentence is actually supported by its citations. It shows how many fully cited answers still contain an unsupported sentence, and what an automated entailment gate would withhold. It is explained in <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</li>
-<li><strong>Analytics.</strong> The Data Formulator case in <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>, about an AI tool that builds charts by writing data-transformation programs, produces two valid chart artifacts and one controlled change to the data that makes their winner disagree (<a class="repo" href="../../experiments/analytical-work/README.md">experiment</a>).</li>
+<li><strong>Video.</strong> <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/temporal/README.md">The frame-sampling experiment</a> asks whether a defect is even visible to the judge. <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/media-judgment/README.md">The human-vote re-analysis</a>, built on 1,069 pairs of clips from GenAI Arena where people voted for the left clip, the right clip, a tie or “both bad”, asks whether two judges agreeing on a winner makes it fit to release. Both are explained in <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</li>
+<li><strong>Evidence-backed writing.</strong> <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/citation-support/README.md">The ALCE experiment</a> uses ALCE’s released human ratings of whether each cited sentence is actually supported by its citations. It shows how many fully cited answers still contain an unsupported sentence, and what an automated entailment gate would withhold. It is explained in <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</li>
+<li><strong>Analytics.</strong> The Data Formulator case in <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>, about an AI tool that builds charts by writing data-transformation programs, produces two valid chart artifacts and one controlled change to the data that makes their winner disagree (<a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/analytical-work/README.md">experiment</a>).</li>
 </ul>
 <p><strong>Also useful.</strong> <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>, where an independent checker verified a result released by FunSearch, a search system built around a language model, and was itself tested with an altered control that had to fail: the released 512-point <a class="gloss" href="glossary.html#cap-set" data-tip="Cap set: A set of points in which no three form a line. FunSearch released a 512-point cap set in eight dimensions, and this book uses it as the main example of a result that can be checked cheaply, exactly and independently.">cap set</a> had 0 violating pairs out of 130,816, and the altered control had 57 <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p><strong>Experiments to work through.</strong> The one that matches your output type: <a class="repo" href="../../experiments/temporal/README.md">temporal</a> and <a class="repo" href="../../experiments/media-judgment/README.md">media-judgment</a> (<a class="xref" href="case-video.html">Chapter 19</a>), <a class="repo" href="../../experiments/citation-support/README.md">citation-support</a> (<a class="xref" href="case-research.html">Chapter 22</a>) or <a class="repo" href="../../experiments/analytical-work/README.md">analytical-work</a> (<a class="xref" href="case-analytics.html">Chapter 23</a>). <a class="repo" href="../../experiments/certificate/README.md">certificate</a> (<a class="xref" href="case-search-skills.html">Chapter 16</a>) is a short extra for any track.</p>
+<p><strong>Experiments to work through.</strong> The one that matches your output type: <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/temporal/README.md">temporal</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/media-judgment/README.md">media-judgment</a> (<a class="xref" href="case-video.html">Chapter 19</a>), <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/citation-support/README.md">citation-support</a> (<a class="xref" href="case-research.html">Chapter 22</a>) or <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/analytical-work/README.md">analytical-work</a> (<a class="xref" href="case-analytics.html">Chapter 23</a>). <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/certificate/README.md">certificate</a> (<a class="xref" href="case-search-skills.html">Chapter 16</a>) is a short extra for any track.</p>
 <div class="exercise"><div class="exercise-q"><p>For your chosen output, write down the smallest change that should <em>preserve</em> the correct answer and a change that should <em>flip</em> it. Explain what dependency each change tests.</p>
 </div><details class="exercise-a"><summary>Show answer</summary><div><p>The original course gives one intervention for each output type:</p>
 <ul>
@@ -247,15 +247,15 @@
 <ol>
 <li><a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a></li>
 <li><a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a></li>
-<li><a class="repo" href="../../experiments/native-editing/README.md">Who owns a shape after an agent edits it?</a>, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/native-editing/README.md">Who owns a shape after an agent edits it?</a>, explained in full in <a class="xref" href="case-design.html">Chapter 17</a></li>
 <li>Optional: <a class="xref" href="authority-and-safety.html">Chapter 9, <em>Authority and safety</em></a></li>
 </ol>
 <p><strong>Also useful.</strong> <a class="xref" href="parallel-work.html">Chapter 10, <em>Parallel work</em></a>, which treats running several agents as a problem of who owns which object and which evidence, the same question with more participants.</p>
 <p><strong>Experiments to work through.</strong></p>
 <ul>
-<li><a class="repo" href="../../experiments/dual-control/README.md">dual-control</a>, explained in <a class="xref" href="case-support.html">Chapter 21</a>: τ²-bench’s telecom domain, a customer-support benchmark in which both the agent and a simulated user act on the system, replayed through its released evaluators.</li>
-<li><a class="repo" href="../../experiments/embodied/README.md">embodied</a>, explained in <a class="xref" href="case-embodied.html">Chapter 20</a>: what SayCan’s <a class="gloss" href="glossary.html#affordance-affordance-score" data-tip="Affordance (affordance score): An estimate of whether a skill can succeed in the current state of the environment. For example, &quot;pick up the red block&quot; has low affordance if no red block is visible.">affordance scores</a> and CALVIN’s <a class="gloss" href="glossary.html#predicate-success-predicate" data-tip="Predicate (success predicate): A yes/no check on the state of the environment, such as &quot;the drawer moved more than 0.12&quot;. A success predicate is a predicate that decides whether a task was done.">success predicates</a> react to. SayCan is a robot system that picks its next skill by combining a language model’s score for each skill with an affordance score, an estimate of whether the skill can succeed in the current state. CALVIN is a benchmark of chained robot-manipulation tasks.</li>
-<li><a class="repo" href="../../experiments/native-editing/README.md">native-editing</a>, explained in <a class="xref" href="case-design.html">Chapter 17</a>: what the tldraw agent starter undoes when a user rejects an agent’s edit.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/dual-control/README.md">dual-control</a>, explained in <a class="xref" href="case-support.html">Chapter 21</a>: τ²-bench’s telecom domain, a customer-support benchmark in which both the agent and a simulated user act on the system, replayed through its released evaluators.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/embodied/README.md">embodied</a>, explained in <a class="xref" href="case-embodied.html">Chapter 20</a>: what SayCan’s <a class="gloss" href="glossary.html#affordance-affordance-score" data-tip="Affordance (affordance score): An estimate of whether a skill can succeed in the current state of the environment. For example, &quot;pick up the red block&quot; has low affordance if no red block is visible.">affordance scores</a> and CALVIN’s <a class="gloss" href="glossary.html#predicate-success-predicate" data-tip="Predicate (success predicate): A yes/no check on the state of the environment, such as &quot;the drawer moved more than 0.12&quot;. A success predicate is a predicate that decides whether a task was done.">success predicates</a> react to. SayCan is a robot system that picks its next skill by combining a language model’s score for each skill with an affordance score, an estimate of whether the skill can succeed in the current state. CALVIN is a benchmark of chained robot-manipulation tasks.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/native-editing/README.md">native-editing</a>, explained in <a class="xref" href="case-design.html">Chapter 17</a>: what the tldraw agent starter undoes when a user rejects an agent’s edit.</li>
 </ul>
 <div class="exercise"><div class="exercise-q"><p>Three claims sound strong:</p>
 <ul>
@@ -282,11 +282,11 @@
 <p><strong>Read.</strong></p>
 <ol>
 <li><a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a></li>
-<li><a class="repo" href="../../experiments/recovery/README.md">What a synchronous checkpoint can recover</a>, explained in full in <a class="xref" href="execution-and-recovery.html">Chapter 7</a></li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/recovery/README.md">What a synchronous checkpoint can recover</a>, explained in full in <a class="xref" href="execution-and-recovery.html">Chapter 7</a></li>
 <li><a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a></li>
 </ol>
 <p><strong>Also useful.</strong> <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>, on keeping outstanding obligations in durable state, so that a resumed session knows what it still owes as well as where it stopped.</p>
-<p><strong>Experiments to work through.</strong> <a class="repo" href="../../experiments/recovery/README.md">recovery</a>, explained in <a class="xref" href="execution-and-recovery.html">Chapter 7</a>. A real LangGraph 1.0.5 graph runs a node that submits a render job to a queue kept in a second SQLite database. A child process exits abruptly at a chosen point, bypassing the node’s exception handling, and a fresh child reopens the same thread from its checkpoint. LangGraph is a framework for building agent workflows as graphs whose state is saved at checkpoints. The experiment needs <code>uv</code> and network access for packages.</p>
+<p><strong>Experiments to work through.</strong> <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/recovery/README.md">recovery</a>, explained in <a class="xref" href="execution-and-recovery.html">Chapter 7</a>. A real LangGraph 1.0.5 graph runs a node that submits a render job to a queue kept in a second SQLite database. A child process exits abruptly at a chosen point, bypassing the node’s exception handling, and a fresh child reopens the same thread from its checkpoint. LangGraph is a framework for building agent workflows as graphs whose state is saved at checkpoints. The experiment needs <code>uv</code> and network access for packages.</p>
 <figure class="tbl" id="tab-recovery-cells" data-label="Table 32.2"><figcaption><span class="fig-label">Table 32.2.</span> <strong>Requests and jobs after a crash, by where the first worker exits.</strong> Each cell gives committed requests / jobs in the queue after a fresh worker resumes. A keyed queue has a uniqueness constraint on the request’s intent identity, which serves as its operation key, so a second submission of the same intent returns the original job. One deterministic run per cell, read from the experiment’s recorded output. <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a></figcaption>
 <div class="table-wrap"><table>
 <thead>
@@ -390,112 +390,112 @@
 </thead>
 <tbody>
 <tr>
-<td><a class="repo" href="../../experiments/visual/editability.md">visual/editability</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/visual/editability.md">visual/editability</a></td>
 <td>1</td>
 <td><a class="xref" href="case-design.html">Chapter 17</a></td>
 <td>Demonstration by construction</td>
 <td>FFmpeg, <code>rsvg-convert</code></td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/closed-workers/README.md">closed-workers</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/closed-workers/README.md">closed-workers</a></td>
 <td>2</td>
 <td><a class="xref" href="claude-code-worker.html">Chapter 26</a>, <a class="xref" href="antigravity-worker.html">Chapter 28</a></td>
 <td>Real software, constructed inputs</td>
 <td>Linux, Bubblewrap, Claude Code 2.1.340 and Antigravity 1.5.17 CLIs; Node and npm for the adapter part</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/codex-protocol/README.md">codex-protocol</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/codex-protocol/README.md">codex-protocol</a></td>
 <td>2</td>
 <td><a class="xref" href="codex-worker.html">Chapter 27</a></td>
 <td>Real software, constructed inputs</td>
 <td>Linux, Codex CLI 0.175.0, Node; network for the adapter tarball</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/serving-boundary/README.md">serving-boundary</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/serving-boundary/README.md">serving-boundary</a></td>
 <td>2</td>
 <td><a class="xref" href="open-weight-serving.html">Chapter 30</a></td>
 <td>Real software, constructed inputs</td>
 <td>Ollama 0.32.1 daemon and the <code>llama3.2:1b</code> model</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/selection-outcomes/README.md">selection-outcomes</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/selection-outcomes/README.md">selection-outcomes</a></td>
 <td>3</td>
 <td><a class="xref" href="case-coding.html">Chapter 13</a></td>
 <td>Mixed: re-analysis plus new reference tests</td>
 <td>Inputs from <code>coding/</code>; Linux, Bubblewrap, uv, a Python 3.8.20 environment; network</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/coding/README.md">coding</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/coding/README.md">coding</a></td>
 <td>3</td>
 <td><a class="xref" href="case-coding.html">Chapter 13</a></td>
 <td>Re-analysis</td>
 <td>Network, 691 MiB download</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/evaluation/README.md">evaluation</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/README.md">evaluation</a></td>
 <td>3, capstone</td>
 <td><a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
 <td>Re-analysis</td>
 <td>Nothing for the base run; optional network (6.7 MB) and the <code>cryptography</code> package for the trace audit</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/temporal/README.md">temporal</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/temporal/README.md">temporal</a></td>
 <td>4 (video)</td>
 <td><a class="xref" href="case-video.html">Chapter 19</a></td>
 <td>Demonstration by construction</td>
 <td>FFmpeg</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/media-judgment/README.md">media-judgment</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/media-judgment/README.md">media-judgment</a></td>
 <td>4 (video)</td>
 <td><a class="xref" href="case-video.html">Chapter 19</a></td>
 <td>Re-analysis</td>
 <td>Nothing for the base run; optional network (4.6 MB) and DuckDB 1.4.3</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/citation-support/README.md">citation-support</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/citation-support/README.md">citation-support</a></td>
 <td>4 (writing)</td>
 <td><a class="xref" href="case-research.html">Chapter 22</a></td>
 <td>Re-analysis</td>
 <td>Network (one annotation file)</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/analytical-work/README.md">analytical-work</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/analytical-work/README.md">analytical-work</a></td>
 <td>4 (analytics)</td>
 <td><a class="xref" href="case-analytics.html">Chapter 23</a></td>
 <td>Real software, constructed inputs</td>
 <td>Network (source and pip), uv</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/certificate/README.md">certificate</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/certificate/README.md">certificate</a></td>
 <td>4 (extra)</td>
 <td><a class="xref" href="case-search-skills.html">Chapter 16</a></td>
 <td>Re-analysis</td>
 <td>Network for one file (offline mode available)</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/dual-control/README.md">dual-control</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/dual-control/README.md">dual-control</a></td>
 <td>5</td>
 <td><a class="xref" href="case-support.html">Chapter 21</a></td>
 <td>Re-analysis</td>
 <td>Network (16 archives and source), a Python 3.13 virtual environment</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/embodied/README.md">embodied</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/embodied/README.md">embodied</a></td>
 <td>5</td>
 <td><a class="xref" href="case-embodied.html">Chapter 20</a></td>
 <td>Real software, constructed inputs</td>
 <td>uv; network on first run</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/native-editing/README.md">native-editing</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/native-editing/README.md">native-editing</a></td>
 <td>5</td>
 <td><a class="xref" href="case-design.html">Chapter 17</a></td>
 <td>Real software, constructed inputs</td>
 <td>Node 22, npm, Chrome; network for source and packages</td>
 </tr>
 <tr>
-<td><a class="repo" href="../../experiments/recovery/README.md">recovery</a></td>
+<td><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/recovery/README.md">recovery</a></td>
 <td>6</td>
 <td><a class="xref" href="execution-and-recovery.html">Chapter 7</a></td>
 <td>Demonstration by construction</td>
@@ -504,17 +504,17 @@
 </tbody>
 </table></div>
 </figure>
-<p>One experiment in the repository is not part of any lesson: the <a class="repo" href="../../experiments/visual/README.md">FilmAgent script audit</a>, explained in <a class="xref" href="case-video.html">Chapter 19</a>, which checks shooting scripts for staging errors before anything is rendered. It fits naturally after Lesson 4’s video track.</p>
+<p>One experiment in the repository is not part of any lesson: the <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/visual/README.md">FilmAgent script audit</a>, explained in <a class="xref" href="case-video.html">Chapter 19</a>, which checks shooting scripts for staging errors before anything is rendered. It fits naturally after Lesson 4’s video track.</p>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>The study’s learning path, <code>06-study-guide/learning-path.md</code>, which this chapter turns into a course. Every lesson’s goal, reading list, exercise and worked answer comes from it; the “after this lesson”, “also useful” and “experiments to work through” parts are this book’s additions.</li>
-<li><a class="repo" href="../../experiments/README.md">The study's index of experiments</a>, for each experiment’s needs and kind of evidence.</li>
-<li><a class="repo" href="../../experiments/visual/editability.md">Experiment: two identical previews, one editable title</a> (Lesson 1).</li>
-<li><a class="repo" href="../../experiments/closed-workers/README.md">Experiment: observing a closed-model worker without a live model</a>, <a class="repo" href="../../experiments/codex-protocol/README.md">Experiment: a real Codex agent with a deterministic model endpoint</a> and <a class="repo" href="../../experiments/serving-boundary/README.md">Experiment: one model, three interfaces to a color lookup</a> (Lesson 2).</li>
-<li><a class="repo" href="../../experiments/selection-outcomes/README.md">Experiment: which Agentless selection changes actually helped?</a>, <a class="repo" href="../../experiments/coding/README.md">Experiment: what a selected patch says about verification</a> and <a class="repo" href="../../experiments/evaluation/README.md">Experiment: reading a harness comparison one task at a time</a> (Lesson 3).</li>
-<li><a class="repo" href="../../experiments/temporal/README.md">Experiment: which defects can a frame sampler see?</a>, <a class="repo" href="../../experiments/media-judgment/README.md">Experiment: can two video judges decide when to deliver a take?</a>, <a class="repo" href="../../experiments/citation-support/README.md">Experiment: what would an answer-level citation gate release?</a>, <a class="repo" href="../../experiments/analytical-work/README.md">Experiment: two valid charts, two different winners</a> and <a class="repo" href="../../experiments/certificate/README.md">Experiment: independent check of a released search result</a> (Lesson 4).</li>
-<li><a class="repo" href="../../experiments/dual-control/README.md">Experiment: replaying a two-party support evaluator</a>, <a class="repo" href="../../experiments/embodied/README.md">Experiment: what an affordance and a success predicate actually measure</a> and <a class="repo" href="../../experiments/native-editing/README.md">Experiment: who owns a shape after an agent edits it?</a> (Lesson 5).</li>
-<li><a class="repo" href="../../experiments/recovery/README.md">Experiment: what a synchronous checkpoint can recover</a> (Lesson 6 and the capstone).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/README.md">The study's index of experiments</a>, for each experiment’s needs and kind of evidence.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/visual/editability.md">Experiment: two identical previews, one editable title</a> (Lesson 1).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/closed-workers/README.md">Experiment: observing a closed-model worker without a live model</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/codex-protocol/README.md">Experiment: a real Codex agent with a deterministic model endpoint</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/serving-boundary/README.md">Experiment: one model, three interfaces to a color lookup</a> (Lesson 2).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/selection-outcomes/README.md">Experiment: which Agentless selection changes actually helped?</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/coding/README.md">Experiment: what a selected patch says about verification</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/README.md">Experiment: reading a harness comparison one task at a time</a> (Lesson 3).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/temporal/README.md">Experiment: which defects can a frame sampler see?</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/media-judgment/README.md">Experiment: can two video judges decide when to deliver a take?</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/citation-support/README.md">Experiment: what would an answer-level citation gate release?</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/analytical-work/README.md">Experiment: two valid charts, two different winners</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/certificate/README.md">Experiment: independent check of a released search result</a> (Lesson 4).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/dual-control/README.md">Experiment: replaying a two-party support evaluator</a>, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/embodied/README.md">Experiment: what an affordance and a success predicate actually measure</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/native-editing/README.md">Experiment: who owns a shape after an agent edits it?</a> (Lesson 5).</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/recovery/README.md">Experiment: what a synchronous checkpoint can recover</a> (Lesson 6 and the capstone).</li>
 <li>The study’s GitHub Action case (<code>04-building-on-existing-agents/github-action-case.md</code>) and research case study (<code>03-case-studies/evidence-research.md</code>), for the buffered-comment and “introduced in version 4” examples, and its worked example (<code>02-building-harnesses/09-worked-example.md</code>) for the capstone reference answer.</li>
 </ul>
 

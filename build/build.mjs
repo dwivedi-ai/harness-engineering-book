@@ -11,7 +11,14 @@ import hljs from 'highlight.js';
 import yaml from 'js-yaml';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO = path.resolve(ROOT, '..');
+// The study this book is built from. The book can live inside the study's
+// repository (the default, one folder up) or in its own repository, with the
+// study checked out elsewhere and named in BOOK_STUDY_DIR.
+const REPO = path.resolve(process.env.BOOK_STUDY_DIR || path.join(ROOT, '..'));
+if (!fs.existsSync(path.join(REPO, 'experiments'))) {
+  console.error(`Study files not found in ${REPO}. Check out the study repository and set BOOK_STUDY_DIR to its folder.`);
+  process.exit(1);
+}
 const CONTENT = path.join(ROOT, 'content');
 const FIGURES = path.join(ROOT, 'figures');
 const SITE = path.join(ROOT, 'site');
@@ -25,6 +32,8 @@ const warn = (where, msg) => warnings.push(`[${where}] ${msg}`);
 
 // ---------------------------------------------------------------- outline
 const book = yaml.load(fs.readFileSync(path.join(ROOT, 'book.yml'), 'utf8'));
+// Links to the study's own files go to this address (see study_url in book.yml).
+const STUDY_URL = book.study_url || '../../';
 const chapters = [];
 {
   let n = 0;
@@ -393,7 +402,7 @@ function resolveXrefs(chId, html) {
     if (kind === 'repo') {
       const rel = target.split('#')[0];
       if (!fs.existsSync(path.join(REPO, rel))) warn(chId, `repo path not found: ${rel}`);
-      return `<a class="repo" href="../../${target}">${text ? esc(text) : `<code>${esc(target)}</code>`}</a>`;
+      return `<a class="repo" href="${STUDY_URL}${target}">${text ? esc(text) : `<code>${esc(target)}</code>`}</a>`;
     }
     return esc(inner);
   });

@@ -232,7 +232,7 @@
 <li>Anything about the other rows’ traces, how common action-protocol failures are, or whether a different adapter would help. Those need further work.</li>
 </ul>
 <h3 id="reproducing-it">Reproducing it</h3>
-<p>Everything runs from the experiment’s folder, <a class="repo" href="../../experiments/evaluation/README.md">experiments/evaluation</a>, with Python 3.10 or newer. The base analysis needs only the standard library and the committed snapshot:</p>
+<p>Everything runs from the experiment’s folder, <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/README.md">experiments/evaluation</a>, with Python 3.10 or newer. The base analysis needs only the standard library and the committed snapshot:</p>
 <pre class="code"><code class="hljs language-sh">python3 hal_matrix.py
 </code></pre>
 <p>It prints the paired counts and gaps for all 15 labels. The leaderboard page is mutable, so the README records the SHA-256 of the HTML we captured. To refresh from the live page, download it, run <code>hal_matrix.py --extract</code> on it and <code>diff</code> the result against <code>hal_swe_snapshot.csv</code>; any differences should be explained by dates, new submissions or changed default prices. The trace audit, <code>hal_trace.py</code>, downloads the 6.7 MB official archive, checks its SHA-256, and needs the <code>cryptography</code> package. Alternatively, you can give <code>hal_trace.py</code> the JSON produced by HAL’s own <code>hal-decrypt</code> command. Compare the output with <code>r1_trace_summary.json</code>.</p>
@@ -470,7 +470,7 @@ for 1 &lt;= k &lt;= n, taking C(a, k) = 0 when k &gt; a
 </div></details></div>
 <h2 id="sources">Sources</h2>
 <ul>
-<li><a class="repo" href="../../experiments/evaluation/README.md">Experiment: reading a harness comparison one task at a time</a>, our task-level re-analysis of HAL’s SWE-bench Verified Mini leaderboard and audit of the DeepSeek R1 trace, with <a class="repo" href="../../experiments/evaluation/hal_swe_snapshot.csv">the captured table</a> and <a class="repo" href="../../experiments/evaluation/r1_trace_summary.json">the trace summary</a>.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/README.md">Experiment: reading a harness comparison one task at a time</a>, our task-level re-analysis of HAL’s SWE-bench Verified Mini leaderboard and audit of the DeepSeek R1 trace, with <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/hal_swe_snapshot.csv">the captured table</a> and <a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/evaluation/r1_trace_summary.json">the trace summary</a>.</li>
 <li>Kapoor et al., <a href="https://arxiv.org/html/2510.11977v1">HAL</a> (13 October 2025), the evaluation harness and leaderboard; its <a href="https://arxiv.org/html/2510.11977v1#A5">original audit</a>, <a href="https://arxiv.org/html/2510.11977v1#A4">limitations (Appendix A4)</a> and the <a href="https://hal.cs.princeton.edu/reliability/">correction record</a>.</li>
 <li>HAL’s <a href="https://hal.cs.princeton.edu/swebench_verified_mini">SWE-bench Verified Mini leaderboard</a> (mutable) and the <a href="https://github.com/mariushobbhahn/SWEBench-verified-mini/tree/1ce432065d9ed226017ef1ac88b5f91818383c64">SWE-bench Verified Mini subset construction</a>.</li>
 <li>HAL Generalist adapter, October 2025: <a href="https://github.com/princeton-pli/hal-harness/blob/b64fc7cc5c0aa7ea2fbf197d835805460bcf2e7b/agents/hal_generalist_agent/main.py#L726-L750">patch request in the final response</a> and <a href="https://github.com/princeton-pli/hal-harness/blob/b64fc7cc5c0aa7ea2fbf197d835805460bcf2e7b/agents/hal_generalist_agent/main.py#L97-L121">diff extraction</a>.</li>
@@ -481,8 +481,8 @@ for 1 &lt;= k &lt;= n, taking C(a, k) = 0 when k &gt; a
 <li>Rabanser et al., <a href="https://arxiv.org/abs/2602.16666v3">revised 2 June 2026</a>, on pairing consistency with accuracy and failure severity.</li>
 <li>METR, <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">time-horizon methodology</a> (19 March 2025).</li>
 <li>Wang et al., <a href="https://arxiv.org/html/2607.12227v4">Rethinking the Evaluation of Harness Evolution</a> (revision of 5 October 2026), Tables 3–4 and Appendix B.</li>
-<li><a class="repo" href="../../experiments/closed-workers/README.md">Experiment: observing a closed-model worker without a live model</a>, explained in <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a>.</li>
-<li><a class="repo" href="../../experiments/codex-protocol/README.md">Experiment: a real Codex agent with a deterministic model endpoint</a>, explained in <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/closed-workers/README.md">Experiment: observing a closed-model worker without a live model</a>, explained in <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a>.</li>
+<li><a class="repo" href="https://github.com/dwivedi-ai/harness-engineering-research/blob/main/experiments/codex-protocol/README.md">Experiment: a real Codex agent with a deterministic model endpoint</a>, explained in <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</li>
 </ul>
 
 </article>

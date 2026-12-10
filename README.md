@@ -1,31 +1,31 @@
 # Harness Engineering: the web book
 
-This folder turns the study in this repository into a book you can read in a browser. The study's own files are unchanged; the book is a rewrite of them for reading and study, with numbered figures, charts drawn from the committed experiment data, a glossary with hover definitions, exercises with worked answers, and light and dark themes.
+This repository is a book you can read in a browser, written from the study in [dwivedi-ai/harness-engineering-research](https://github.com/dwivedi-ai/harness-engineering-research). The book rewrites that study for reading and study and leaves the study's own files unchanged. It has numbered figures, charts drawn from the study's committed experiment data, a glossary with hover definitions, exercises with worked answers, and light and dark themes.
 
 ## Reading it
 
 Open `site/index.html` in a browser. Everything works from the file system: no server is needed, and the fonts (DM Sans for text, DM Mono for code) are bundled. If you prefer a local server:
 
 ```
-cd book
 npm run serve        # then open http://localhost:8137
 ```
 
-Links to experiment data and source files (marked as repository links in the text) point into this repository with relative paths, so they work when the book is read from this checkout.
+Links to experiment data and source files (marked as repository links in the text) open those files in the study repository on GitHub. The address is `study_url` in `book.yml`.
 
 ## Building it
 
+The charts read the study's experiment data, so the build needs a checkout of the study repository. Name its folder in `BOOK_STUDY_DIR`. If you leave it unset, the build looks one folder up, which is where the study is when the book sits in the study's `book/` folder.
+
 ```
-cd book
-npm install          # once
-npm run build        # Markdown in content/ -> HTML in site/
+npm install                                            # once
+BOOK_STUDY_DIR=../harness-engineering-research npm run build   # Markdown in content/ -> HTML in site/
 ```
 
 `node build/build.mjs --only <chapter-id>` rebuilds a single page. The build prints a warning for every unresolved cross-reference, glossary term, figure or repository path.
 
 ## Deploying it
 
-The `Dockerfile` at the repository root serves `book/site` with nginx on port 8080, with a health check at `/health` (the config is `book/deploy/nginx.conf`). The image changes the relative links to the study's files into links to this repository on GitHub, so on the server they open the files there. Launchpad's "GitHub repository" template builds and deploys this image on every push to the branch it watches. The image copies the committed `site/` and does not run the build, so rebuild and commit `site/` before you push a change.
+The `Dockerfile` serves `site/` with nginx on port 8080, with a health check at `/health`. The nginx config is `deploy/nginx.conf`. Launchpad's "GitHub repository" template builds and deploys this image on every push to the branch it watches. The image copies the committed `site/` and does not run the build, so rebuild and commit `site/` before you push a change.
 
 ## How it is made
 

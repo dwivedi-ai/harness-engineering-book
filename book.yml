@@ -8,6 +8,9 @@ description: >-
 
 # Every chapter lives in content/<id>.md. Chapter numbers are assigned in this order.
 # Appendices are lettered in order.
+# Links to the study's files (experiment data, scripts, source chapters) point here.
+study_url: https://github.com/dwivedi-ai/harness-engineering-research/blob/main/
+
 parts:
   - title: Front matter
     kind: front

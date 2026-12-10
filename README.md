@@ -23,6 +23,10 @@ npm run build        # Markdown in content/ -> HTML in site/
 
 `node build/build.mjs --only <chapter-id>` rebuilds a single page. The build prints a warning for every unresolved cross-reference, glossary term, figure or repository path.
 
+## Deploying it
+
+The `Dockerfile` at the repository root serves `book/site` with nginx on port 8080, with a health check at `/health` (the config is `book/deploy/nginx.conf`). The image changes the relative links to the study's files into links to this repository on GitHub, so on the server they open the files there. Launchpad's "GitHub repository" template builds and deploys this image on every push to the branch it watches. The image copies the committed `site/` and does not run the build, so rebuild and commit `site/` before you push a change.
+
 ## How it is made
 
 | Path | What it holds |

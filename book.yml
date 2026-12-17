@@ -66,6 +66,9 @@ parts:
       - id: case-coding
         title: Coding agents under three execution contracts
         blurb: SWE-agent, mini-SWE-agent, Agentless and Codex; which patch gets delivered and why.
+      - id: case-devin
+        title: "Devin: a cloud agent built around a single writer"
+        blurb: MicroVMs, a plan gate, clean-context review and Fusion's two caches; what is model and what is harness.
       - id: case-execution
         title: "Durable execution: Symphony, LangGraph and Managed Agents"
         blurb: Three sources of truth for resuming work, and a crash that submits a job twice.

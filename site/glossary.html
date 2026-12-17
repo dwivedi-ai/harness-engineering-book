@@ -34,7 +34,7 @@
 <h3 id="adapter">Adapter</h3>
 <p>Code that translates between two interfaces so that one side can work with the other. In a design product, an adapter turns the actions a model proposes into native editor operations; in agent integration, an adapter speaks the Agent Client Protocol on one side and an agent’s own interface on the other.</p>
 <p>An adapter has its own version and its own behavior. In the codex-protocol experiment, a fresh App Server accepted the ACP session ID as its thread ID, which is a property of that adapter, not of ACP <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a> and <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>.</p>
+<p>See <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a> and <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>.</p>
 <h3 id="agent-harness">Agent harness</h3>
 <p>The engineered control loop that maps a task and observations into model inputs, turns model outputs into permitted changes to a world, and decides what evidence warrants another step, a handoff or termination.</p>
 <p>See <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a>.</p>
@@ -52,7 +52,7 @@
 <h3 id="evaluation-harness">Evaluation harness</h3>
 <p>Software that resets the world, provisions the agent, holds the grader and reports results. Princeton’s HAL is an example.</p>
 <p>A test that is feedback inside an agent harness can be a protected measurement inside an evaluation harness. The difference is whether the agent can see it.</p>
-<p>See <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="execution-environment">Execution environment</h3>
 <p>Where work takes effect, what is isolated, and what state can change without a model call. A local checkout, a simulated world and a remote renderer are different environments.</p>
 <p>See <a class="xref" href="what-is-a-harness.html">Chapter 1, <em>What is an agent harness?</em></a>.</p>
@@ -68,12 +68,12 @@
 <h3 id="scaffold">Scaffold</h3>
 <p>A particular agent design run inside an evaluation infrastructure. On the HAL leaderboard, SWE-Agent and HAL Generalist are two scaffolds compared on the same tasks.</p>
 <p>How much one scaffold beats another depends on the model inside it. On the same 50 coding tasks, SWE-Agent’s score minus HAL Generalist’s ranged from 48 points above to 6 points below, depending on the model <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h2 id="the-loop-seeing-and-acting">The loop: seeing and acting</h2>
 <h3 id="action-protocol">Action protocol</h3>
 <p>The agreement between model, provider and harness about what a tool call looks like, so that the harness can run the action the model expresses. If it breaks, no action reaches the world, whatever the model intended.</p>
 <p>On the HAL leaderboard, DeepSeek R1 scored 0% with SWE-Agent. Across 147 requests to the model provider, no response contained a structured tool call, and 49 tasks ended with empty patches <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>. That is a failure of the action protocol, not a measured failure of repair reasoning.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a> and <a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a> and <a class="xref" href="open-weight-serving.html">Chapter 31, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
 <h3 id="addressability">Addressability</h3>
 <p>Whether the actor can name and change exactly the thing that must change. Test it by asking whether two different intended edits collapse into the same action.</p>
 <p>For example, if a video generator accepts a subject reference but has no timing control, a precise fix to an audio cue belongs in the timeline editor. Retrying the generator may destroy an approved take.</p>
@@ -114,16 +114,16 @@
 <h3 id="compaction">Compaction</h3>
 <p>Replacing part of a long history with a shorter summary so that the session fits the model’s context.</p>
 <p>A summary can drop fields, such as a receipt stored only in a structured tool result. It can also faithfully preserve a fact that has since gone stale.</p>
-<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h3 id="durable-state">Durable state</h3>
 <p>Information stored outside the model’s input so that it survives restarts, such as user constraints, versioned artifacts, operation ledgers, working notes and skills. Each kind needs a clear owner and a rule for when it becomes invalid.</p>
 <p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>.</p>
 <h3 id="event-tape">Event tape</h3>
 <p>A fixed, scripted stream of events that an agent reads one after another and must act on, with an independent state machine computing the right action at each point. Because the tape is fixed, a run can be forked at any point and two continuations compared.</p>
-<p>See <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h3 id="freshness-check">Freshness check</h3>
 <p>A re-read of an artifact’s current revision just before an action that depends on it, so that the action does not rely on a remembered state that has since changed.</p>
-<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h3 id="invalidation-freshness">Invalidation (freshness)</h3>
 <p>Marking evidence or derived results as no longer valid because an input they depend on has changed.</p>
 <p>The idea is borrowed from build systems, which separate scheduling work from deciding whether a result must be rebuilt. A test pass recorded against one dependency version, for example, goes stale when a parallel worker changes that dependency.</p>
@@ -131,24 +131,24 @@
 <h3 id="loss-test-staleness-test">Loss test / staleness test</h3>
 <p>Two tests for a memory design. The loss test checks that a needed fact survives compaction; the staleness test checks that a fact which survived perfectly is not used after the world changed.</p>
 <p>A memory system can pass the first test and fail the second. A system that is very good at retention may even be more likely to fail the staleness test, because it keeps the old fact so reliably <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</p>
-<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h3 id="provenance">Provenance</h3>
 <p>Where a fact came from and which version of the source it reflects. For example, “job J was accepted” has a provenance: the render service’s response, at a particular time, to a particular request.</p>
-<p>See <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> and <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> and <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h3 id="skill-library">Skill library</h3>
 <p>A store of reusable executable procedures, as in Voyager, that an agent retrieves as examples and invokes in a persistent world. What gets admitted to it is a verification decision.</p>
-<p>See <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="source-precedence">Source precedence</h3>
 <p>A rule that says which store wins when two sources of a fact disagree. For example, a fresh read of an artifact outranks a remembered fact about it.</p>
-<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>.</p>
+<p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a> and <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>.</p>
 <h2 id="execution-and-recovery">Execution and recovery</h2>
 <h3 id="ambiguous-interval">Ambiguous interval</h3>
 <p>The window between the moment a provider commits an effect and the moment the harness records that it did. A worker that dies inside it leaves a local record saying the work was never done, while the world already contains it.</p>
 <p>In this study’s recovery experiment, a crash inside this window produced two jobs with an unkeyed queue and one with a keyed queue <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>.</p>
-<p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
+<p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 15, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
 <h3 id="checkpoint">Checkpoint</h3>
 <p>A saved snapshot of a computation’s progress from which a run can resume. A checkpoint records recoverable computation; it does not by itself say whether an external effect happened.</p>
-<p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
+<p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 15, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
 <h3 id="effect-ledger">Effect ledger</h3>
 <p>A durable record of each external effect a run attempted or caused, with its identity, inputs, status and receipt.</p>
 <p>It is needed when the task constrains the path as well as the result, because the final state alone can hide an effect such as a notification that cannot be recalled.</p>
@@ -162,7 +162,7 @@
 <p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a>.</p>
 <h3 id="pending-writes">Pending writes</h3>
 <p>In LangGraph, the saved writes of each task that finished within a superstep, recorded as soon as that task finishes. On resume, tasks whose writes are already saved are skipped and the rest are rerun, so one sibling’s durable success can survive another sibling’s failure.</p>
-<p>See <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
+<p>See <a class="xref" href="case-execution.html">Chapter 15, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a>.</p>
 <h3 id="receipt">Receipt</h3>
 <p>Evidence from the party that performed an effect, such as a provider, a service or an artifact store, that the effect happened. A model’s completion message or a promise in a transcript is not a receipt.</p>
 <p>See <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a>.</p>
@@ -175,11 +175,11 @@
 <h3 id="superstep">Superstep</h3>
 <p>One step of LangGraph’s runtime: select the nodes scheduled to run, run them against the same starting state, then apply all their updates together at the step boundary. The state at each boundary is well defined, and that is what a checkpoint saves.</p>
 <p>The stability covers only the graph’s own channels. Files and services that a node can reach may still change while other nodes in the same step run, and the checkpoint does not cover them <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a> and <a class="xref" href="parallel-work.html">Chapter 10, <em>Parallel work</em></a>.</p>
+<p>See <a class="xref" href="case-execution.html">Chapter 15, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a> and <a class="xref" href="parallel-work.html">Chapter 10, <em>Parallel work</em></a>.</p>
 <h2 id="verification-and-acceptance">Verification and acceptance</h2>
 <h3 id="admission">Admission</h3>
 <p>Accepting a result into a reusable store, such as a program database or a skill library, where later work will build on it. Admission needs stronger evidence than selecting the next candidate.</p>
-<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="candidate-selection">Candidate selection</h3>
 <p>Choosing which of several candidate outputs to pursue or submit, often with a cheap selector or ranker. A selector can be useful for this even when it disagrees with the final grader.</p>
 <p>In this study’s replay of Agentless, 38 of the 87 submitted patches whose generated reproduction tests passed were still unresolved by the benchmark <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>. The tests helped rank candidates but were weak evidence for delivery.</p>
@@ -187,7 +187,7 @@
 <h3 id="certificate">Certificate</h3>
 <p>Evidence that can be checked independently of how the output was produced.</p>
 <p>For example, this study checked all 130,816 pairs of points in a cap set released by FunSearch, with a checker that shares nothing with FunSearch, and found zero violations <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="collateral-change">Collateral change</h3>
 <p>A modification outside what the task asked for. State-based evaluators such as AppWorld test for these explicitly.</p>
 <p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>.</p>
@@ -205,15 +205,15 @@
 <h3 id="false-release">False release</h3>
 <p>A result that a release gate lets through although it fails the check that matters, such as an answer containing a sentence that humans judged unsupported by its citations.</p>
 <p>In this study’s re-analysis of citation data, a gate requiring a citation on every sentence released 183 ELI5 answers, and 142 of them were false releases <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</p>
+<p>See <a class="xref" href="case-research.html">Chapter 23, <em>Research agents and the life of a citation</em></a>.</p>
 <h3 id="negative-control">Negative control</h3>
 <p>An input built so that a correct check must reject it, run to show that the check can detect the failure at all. A checker that always said “pass” would also pass the real input, so a pass means little without one.</p>
 <p>The cap-set checker replaced the last point of the released set with the third point on a line through two others. It reported 57 violating pairs on the altered set and none on the released one <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="path-constraint">Path constraint</h3>
 <p>A requirement about how a task was done, not only where it ended, such as obtaining consent before a change or transferring to a human agent. Checks on the final state cannot see these.</p>
 <p>The support case study calls such a requirement a process obligation. In the released GPT-4.1 τ²-bench archive, two failed runs matched the reference database exactly; the task required a transfer to a human agent, and the agent never made it <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a>.</p>
+<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="case-support.html">Chapter 22, <em>Customer support when the customer controls part of the world</em></a>.</p>
 <h3 id="proxy">Proxy</h3>
 <p>Any cheaper stand-in for the real acceptance check, such as a thumbnail instead of a full render, or a unit test instead of the integrated build.</p>
 <p>Agreement between two workers that read the same proxy adds little evidence about what the proxy cannot see <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</p>
@@ -228,11 +228,11 @@
 <h3 id="validity-optimality">Validity / optimality</h3>
 <p>Two different claims about a search result. Validity, also called feasibility, says the result meets the constraints, which an independent check can establish; optimality says nothing better exists, which needs a separate argument such as an upper bound.</p>
 <p>This study’s independent check showed that FunSearch’s released 512-point set in eight dimensions is a valid cap set <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>. It says nothing about whether a larger one exists.</p>
-<p>See <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a> and <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>.</p>
+<p>See <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a> and <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a>.</p>
 <h3 id="verifier-grader-oracle">Verifier, grader, oracle</h3>
 <p>Three words for things that judge results, each stressing a different role. A verifier checks an output inside or at the edge of the loop; a grader scores outcomes for an evaluation, ideally held out from the agent; an oracle is a source assumed to know the right answer.</p>
 <p>Examples of oracles are a reference test, a state machine and an oracle plan. Some oracles supply information that is not available in deployment, so a result obtained with one may not carry over.</p>
-<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="verification.html">Chapter 8, <em>Verification and acceptance</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h2 id="authority-and-coordination">Authority and coordination</h2>
 <h3 id="allowed-effect-grant">Allowed effect (grant)</h3>
 <p>Something the harness may do without asking again, listed in the task’s record. Neither a tool receipt nor the model’s “done” message authorizes anything outside the list.</p>
@@ -245,7 +245,7 @@
 <h3 id="dual-control">Dual control</h3>
 <p>A setting where two actors can each change part of one world, such as a support agent controlling provider-side settings while a customer controls the device. Each actor observes different things, so the evidence must record who observed and who performed each step.</p>
 <p>τ²-bench is the book’s main example of a dual-control benchmark.</p>
-<p>See <a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a>.</p>
+<p>See <a class="xref" href="case-support.html">Chapter 22, <em>Customer support when the customer controls part of the world</em></a>.</p>
 <h3 id="intent-record">Intent record</h3>
 <p>A compact record, owned by the application rather than the model, of what the user asked for and what counts as proof. It names the target and its revision, the allowed effects, the hard requirements and the baseline observations.</p>
 <p>See <a class="xref" href="worked-example.html">Chapter 12, <em>Worked example: from a title edit to delivery</em></a> and <a class="xref" href="design-method.html">Chapter 4, <em>A method for designing a harness</em></a>.</p>
@@ -263,10 +263,10 @@
 <h3 id="arm">Arm</h3>
 <p>One condition in a comparison, such as the baseline harness or the candidate harness.</p>
 <p>The coding experiment ran four arms on each changed SymPy task: the original code, the project’s real fix, the patch chosen without reproduction results and the patch chosen with them <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="budget-curve">Budget curve</h3>
 <p>Results reported at several budget levels, such as one, two and four attempts, instead of at a single budget. It shows whether a candidate wins only at one point.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="demonstration-by-construction">Demonstration by construction</h3>
 <p>A small fixture built to expose one mechanism. It shows that a failure can happen and why, and says nothing about how often it happens.</p>
 <p>See <a class="xref" href="experiments.html">Appendix B, <em>The experiments</em></a>.</p>
@@ -277,37 +277,37 @@
 <h3 id="holdout-family-holdout">Holdout (family holdout)</h3>
 <p>Test material kept away from development. For claims that a design transfers, hold out whole families of tasks, such as repositories, client briefs or footage sources.</p>
 <p>Once someone has inspected a holdout failure and changed the system in response, that case becomes development evidence.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="issue-test">Issue test</h3>
 <p>A held-out test from a SWE-bench task that the project’s real fix makes pass. Issue tests check that the reported problem is resolved, and the agent never sees them.</p>
 <p>See <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>.</p>
 <h3 id="paired-comparison">Paired comparison</h3>
 <p>Running a baseline and a treatment on reset copies of the same tasks, then analyzing the per-task differences, including both gains and regressions.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="passk-passk">pass@k / pass^k</h3>
 <p>Two summaries of k trials of the same task. Pass@k measures whether at least one trial succeeds; pass^k measures whether all of them succeed.</p>
 <p>Pass@k describes available successful candidates, and a user gets its benefit only if a deployable selector finds the success within budget. Pass^k describes repeated success, which is what a user relying on every run needs.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="privileged-state">Privileged state</h3>
 <p>Information the environment or evaluator holds that the agent cannot observe, or that a deployed system would have to estimate. Held-out benchmark tests and a simulator’s exact joint positions are examples.</p>
 <p>In the released revision path of one design-to-code study, the prompt included the reference HTML, which supplies the target text that an agent given only a screenshot would not have <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a> and <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a>.</p>
+<p>See <a class="xref" href="case-embodied.html">Chapter 21, <em>Embodied control</em></a> and <a class="xref" href="where-capability-comes-from.html">Chapter 3, <em>Where capability comes from</em></a>.</p>
 <h3 id="product-test">Product test</h3>
 <p>Counting the failures of every configuration a customer can select, including ones that cannot work at all, in the end-to-end failure rate. It answers what a user gets, where a compatibility test answers which configurations can be measured.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="reward-basis">Reward basis</h3>
 <p>The part of a τ²-bench task that selects which grading signals count toward its result: whether the databases match, whether assertions about the final state hold, and whether the required actions appear.</p>
-<p>See <a class="xref" href="case-support.html">Chapter 21, <em>Customer support when the customer controls part of the world</em></a>.</p>
+<p>See <a class="xref" href="case-support.html">Chapter 22, <em>Customer support when the customer controls part of the world</em></a>.</p>
 <h3 id="submission-seam">Submission seam</h3>
 <p>The point where an agent’s work becomes the artifact that is graded or delivered. If the artifact is copied out through a separate channel, it can differ from the work itself.</p>
 <p>In the HAL Generalist source, the agent edits files in its working tree, but the submitted patch is extracted from its final response, so the two can diverge <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="through-stack-fixture-compatibility-test">Through-stack fixture (compatibility test)</h3>
 <p>A small test that sends one real request through the actual client, provider, serializer and dispatcher, and checks that a structured tool call arrives and produces an observable effect. Run it before a costly benchmark to exclude configurations that cannot work.</p>
-<p>See <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="actions-and-tools.html">Chapter 5, <em>Actions and tool interfaces</em></a> and <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h3 id="time-horizon">Time horizon</h3>
 <p>METR’s measure of agent capability: the duration of tasks, measured by how long human experts take, at which an agent reaches a target success rate. It is distinct from agent runtime, timeouts or unattended operating time.</p>
-<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a>.</p>
+<p>See <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a>.</p>
 <h2 id="observability-and-cost">Observability and cost</h2>
 <h3 id="effective-budget">Effective budget</h3>
 <p>The limit actually in force on a run, as opposed to the one written in a configuration file. Several layers impose limits, such as a cost cap per task, an output length limit per response, an attempt limit per layer and a deadline.</p>
@@ -322,7 +322,7 @@
 <p>See <a class="xref" href="observability-and-cost.html">Chapter 11, <em>Observability and cost</em></a>.</p>
 <h3 id="release-gate">Release gate</h3>
 <p>The set of checks something must pass before it is released, such as a harness version before it ships or an answer before it reaches a reader.</p>
-<p>See <a class="xref" href="observability-and-cost.html">Chapter 11, <em>Observability and cost</em></a> and <a class="xref" href="case-research.html">Chapter 22, <em>Research agents and the life of a citation</em></a>.</p>
+<p>See <a class="xref" href="observability-and-cost.html">Chapter 11, <em>Observability and cost</em></a> and <a class="xref" href="case-research.html">Chapter 23, <em>Research agents and the life of a citation</em></a>.</p>
 <h3 id="replay-rerun">Replay / rerun</h3>
 <p>Replay feeds recorded inputs into a changed component and compares its output with the recorded output; rerun executes the task again. Replay suits a deterministic component downstream of the model, while any change that could alter what the model does needs a rerun.</p>
 <p>Replay breaks as soon as the new policy chooses a different action, because the recording has no observation for an action that was never taken <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</p>
@@ -331,143 +331,143 @@
 <h3 id="affordance-affordance-score">Affordance (affordance score)</h3>
 <p>An estimate of whether a skill can succeed in the current state of the environment. For example, “pick up the red block” has low affordance if no red block is visible.</p>
 <p>In the released SayCan tabletop notebook, the affordance is a name lookup: an option scores 1 if the names of its object and destination appear in the detected list, and 0 otherwise <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a>.</p>
+<p>See <a class="xref" href="case-embodied.html">Chapter 21, <em>Embodied control</em></a>.</p>
 <h3 id="cap-set">Cap set</h3>
 <p>A set of points in which no three form a line. FunSearch released a 512-point cap set in eight dimensions, and this book uses it as the main example of a result that can be checked cheaply, exactly and independently.</p>
-<p>See <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="embodied-skill">Embodied skill</h3>
 <p>A pre-built low-level controller for one action, such as “pick up the sponge”. A high-level planner chooses among skills and does not control motors itself.</p>
-<p>See <a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a>.</p>
+<p>See <a class="xref" href="case-embodied.html">Chapter 21, <em>Embodied control</em></a>.</p>
 <h3 id="island">Island</h3>
 <p>In FunSearch, one of several separate subpopulations in the program database, each evolving independently. Within an island, programs that behave alike are grouped into clusters.</p>
-<p>See <a class="xref" href="case-search-skills.html">Chapter 16, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
+<p>See <a class="xref" href="case-search-skills.html">Chapter 17, <em>Search and skill libraries: FunSearch and Voyager</em></a>.</p>
 <h3 id="predicate-success-predicate">Predicate (success predicate)</h3>
 <p>A yes/no check on the state of the environment, such as “the drawer moved more than 0.12”. A success predicate is a predicate that decides whether a task was done.</p>
-<p>See <a class="xref" href="case-embodied.html">Chapter 20, <em>Embodied control</em></a>.</p>
+<p>See <a class="xref" href="case-embodied.html">Chapter 21, <em>Embodied control</em></a>.</p>
 <h2 id="media-design-and-analytics">Media, design and analytics</h2>
 <h3 id="code-signature">Code signature</h3>
 <p>A signature over generated code that lets later steps trust that the code they rerun is the code the application produced. It authenticates the code; it does not show that the code is correct.</p>
-<p>See <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>.</p>
+<p>See <a class="xref" href="case-analytics.html">Chapter 24, <em>Analytical work: from question to defensible result</em></a>.</p>
 <h3 id="comparative-judgment-absolute-judgment">Comparative judgment / absolute judgment</h3>
 <p>A comparative judgment says which of two results is better; an absolute judgment says whether a result clears the delivery bar. They are different tasks, and agreement between comparative judges does not turn a relative verdict into an absolute one.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="conditioning">Conditioning</h3>
 <p>Inputs given to a generator to steer it, such as reference images, layouts or embeddings. It is the channel through which a harness passes continuity into a new generation.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="consensus-rule">Consensus rule</h3>
 <p>A delivery rule that accepts a choice automatically only when two judges pick the same candidate, and routes every other outcome to review.</p>
 <p>On 1,069 pairs of generated videos, requiring GPT-4o and Gemini 1.5 Pro to agree delivered 725 picks, and human voters had called both clips bad in 147 of them (20.3%) <a class="ev ev-reanalysis" href="preface.html#evidence-labels" data-tip="This study re-counted, replayed or joined data that others released.">Our re-analysis</a>.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="cut">Cut</h3>
 <p>The edit point where one shot ends and the next begins. Continuity errors show up at cuts, because the viewer sees the end of one shot and the start of the next back to back.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="deliverable-validator">Deliverable validator</h3>
 <p>A check, run outside the worker, that the files a run produced form the deliverable that was asked for. OpenDesign’s validator separates four problems: missing output, an unreadable entry file, the wrong artifact type and an entry file the run never touched.</p>
-<p>See <a class="xref" href="case-opendesign.html">Chapter 18, <em>OpenDesign: a design workspace built on coding agents</em></a>.</p>
+<p>See <a class="xref" href="case-opendesign.html">Chapter 19, <em>OpenDesign: a design workspace built on coding agents</em></a>.</p>
 <h3 id="encoding">Encoding</h3>
 <p>In a chart, the mapping from data fields to visual channels, such as which field goes on which axis and which one sets the color.</p>
-<p>See <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>.</p>
+<p>See <a class="xref" href="case-analytics.html">Chapter 24, <em>Analytical work: from question to defensible result</em></a>.</p>
 <h3 id="entry-file">Entry file</h3>
 <p>The main file that opens a deliverable, such as the page a browser loads first.</p>
-<p>See <a class="xref" href="case-opendesign.html">Chapter 18, <em>OpenDesign: a design workspace built on coding agents</em></a>.</p>
+<p>See <a class="xref" href="case-opendesign.html">Chapter 19, <em>OpenDesign: a design workspace built on coding agents</em></a>.</p>
 <h3 id="flattening">Flattening</h3>
 <p>Replacing editable objects with a picture of them. A flattened design can look identical to the original and still be impossible to edit, because its text is now only pixels.</p>
 <p>At the intended size of 240 by 80 pixels, a native title and a flattened copy matched in all 19,200 pixels; only a structural query showed which document kept its text <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>.</p>
-<p>See <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>.</p>
+<p>See <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a>.</p>
 <h3 id="native-editable-scene">Native editable scene</h3>
 <p>An editor’s own document format, in which every shape is a record with an ID, a type, a position and properties such as its text or color. An agent that edits it leaves the design editable for the next person.</p>
-<p>See <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>.</p>
+<p>See <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a>.</p>
 <h3 id="provisional-diff-replacement-protocol">Provisional diff / replacement protocol</h3>
 <p>A provisional diff is a temporary change shown while a model’s action is still streaming in. The replacement protocol reverses it and applies the updated version when the next fragment arrives, instead of treating each fragment as a new command.</p>
 <p>Without a replacement protocol, one streamed proposal to create a shape could create several shapes <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>.</p>
+<p>See <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a>.</p>
 <h3 id="sampling-phase">Sampling phase</h3>
 <p>The starting offset of a regular frame-sampling schedule. A once-per-second sampler on 24-frame-per-second video has 24 possible phases, each looking at a different set of frames.</p>
 <p>In this study’s temporal demonstration, each six-frame dropout was caught by only 6 of the 24 once-per-second phases <a class="ev ev-demo" href="preface.html#evidence-labels" data-tip="A small fixture built to expose one mechanism. Shows that a failure can happen, not how often.">Controlled demonstration</a>.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="shot">Shot</h3>
 <p>One continuous clip from one camera setup.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="take">Take</h3>
 <p>One generated attempt at a shot. Generators are stochastic, so two takes from the same inputs differ, and a harness or a person must select among them.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="timeline-occurrence">Timeline occurrence</h3>
 <p>One use of a take in the edit: which take, which media range of it, where it sits, and the transitions and audio around it.</p>
-<p>See <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>.</p>
+<p>See <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>.</p>
 <h3 id="transformation">Transformation</h3>
 <p>In a data-analysis tool, a short generated program that turns the source tables into the table a chart needs.</p>
 <p>A transformation can run cleanly and still compute the wrong quantity. In this study’s analytics experiment, a pooled program and a mean-of-rates program agreed on a balanced fixture and disagreed, 82% against 50%, once one channel was reweighted <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="case-analytics.html">Chapter 23, <em>Analytical work: from question to defensible result</em></a>.</p>
+<p>See <a class="xref" href="case-analytics.html">Chapter 24, <em>Analytical work: from question to defensible result</em></a>.</p>
 <h2 id="integrating-existing-agents">Integrating existing agents</h2>
 <h3 id="agent-client-protocol-acp">Agent Client Protocol (ACP)</h3>
 <p>A common protocol between an editor, called the client, and a coding agent. It covers initialization, capability negotiation, sessions, prompt turns, streamed updates and permission requests, so that one editor can host several different agents.</p>
 <p>Antigravity speaks ACP natively; Claude Code and Codex need an adapter <a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a>.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a> and <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a> and <a class="xref" href="codex-worker.html">Chapter 28, <em>Codex as a worker inside another application</em></a>.</p>
 <h3 id="app-server">App Server</h3>
 <p>Codex’s native two-way protocol. On one connection either side can send requests, so a host can answer approval and tool callbacks, steer or interrupt a specific turn, and resume a thread.</p>
-<p>See <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="codex-worker.html">Chapter 28, <em>Codex as a worker inside another application</em></a>.</p>
 <h3 id="capability-negotiation">Capability negotiation</h3>
 <p>The exchange at the start of a connection in which each side declares which optional features it supports, so the other side knows what it can ask for.</p>
 <p>A successful handshake shows that a worker can describe itself, not that it can run a turn. With no credentials, Antigravity 1.5.17 negotiated ACP version 1 and listed its capabilities, then refused to open a session <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a> and <a class="xref" href="antigravity-worker.html">Chapter 28, <em>Antigravity as a worker behind a product interface</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a> and <a class="xref" href="antigravity-worker.html">Chapter 29, <em>Antigravity as a worker behind a product interface</em></a>.</p>
 <h3 id="control-request-permission-callback">Control request / permission callback</h3>
 <p>A control request is a message on the Claude Agent SDK’s control channel, matched to its response by a request ID. A permission callback is the host’s handler for one kind of control request: the worker asking whether it may use a tool.</p>
 <p>A permission callback governs only the requests that reach it. Settings, permission modes and hooks can decide a request before the host’s <code>can_use_tool</code> callback runs <a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a>.</p>
-<p>See <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="claude-code-worker.html">Chapter 27, <em>Claude Code as a worker inside another application</em></a>.</p>
 <h3 id="dynamic-tool">Dynamic tool</h3>
 <p>A tool that a host registers with Codex when it starts a thread and implements itself, so that Codex calls back into the host when the model uses it.</p>
 <p>In the codex-protocol experiment, a host-registered tool was called back with its arguments and IDs, and its value reached the model endpoint <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="codex-worker.html">Chapter 28, <em>Codex as a worker inside another application</em></a>.</p>
 <h3 id="embedded-worker">Embedded worker</h3>
 <p>An existing coding agent, such as Claude Code, Codex or Antigravity, run inside a product to do a task. The worker’s own loop calls the model and runs its tools; the product sees only what crosses the boundary.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>.</p>
 <h3 id="finalizer">Finalizer</h3>
 <p>A step that runs after a worker session ends and completes or checks its work, such as posting buffered review comments or validating a deliverable.</p>
 <p>In Anthropic’s GitHub Action for Claude Code, the finalizer that posts buffered comments does not require the worker to have succeeded, so a failed session can still publish comments <a class="ev ev-source" href="preface.html#evidence-labels" data-tip="Read directly from released code at a pinned revision. Applies to that snapshot only.">Source inspection</a>.</p>
-<p>See <a class="xref" href="github-action.html">Chapter 29, <em>A production case: when does a review comment reach GitHub?</em></a>.</p>
+<p>See <a class="xref" href="github-action.html">Chapter 30, <em>A production case: when does a review comment reach GitHub?</em></a>.</p>
 <h3 id="headless-mode-print-mode">Headless mode (print mode)</h3>
 <p>Running a coding agent as a subprocess without its interactive interface: the host passes a prompt on the command line or standard input and reads text or JSON events from standard output. Print mode is Claude Code’s version of it.</p>
 <p>In Antigravity’s continuous headless mode, one process serves many turns, so a host that waits for the process to exit before reading results reports nothing until the very end <a class="ev ev-docs" href="preface.html#evidence-labels" data-tip="What a vendor’s documentation states.">Documentation</a>.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a> and <a class="xref" href="claude-code-worker.html">Chapter 26, <em>Claude Code as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a> and <a class="xref" href="claude-code-worker.html">Chapter 27, <em>Claude Code as a worker inside another application</em></a>.</p>
 <h3 id="model-context-protocol-mcp">Model Context Protocol (MCP)</h3>
 <p>A protocol that connects a host, such as an agent, to servers that expose tools, resources or prompts. MCP lets an agent use extra tools, where ACP lets a client host an agent session.</p>
 <p>Providing one tool through MCP does not let the application control the worker’s other tools <a class="ev ev-spec" href="preface.html#evidence-labels" data-tip="What a published specification says a system should do.">Specification</a>.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>.</p>
 <h3 id="readiness-check">Readiness check</h3>
 <p>A check, before a product relies on a worker, of the highest step its next action depends on: a started process, a handshake, an open session, a completed turn, an answered permission request or an inspected workspace. Each step needs its own evidence.</p>
 <p>An open session is too weak a check across workers. Claude Code behind its ACP adapter opened a session with no credentials, at the step where Antigravity refused <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="antigravity-worker.html">Chapter 28, <em>Antigravity as a worker behind a product interface</em></a>.</p>
+<p>See <a class="xref" href="antigravity-worker.html">Chapter 29, <em>Antigravity as a worker behind a product interface</em></a>.</p>
 <h3 id="scripted-endpoint">Scripted endpoint</h3>
 <p>A small local server that speaks a provider’s model API but returns fixed, predetermined responses. It lets a real agent binary run its real loop while the test decides exactly what the model asks for.</p>
-<p>See <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>.</p>
+<p>See <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>.</p>
 <h3 id="session-resume-session-load">Session resume / session load</h3>
 <p>Two ways to return to an earlier conversation with a worker. Resuming continues a stored thread, possibly in a new process; loading a session through ACP may replay its history to the client as if it were new activity.</p>
 <p>In the codex-protocol experiment, a replacement adapter process replayed the old assistant text as session updates <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>. A product that triggers effects from displayed messages could trigger them twice.</p>
-<p>See <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a> and <a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>.</p>
+<p>See <a class="xref" href="codex-worker.html">Chapter 28, <em>Codex as a worker inside another application</em></a> and <a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>.</p>
 <h3 id="thread-turn-item">Thread / turn / item</h3>
 <p>Codex’s three units of work. A thread is a resumable conversation; a turn is one round of work inside it, from the user’s input to Codex’s result; an item is one unit of activity inside a turn, such as a command execution, an assistant message or a file change.</p>
-<p>See <a class="xref" href="codex-worker.html">Chapter 27, <em>Codex as a worker inside another application</em></a>.</p>
+<p>See <a class="xref" href="codex-worker.html">Chapter 28, <em>Codex as a worker inside another application</em></a>.</p>
 <h3 id="workload-identity-oidc">Workload identity (OIDC)</h3>
 <p>A short-lived token that a platform issues to a running job, proving which job it is, so that another service can trust it in place of a stored secret. On GitHub this is an OIDC (OpenID Connect) token.</p>
-<p>See <a class="xref" href="github-action.html">Chapter 29, <em>A production case: when does a review comment reach GitHub?</em></a>.</p>
+<p>See <a class="xref" href="github-action.html">Chapter 30, <em>A production case: when does a review comment reach GitHub?</em></a>.</p>
 <h2 id="serving-and-models">Serving and models</h2>
 <h3 id="chat-template">Chat template</h3>
 <p>A small program distributed with a model that turns a list of messages, and any tool declarations, into the single formatted string the model was trained on. The model therefore reads tool schemas as text; the server does not enforce them.</p>
-<p>See <a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
+<p>See <a class="xref" href="open-weight-serving.html">Chapter 31, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
 <h3 id="constrained-decoding">Constrained decoding</h3>
 <p>Generation in which the server removes, at each step, any token that would make the output break a grammar or a JSON schema. If generation runs to completion, the text is guaranteed to match the schema.</p>
 <p>A schema guarantees form, not intent. With a schema that allowed only blue and red, a request for magenta returned a valid <code>{&quot;color&quot;: &quot;red&quot;}</code> <a class="ev ev-ours" href="preface.html#evidence-labels" data-tip="Something this study ran or observed itself. The experiment states its fixtures and commands.">Our reproduction</a>.</p>
-<p>See <a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
+<p>See <a class="xref" href="open-weight-serving.html">Chapter 31, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
 <h3 id="inference-server">Inference server</h3>
 <p>Software that loads model weights and offers an HTTP interface that accepts requests, runs the model and returns text. Ollama is one that runs on a local machine.</p>
-<p>See <a class="xref" href="open-weight-serving.html">Chapter 30, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
+<p>See <a class="xref" href="open-weight-serving.html">Chapter 31, <em>Serving an open-weight model: where a tool call gets its structure</em></a>.</p>
 <h3 id="prefix-cache">Prefix cache</h3>
 <p>Reuse of the processed form of a prompt’s beginning when a later request starts with exactly the same tokens. An append-only history, or one with a stable leading prefix, keeps the cache useful.</p>
 <p>Rewriting the prefix during compaction can throw away cache reuse and make the next request wait for the summarizer <a class="ev ev-deduction" href="preface.html#evidence-labels" data-tip="A conclusion reasoned from how the system works, not measured.">Engineering deduction</a>.</p>
 <p>See <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>.</p>
 
 </article>
-<nav class="prevnext"><a class="pn pn-prev" href="study-guide.html"><span class="pn-dir">Previous</span><span class="pn-title">Chapter 32. A course in harness engineering</span></a><a class="pn pn-next" href="experiments.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix B. The experiments</span></a></nav>
+<nav class="prevnext"><a class="pn pn-prev" href="study-guide.html"><span class="pn-dir">Previous</span><span class="pn-title">Chapter 33. A course in harness engineering</span></a><a class="pn pn-next" href="experiments.html"><span class="pn-dir">Next</span><span class="pn-title">Appendix B. The experiments</span></a></nav>
 </main>
 </div>
 <div class="tooltip" role="tooltip" hidden></div>

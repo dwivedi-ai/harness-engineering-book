@@ -55,19 +55,19 @@
 <tr>
 <td>2</td>
 <td>Can a harness cheaply check stale facts at the point of use?</td>
-<td><a class="xref" href="case-context.html">Chapter 15</a>, <a class="xref" href="context-and-memory.html">Chapter 6</a></td>
+<td><a class="xref" href="case-context.html">Chapter 16</a>, <a class="xref" href="context-and-memory.html">Chapter 6</a></td>
 <td>Published interventions on fixed event tapes, where the same advice helped or hurt depending on compaction</td>
 </tr>
 <tr>
 <td>3</td>
 <td>Which structural and perceptual signals predict acceptance after handoff?</td>
-<td><a class="xref" href="case-design.html">Chapter 17</a>, <a class="xref" href="case-video.html">Chapter 19</a></td>
+<td><a class="xref" href="case-design.html">Chapter 18</a>, <a class="xref" href="case-video.html">Chapter 20</a></td>
 <td>The editability probe and the FilmAgent script audit</td>
 </tr>
 <tr>
 <td>4</td>
 <td>What is the cheapest sufficient view of a changing sequence?</td>
-<td><a class="xref" href="case-video.html">Chapter 19</a></td>
+<td><a class="xref" href="case-video.html">Chapter 20</a></td>
 <td>The frame-sampling test, where one frame per second missed a six-frame dropout in 18 of 24 phases</td>
 </tr>
 <tr>
@@ -79,7 +79,7 @@
 <tr>
 <td>6</td>
 <td>What survives a provider timeout or a change of model?</td>
-<td><a class="xref" href="execution-and-recovery.html">Chapter 7</a>, <a class="xref" href="case-execution.html">Chapter 14</a>, <a class="xref" href="evaluating-harnesses.html">Chapter 31</a></td>
+<td><a class="xref" href="execution-and-recovery.html">Chapter 7</a>, <a class="xref" href="case-execution.html">Chapter 15</a>, <a class="xref" href="evaluating-harnesses.html">Chapter 32</a></td>
 <td>The recovery experiment and the DeepSeek R1 trace audit</td>
 </tr>
 </tbody>
@@ -104,7 +104,7 @@
 </ol>
 <p><strong>How to read the result.</strong> A large gap between pool success and selected success favors spending on the verifier. A small gap, with failures that are independently valid, favors spending on localization or generation instead. If two verifiers disagree, review their specifications before training against either one.</p>
 <h2 id="can-a-harness-cheaply-check-stale-facts-at-the-point-of-use">Can a harness cheaply check stale facts at the point of use?</h2>
-<p><strong>Where it arises.</strong> <a class="xref" href="case-context.html">Chapter 15, <em>Context as a view with a provenance problem</em></a>, which tests stored facts for loss and staleness, and <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>.</p>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-context.html">Chapter 16, <em>Context as a view with a provenance problem</em></a>, which tests stored facts for loss and staleness, and <a class="xref" href="context-and-memory.html">Chapter 6, <em>Context and memory</em></a>.</p>
 <p><strong>Why it is open.</strong> Keeping every event makes reconstruction possible, but it shifts the cost of finding the authoritative evidence onto whoever makes the decision. Eagerly re-reading everything can instead use up the budget needed to finish the task. Published interventions on fixed event tapes (the December 2026 preprint <em>Remembering Is Not Being Right</em>, listed in <a class="xref" href="sources.html">Appendix E, <em>Annotated sources</em></a>) found that the same advice could hurt or help depending on compaction. Production work adds concurrent human edits and external effects that fixed tapes lack.</p>
 <p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
 <ol>
@@ -117,7 +117,7 @@
 </ol>
 <p><strong>How to read the result.</strong> A gain limited to the deliberately stale cases may justify conditional refresh while showing that eager verification costs too much.</p>
 <h2 id="which-structural-and-perceptual-signals-predict-acceptance-after-handoff">Which structural and perceptual signals predict acceptance after handoff?</h2>
-<p><strong>Where it arises.</strong> <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>, with the editability probe, and <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>, with the FilmAgent script audit.</p>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a>, with the editability probe, and <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>, with the FilmAgent script audit.</p>
 <p><strong>Why it is open.</strong> A title kept as native text and a flattened copy pass an exact screenshot comparison at one size (see the <a class="xref" href="experiments.html#two-identical-previews-one-editable-title">`visual/editability` entry</a>). The archived FilmAgent files answer questions about who has a position in a scene; seeing the final film would answer different questions, about a viewer’s experience (see the <a class="xref" href="experiments.html#audit-of-released-filmagent-shooting-scripts">`visual` entry</a>). Existing visual studies often start from an accessible reference or an artificial target. A real brief can change as users see alternatives.</p>
 <p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
 <ol>
@@ -130,7 +130,7 @@
 </ol>
 <p><strong>How to read the result.</strong> Measure whether a cheaper structural rejection throws away candidates that users would have accepted.</p>
 <h2 id="what-is-the-cheapest-sufficient-view-of-a-changing-sequence">What is the cheapest sufficient view of a changing sequence?</h2>
-<p><strong>Where it arises.</strong> <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>, in the frame-sampling experiment.</p>
+<p><strong>Where it arises.</strong> <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>, in the frame-sampling experiment.</p>
 <p><strong>Why it is open.</strong> At one frame per second, a six-frame dropout in 24 fps video falls between observations in 18 of the 24 possible phases (see the <a class="xref" href="experiments.html#which-defects-can-a-frame-sampler-see">`temporal` entry</a>). That calculation concerns visibility to a perfect detector. Identity, lip sync or causal continuity can require integrating over time, plus the soundtrack. The biggest unknown is which review schedule catches the defects viewers actually reject, at a given cost.</p>
 <p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
 <ol>
@@ -154,7 +154,7 @@
 </ol>
 <p><strong>How to read the result.</strong> If most of the gain appears with the better diagnostic even for one worker, effort belongs in localization and environment access. If distinct workers then add a further gain, check whether disjoint evidence or simply extra samples produced it.</p>
 <h2 id="what-survives-a-provider-timeout-or-a-change-of-model">What survives a provider timeout or a change of model?</h2>
-<p><strong>Where it arises.</strong> <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 14, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a> for the timeout, and <a class="xref" href="evaluating-harnesses.html">Chapter 31, <em>Evaluating harnesses</em></a> for the change of model.</p>
+<p><strong>Where it arises.</strong> <a class="xref" href="execution-and-recovery.html">Chapter 7, <em>Execution and recovery</em></a> and <a class="xref" href="case-execution.html">Chapter 15, <em>Durable execution: Symphony, LangGraph and Managed Agents</em></a> for the timeout, and <a class="xref" href="evaluating-harnesses.html">Chapter 32, <em>Evaluating harnesses</em></a> for the change of model.</p>
 <p><strong>Why it is open.</strong> The recovery experiment reconciled a stable operation key against a strongly consistent local provider (see the <a class="xref" href="experiments.html#what-a-synchronous-checkpoint-can-recover">`recovery` entry</a>). Production services may keep keys only briefly, offer only eventually consistent lookup, have a race with cancellation, or have no authoritative endpoint for retrieving a result. Separately, a model switch can change the vocabulary of tool requests while effects are still pending, as in the DeepSeek R1 run that never produced a structured tool call (see the <a class="xref" href="experiments.html#reading-a-harness-comparison-one-task-at-a-time">`evaluation` entry</a>). These are two independent compatibility problems.</p>
 <p><strong>Proposed test</strong> <a class="ev ev-proposed" href="preface.html#evidence-labels" data-tip="An experiment the study proposes. Not yet evidence.">Proposed, not run</a>.</p>
 <ol>
@@ -169,9 +169,9 @@
 <p>Some questions from earlier in the study now have partial answers.</p>
 <ul>
 <li><strong>Patch choice.</strong> Old and new selections have now been tested on the changed SymPy subset. A single case switches outcomes between the generated example and the benchmark’s issue tests. Still open: adjudication against the original task contract, and replay across the other projects. See the <a class="xref" href="experiments.html#which-agentless-selection-changes-actually-helped">`selection-outcomes` entry</a> and <a class="xref" href="case-coding.html">Chapter 13, <em>Coding agents under three execution contracts</em></a>.</li>
-<li><strong>Aesthetic and functional acceptance.</strong> Stronger evidence now includes matched human and judge votes (the <a class="xref" href="experiments.html#can-two-video-judges-decide-when-to-deliver-a-take">`media-judgment` entry</a>; <a class="xref" href="case-video.html">Chapter 19, <em>Video: carrying state across a cut</em></a>). The missing study is a held-out panel of designers with subsequent edits, equal budgets, actual exports, and explicit ties or rejection.</li>
-<li><strong>Concurrent changes in a design editor.</strong> In tldraw’s agent starter, rejecting an agent’s label change also undid a user’s later move of the same card, because review restored the whole shape record (the <a class="xref" href="experiments.html#who-owns-a-shape-after-an-agent-edits-it">`native-editing` entry</a>; <a class="xref" href="case-design.html">Chapter 17, <em>Design agents that can see and change their work</em></a>). More generally, a review can apply a proposal after its visual context has changed. Compare file-wide invalidation, screen-level checks and dependency-specific tracking on realistic edit histories. Measure missed stale evidence, unnecessary rerenders, user wait, and changes to work that was already approved.</li>
-<li><strong>Worker portability.</strong> Real native and ACP handshakes, deterministic turns with host tools, interruption and selected resumes across a process boundary have now been exercised (<a class="xref" href="existing-agents.html">Chapter 25, <em>Choosing what to own</em></a>). Still open: authenticated Antigravity turns, consistent cost metering, long-lived hosted sessions, and fair comparisons that condition on the model. A comparison should separate protocol conformance from model quality and from commercial deployment constraints.</li>
+<li><strong>Aesthetic and functional acceptance.</strong> Stronger evidence now includes matched human and judge votes (the <a class="xref" href="experiments.html#can-two-video-judges-decide-when-to-deliver-a-take">`media-judgment` entry</a>; <a class="xref" href="case-video.html">Chapter 20, <em>Video: carrying state across a cut</em></a>). The missing study is a held-out panel of designers with subsequent edits, equal budgets, actual exports, and explicit ties or rejection.</li>
+<li><strong>Concurrent changes in a design editor.</strong> In tldraw’s agent starter, rejecting an agent’s label change also undid a user’s later move of the same card, because review restored the whole shape record (the <a class="xref" href="experiments.html#who-owns-a-shape-after-an-agent-edits-it">`native-editing` entry</a>; <a class="xref" href="case-design.html">Chapter 18, <em>Design agents that can see and change their work</em></a>). More generally, a review can apply a proposal after its visual context has changed. Compare file-wide invalidation, screen-level checks and dependency-specific tracking on realistic edit histories. Measure missed stale evidence, unnecessary rerenders, user wait, and changes to work that was already approved.</li>
+<li><strong>Worker portability.</strong> Real native and ACP handshakes, deterministic turns with host tools, interruption and selected resumes across a process boundary have now been exercised (<a class="xref" href="existing-agents.html">Chapter 26, <em>Choosing what to own</em></a>). Still open: authenticated Antigravity turns, consistent cost metering, long-lived hosted sessions, and fair comparisons that condition on the model. A comparison should separate protocol conformance from model quality and from commercial deployment constraints.</li>
 <li><strong>Product value.</strong> For an agentic design product, the most valuable missing evidence is the time saved on <em>qualified</em> deliveries to real teams, and the cost of later edits. A preference for a generated screenshot cannot settle that.</li>
 </ul>
 <h2 id="confidence-and-limits-of-this-edition">Confidence and limits of this edition</h2>
@@ -187,7 +187,7 @@
 <aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
 <p>The research note lists “the two local queue contracts at the six failure points”. The recovery experiment has three crash points, each run against two queue contracts, which gives six cells, not six failure points. This appendix describes the experiment as it was run.</p>
 </aside>
-<p><strong>Conditional empirical evidence.</strong> SWE-agent’s interface ablations (<a class="xref" href="actions-and-tools.html">Chapter 5</a>), the VFLM refinement results (<a class="xref" href="case-design.html">Chapter 17</a>), comparisons of applications and agent teams (<a class="xref" href="parallel-work.html">Chapter 10</a>), virtual-office interventions and studies that calibrate graders (<a class="xref" href="evaluating-harnesses.html">Chapter 31</a>) all concern specific models, workloads, dates and budgets. The sources expose different fractions of each system. A change in model or environment can change the size or even the direction of an effect.</p>
+<p><strong>Conditional empirical evidence.</strong> SWE-agent’s interface ablations (<a class="xref" href="actions-and-tools.html">Chapter 5</a>), the VFLM refinement results (<a class="xref" href="case-design.html">Chapter 18</a>), comparisons of applications and agent teams (<a class="xref" href="parallel-work.html">Chapter 10</a>), virtual-office interventions and studies that calibrate graders (<a class="xref" href="evaluating-harnesses.html">Chapter 32</a>) all concern specific models, workloads, dates and budgets. The sources expose different fractions of each system. A change in model or environment can change the size or even the direction of an effect.</p>
 <aside class="callout callout-source-note"><div class="callout-title">Note on the source</div>
 <p>The research note lists “virtual-office interventions” among this conditional evidence, but no chapter, case study, experiment or entry in the annotated sources describes a virtual-office study. The book keeps the phrase as the note gives it and cannot say which work it refers to.</p>
 </aside>

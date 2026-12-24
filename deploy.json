@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "name": "harness-engineering-book",
-  "app_id": "9296b3e5-0396-44df-a0ae-b51b43aa6d4b",
-  "slug": "harness-engineering-book-xo-7swhecj",
-  "url": "https://harness-engineering-book-xo-7swhecj.apps.hello-xo.nl",
-  "workflow": "launchpad-harness-engineering-book-xo-7swhecj.yml",
+  "app_id": "a916658f-885b-489d-a913-3008b5180e28",
+  "slug": "harness-engineering-book-xo-zwyd32o",
+  "url": "https://harness-engineering-book-xo-zwyd32o.dev.apps.hello-xo.nl",
+  "workflow": "launchpad-harness-engineering-book-xo-zwyd32o.yml",
   "repo": {
     "full_name": "dwivedi-ai/harness-engineering-book",
     "remote": "origin",
